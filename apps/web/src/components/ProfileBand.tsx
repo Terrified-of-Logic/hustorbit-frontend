@@ -3,6 +3,8 @@ import { COLLEGES } from '@hustorbit/data';
 import { competitionStatus, weightedScore } from '@hustorbit/rules';
 import { matchCurriculum, policyRecords, useAcademicCatalog } from '@/app/academic-data';
 import { useApp, useBingyan, useData, useProfile, useSettings } from '@/app/store';
+import { Planet } from '@/components/cosmos/Planet';
+import { usePlanetStyle } from '@/components/cosmos/planet-style';
 
 const RINGS = [
   { radius: 42, color: 'var(--competition)', shape: 'triangle', angle: -54, label: '比赛' },
@@ -23,7 +25,7 @@ function OrbitDiagram() {
         <circle key={ring.radius} cx="66" cy="66" r={ring.radius} fill="none" stroke={ring.color} strokeOpacity="0.28" strokeWidth="1" />
       ))}
       <circle cx="66" cy="66" r="19" fill="var(--paper-2)" stroke="var(--line-strong)" strokeWidth="1" />
-      <circle cx="66" cy="66" r="5" fill="var(--ink)" />
+      <circle cx="66" cy="66" r="5" fill="var(--brand)" />
       <text x="66" y="88" textAnchor="middle" className="fill-ink-2" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.08em' }}>
         YOU
       </text>
@@ -45,6 +47,7 @@ export function ProfileBand() {
   const { courses } = useBingyan();
   const { policy, curriculum, published } = useAcademicCatalog();
   const { target } = useSettings();
+  const motto = usePlanetStyle(account?.nickname ?? '').motto;
   if (!profile) return null;
 
   const college = COLLEGES.find((item) => item.id === profile.college)?.name ?? profile.college;
@@ -73,10 +76,12 @@ export function ProfileBand() {
   ];
 
   return (
-    <section className="border-y border-line bg-card">
+    <section className="border-b border-line bg-(--chrome-soft) backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-x-10 gap-y-5 px-4 py-6 lg:px-6">
+        <div className="flex min-w-0 items-center gap-6 pl-6">
+        <Planet size={64} seed={account?.nickname ?? ''} showMoons={false} />
         <div className="min-w-0 space-y-2">
-          <div className="meta-zh">{account?.nickname ?? '—'}</div>
+          <div className="meta-zh">星球 · {account?.nickname ?? '—'}{motto ? <span className="text-ink-2"> · “{motto}”</span> : null}</div>
           <p className="max-w-[34em] text-[20px] leading-[28px] font-normal">
             {college} {profile.grade} {interests}
           </p>
@@ -84,13 +89,14 @@ export function ProfileBand() {
             修改画像
           </Link>
         </div>
+        </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <OrbitDiagram />
           <ul className="space-y-2">
             {rows.map((row) => (
               <li key={row.label} className="flex items-center gap-2.5">
-                <span aria-hidden className="size-2" style={{ backgroundColor: row.color }} />
+                <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: row.color, boxShadow: `0 0 8px ${row.color}` }} />
                 <span className="w-8 text-[12px] leading-[18px] text-ink-2">{row.label}</span>
                 <span className="text-[14px] leading-[24px] font-medium tabular">{row.value}</span>
               </li>

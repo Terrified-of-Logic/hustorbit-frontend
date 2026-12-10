@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AcademicCatalogProvider } from '@/app/academic-data';
 import { AppProvider, DataProvider, useApp } from '@/app/store';
 import { AppShell } from '@/components/AppShell';
+import { CosmicCursor } from '@/components/cosmos/CosmicCursor';
 import { Button } from '@/components/ui/button';
 import { AcademicPage } from '@/modules/academic';
 import { CompetitionsPage, PlanPage } from '@/modules/competitions';
@@ -52,6 +53,7 @@ export default function App() {
         <DataProvider>
           <BrowserRouter>
             <ScrollToTop />
+            <CosmicCursor />
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/competitions" element={<main className="mx-auto max-w-6xl px-4 py-8"><CompetitionsPage /></main>} />

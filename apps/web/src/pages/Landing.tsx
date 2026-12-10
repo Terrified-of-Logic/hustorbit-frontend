@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { useApp } from '@/app/store';
-import { KandinskyArt } from '@/components/KandinskyArt';
+import { Galaxy, type GalaxyNode } from '@/components/cosmos/Galaxy';
+import { Planet } from '@/components/cosmos/Planet';
+import { Starfield } from '@/components/cosmos/Starfield';
+import { ThemeToggle } from '@/components/cosmos/ThemeToggle';
 import { Reveal } from '@/components/common';
 import { TrailHero } from '@/components/TrailHero';
 import { Button } from '@/components/ui/button';
@@ -93,9 +96,9 @@ const BLOCKS = [
 ];
 
 const STEPS = [
-  { title: '注册', description: '昵称加密码，不要邮箱，不要学号', color: 'var(--competition)' },
-  { title: '填写画像', description: '学院、年级、兴趣', color: 'var(--course)' },
-  { title: '看到结论', description: '比赛、课程、学业各一条结论，点开看细节，右侧可以提问', color: 'var(--academic)' },
+  { title: '注册星球', description: '昵称加密码就能点亮一颗星球，不要邮箱，不要学号', color: 'var(--competition)' },
+  { title: '绘制地貌', description: '填写学院、年级、兴趣，卫星随之入轨', color: 'var(--course)' },
+  { title: '探索星系', description: '比赛、课程、学业各一条结论，点开行星看细节，卫星随时可以提问', color: 'var(--academic)' },
 ];
 
 /**
@@ -152,17 +155,41 @@ function ScrollRail() {
   );
 }
 
+const PREVIEW_NODES: GalaxyNode[] = [
+  { to: '/competitions', label: '比赛', meta: '公开赛事', color: 'var(--competition)', orbit: 0.15, size: 58, duration: 70, phase: 0.05 },
+  { to: '/auth', label: '备战计划', meta: '登录后使用', color: 'var(--warning)', orbit: 0.42, size: 46, duration: 95, phase: 0.55 },
+  { to: '/auth', label: '课程', meta: '登录后使用', color: 'var(--course)', orbit: 0.62, size: 54, duration: 120, phase: 0.3 },
+  { to: '/auth', label: '学业', meta: '登录后使用', color: 'var(--academic)', orbit: 0.82, size: 62, duration: 150, phase: 0.8 },
+  { to: '/auth', label: '组队', meta: '登录后使用', color: 'var(--team)', orbit: 1, size: 44, duration: 185, phase: 0.15 },
+];
+
 export function LandingPage() {
   const { account } = useApp();
+  const navigate = useNavigate();
   if (account) return <Navigate to="/app" replace />;
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="relative min-h-screen text-ink">
       <ScrollRail />
+      <ThemeToggle className="fixed! top-6 right-6 z-40" />
       <TrailHero />
 
-      <main>
-        <section id="blocks" className="mx-auto w-full max-w-[1200px] px-6 py-20 lg:px-10 lg:py-28">
+      <main className="relative">
+        <Starfield density={0.8} />
+        <section id="galaxy" className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pt-20 lg:px-10 lg:pt-28">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
+            <div>
+              <div className="meta-zh">你的星系</div>
+              <h2 className="h2 mt-2 text-shimmer">注册一颗星球，五条轨道绕着你转</h2>
+            </div>
+            <p className="body-text max-w-[30em] text-ink-2">每位同学都是一颗星球；比赛、课程、学业等模块是环绕的行星，个人 Agent 是贴身的卫星。点任意行星试试。</p>
+          </div>
+          <Reveal className="mt-6 flex justify-center">
+            <Galaxy seed="Hustorbit" name="你的星球" nodes={PREVIEW_NODES} onSatellite={() => navigate('/auth')} />
+          </Reveal>
+        </section>
+
+        <section id="blocks" className="relative z-10 mx-auto w-full max-w-[1200px] px-6 py-20 lg:px-10 lg:py-28">
           <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
             <div>
               <div className="meta-zh">三个问题</div>
@@ -184,7 +211,7 @@ export function LandingPage() {
                       <span className="meta-zh">{block.title}</span>
                     </div>
                     <h3 className="mt-3 text-[20px] leading-[28px] font-normal">{block.question}</h3>
-                    <div className="mt-5 bg-card px-4 py-2">
+                    <div className="mt-5 rounded-xl border border-line bg-card px-4 py-2 transition-transform duration-500 hover:-translate-y-1">
                       <Art color={block.color} />
                     </div>
                     <ul className="mt-5 space-y-2">
@@ -202,7 +229,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="flow" className="border-y border-line bg-card">
+        <section id="flow" className="relative z-10 border-y border-line bg-card backdrop-blur-md">
           <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
             <div>
               <div className="meta-zh">怎么用</div>
@@ -227,7 +254,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="trust" className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
+        <section id="trust" className="relative z-10 mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
           <div>
             <div className="meta-zh">数据与隐私</div>
             <h2 className="h2 mt-2">给谁用，数据从哪来</h2>
@@ -263,17 +290,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="relative overflow-hidden border-t border-line bg-paper-2">
-          <KandinskyArt className="pointer-events-none absolute -right-52 -bottom-60 hidden w-[560px] opacity-55 lg:block" />
+        <section className="relative z-10 overflow-hidden border-t border-line bg-paper-2/60">
+          <Planet size={420} seed="Hustorbit" className="pointer-events-none absolute! -right-32 -bottom-48 hidden opacity-70 lg:block" />
           <div className="relative mx-auto grid w-full max-w-[1200px] items-end gap-8 px-6 py-16 lg:grid-cols-[1fr_auto] lg:px-10 lg:py-20">
             <div>
               <div className="meta-zh">开始</div>
               <h2 className="mt-2 text-[40px] leading-[1.15] font-normal">开始使用</h2>
               <p className="body-text mt-3 max-w-[30em] text-ink-2">登录或注册后填写画像，查看比赛、课程、学业三部分结论</p>
             </div>
-            <Button asChild size="lg" className="h-12 px-6">
+            <Button asChild size="lg" className="h-12 rounded-full px-6">
               <Link to="/auth">
-                开始
+                注册我的星球
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -281,7 +308,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line py-6">
+      <footer className="relative z-10 border-t border-line py-6">
         <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 lg:px-10">
           <p className="meta-zh">
             Hustorbit · <Link to="/competitions" className="underline underline-offset-4">公开竞赛</Link>

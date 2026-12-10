@@ -1,10 +1,15 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import { diffDays, rankCompetitions } from '@hustorbit/rules';
 import { useApp, useBingyan, useData, usePlan, useProfile } from '@/app/store';
 import { matchCurriculum, useAcademicCatalog } from '@/app/academic-data';
 import { useResource } from '@/app/resources';
-import { PageHeader, SectionCard } from '@/components/common';
+import type { ShellContext } from '@/components/AppShell';
+import { Galaxy, type GalaxyNode } from '@/components/cosmos/Galaxy';
+import { SectionCard } from '@/components/common';
+import { MottoEditor } from '@/components/cosmos/StarMotto';
+import { WarpIntro } from '@/components/cosmos/WarpIntro';
+import { saveMotto, usePlanetStyle } from '@/components/cosmos/planet-style';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { dateTime } from '@/lib/format';
@@ -42,7 +47,10 @@ function CampusHot() {
 }
 
 export function HomePage() {
-  const { personalization } = useApp();
+  const { personalization, account } = useApp();
+  const { openChat } = useOutletContext<ShellContext>();
+  const nickname = account?.nickname ?? '';
+  const planetStyle = usePlanetStyle(nickname);
   const { profile } = useProfile();
   const { today, competitions, loading, error } = useData();
   const { items } = usePlan();
@@ -57,8 +65,28 @@ export function HomePage() {
     : [...open].sort((left, right) => (left.registrationEnd || '9999').localeCompare(right.registrationEnd || '9999'))
       .slice(0, 4).map((competition) => ({ competition, reason: '当前可报名' }));
   const current = matchCurriculum(courses, curriculum).filter((course) => course.status === 'in_progress');
+  const nodes: GalaxyNode[] = [
+    { to: '/app/competitions', label: '比赛', meta: loading ? '读取中' : `${open.length} 场可报名`, color: 'var(--competition)', orbit: 0.15, size: 58, duration: 70, phase: 0.05 },
+    { to: '/app/plan', label: '备战计划', meta: upcoming.length ? `${upcoming.length} 项临期` : `${items.length} 项收藏`, color: 'var(--warning)', orbit: 0.42, size: 46, duration: 95, phase: 0.55 },
+    { to: '/app/courses', label: '课程', meta: current.length ? `${current.length} 门在修` : '课表与资料', color: 'var(--course)', orbit: 0.62, size: 54, duration: 120, phase: 0.3 },
+    { to: '/app/academic', label: '学业', meta: details.data ? curriculum.major : '培养方案', color: 'var(--academic)', orbit: 0.82, size: 62, duration: 150, phase: 0.8 },
+    { to: '/app/teams', label: '组队', meta: '找队友', color: 'var(--team)', orbit: 1, size: 44, duration: 185, phase: 0.15 },
+  ];
   return <div className="space-y-6">
-    <PageHeader title="首页" description="查看报名提醒、课程和学业进度" accent="brand" variant="bar" />
+    <WarpIntro title={`${nickname || '你'} 的星系`} subtitle={planetStyle.motto ? `“${planetStyle.motto}”` : undefined} />
+    <section className="relative overflow-hidden rounded-3xl border border-line bg-[radial-gradient(ellipse_at_center,var(--galaxy-halo),transparent_70%)] px-4 pt-6 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 px-2">
+        <div>
+          <div className="meta-zh">我的星系</div>
+          <h1 className="h2 mt-1 text-shimmer">{account?.nickname ?? '你'} 的星系</h1>
+          <MottoEditor className="mt-2" value={planetStyle.motto ?? ''} onSave={(motto) => saveMotto(nickname, motto)} />
+        </div>
+        <p className="meta-zh max-w-[22em]">点击行星进入对应模块，点击卫星呼叫个人 Agent。悬停时星系会暂停。</p>
+      </div>
+      <div className="mt-2 flex justify-center">
+        <Galaxy seed={account?.nickname ?? ''} name={account?.nickname ?? '我的星球'} nodes={nodes} onSatellite={openChat} />
+      </div>
+    </section>
     <SectionCard title="临期收藏" actions={<Button asChild variant="outline" size="sm"><Link to="/app/plan">备战计划</Link></Button>}>
       {upcoming.length ? <ul className="space-y-2 text-sm">{upcoming.map((item) => (
         <li key={item.id}>{item.name} · {item.registrationEnd} 截止</li>

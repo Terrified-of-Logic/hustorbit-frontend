@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn } from 'cn';
-import { Bot, Send, Square, Trash2 } from 'lucide-react';
+import { Send, Square, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { PRESET_QUESTIONS, answerPreset } from '@hustorbit/rules';
 import { useCandidates } from '@/app/ai-candidates';
@@ -9,6 +9,7 @@ import { describeError, type ChatAnswer, type ChatSource, type ChatTurn } from '
 import { useChatContext } from '@/app/chat-context';
 import { useApp } from '@/app/store';
 import { Button } from '@/components/ui/button';
+import { Satellite } from '@/components/cosmos/Satellite';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { uid } from '@/lib/format';
@@ -25,7 +26,7 @@ function isWebLink(value: string) {
 }
 
 export function ChatPanel({ onOpenSettings }: { onOpenSettings?: () => void }) {
-  const { api } = useApp();
+  const { api, account } = useApp();
   const { items, refresh } = useCandidates();
   const context = useChatContext();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -93,9 +94,17 @@ export function ChatPanel({ onOpenSettings }: { onOpenSettings?: () => void }) {
   };
 
   return (
-    <Card className="flex h-[calc(100vh-9rem)] min-h-[440px] flex-col max-xl:h-dvh max-xl:min-h-0">
+    <Card className="glow-border flex h-[calc(100vh-9rem)] min-h-[440px] flex-col rounded-2xl max-xl:h-dvh max-xl:min-h-0 max-xl:rounded-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Bot className="size-4" /> 对话</CardTitle>
+        <CardTitle className="flex items-center gap-2.5">
+          <Satellite size={30} active={pending} />
+          <span className="flex flex-col">
+            <span>我的卫星</span>
+            <span className="text-[11px] leading-[14px] font-normal text-ink-2">
+              {pending ? '正在接收信号…' : `环绕「${account?.nickname ?? '你的星球'}」运行中`}
+            </span>
+          </span>
+        </CardTitle>
         <CardDescription>
           <Link to="/app/account#ai-profile" onClick={onOpenSettings} className="underline underline-offset-4">
             {items?.length ? `待确认画像建议 ${items.length} 项` : '画像提取设置'}
@@ -109,16 +118,30 @@ export function ChatPanel({ onOpenSettings }: { onOpenSettings?: () => void }) {
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col gap-3">
         <div ref={transcript} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto pr-1">
-          {messages.length === 0 ? <p className="text-sm text-muted-foreground">可以问竞赛、课程或推免规则。</p> : null}
+          {messages.length === 0 ? (
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center gap-3 py-8 text-center"
+            >
+              <Satellite size={64} />
+              <p className="text-sm text-muted-foreground">我是你的个人 Agent 卫星，<br />可以问我竞赛、课程或推免规则。</p>
+            </motion.div>
+          ) : null}
           {messages.map(({ id, role, content, sources }) => (
             <motion.div
               key={id}
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              initial={reduce ? false : { opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              style={{ transformOrigin: role === 'user' ? 'bottom right' : 'bottom left' }}
               className={cn('flex flex-col gap-1', role === 'user' ? 'items-end' : 'items-start')}
             >
-              <p className={cn('max-w-[92%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap break-words', role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground')}>
+              <p className={cn('max-w-[92%] px-3.5 py-2 text-sm whitespace-pre-wrap break-words',
+                role === 'user'
+                  ? 'rounded-2xl rounded-br-md bg-primary text-primary-foreground'
+                  : 'rounded-2xl rounded-bl-md border border-line bg-muted text-foreground')}>
                 {content}
               </p>
               {sources?.length ? <ul aria-label="回答来源" className="space-y-1 pl-3 text-xs text-muted-foreground">
@@ -128,7 +151,30 @@ export function ChatPanel({ onOpenSettings }: { onOpenSettings?: () => void }) {
               </ul> : null}
             </motion.div>
           ))}
-          {pending ? <p role="status" className="text-sm text-muted-foreground">正在等候回答…</p> : null}
+          <AnimatePresence>
+            {pending ? (
+              <motion.div
+                key="pending"
+                role="status"
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="flex items-center gap-2 text-sm text-muted-foreground"
+              >
+                <span className="flex gap-1" aria-hidden>
+                  {[0, 1, 2].map((dot) => (
+                    <motion.span
+                      key={dot}
+                      className="size-1.5 rounded-full bg-brand"
+                      animate={reduce ? undefined : { opacity: [0.25, 1, 0.25], y: [0, -3, 0] }}
+                      transition={{ duration: 1, repeat: Infinity, delay: dot * 0.15 }}
+                    />
+                  ))}
+                </span>
+                卫星正在思考…
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
           {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           {retry ? <Button size="sm" variant="outline" onClick={() => void send(retry)} disabled={clearing}>重试上一条</Button> : null}
         </div>
@@ -147,7 +193,7 @@ export function ChatPanel({ onOpenSettings }: { onOpenSettings?: () => void }) {
           </details>
         ) : null}
         <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); submit(); }}>
-          <Textarea aria-label="对话消息" value={input} rows={2} maxLength={2000} placeholder="输入问题，回车发送"
+          <Textarea aria-label="对话消息" className="rounded-xl" value={input} rows={2} maxLength={2000} placeholder="向卫星发送问题，回车发送"
             onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
@@ -155,9 +201,9 @@ export function ChatPanel({ onOpenSettings }: { onOpenSettings?: () => void }) {
               }
             }} />
           {pending ? (
-            <Button type="button" variant="outline" size="icon" className="self-end" aria-label="停止" onClick={() => active.current?.abort()}><Square /></Button>
+            <Button type="button" variant="outline" size="icon" className="self-end rounded-full" aria-label="停止" onClick={() => active.current?.abort()}><Square /></Button>
           ) : (
-            <Button type="submit" size="icon" className="self-end" aria-label="发送" disabled={!input.trim() || clearing}><Send /></Button>
+            <Button type="submit" size="icon" className="self-end rounded-full" aria-label="发送" disabled={!input.trim() || clearing}><Send /></Button>
           )}
         </form>
       </CardContent>

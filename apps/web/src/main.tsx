@@ -4,6 +4,9 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import App from './App';
+import { applyInitialTheme } from './components/cosmos/theme';
+
+applyInitialTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
