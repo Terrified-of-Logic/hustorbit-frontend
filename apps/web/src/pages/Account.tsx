@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
-import { describeError } from '@/app/api';
+import { ApiError, describeError } from '@/app/api';
 import { buildSystemPrompt } from '@hustorbit/rules';
 import { useChatContext } from '@/app/chat-context';
 import { useApp, useBingyan, useProfile, useSettings } from '@/app/store';
@@ -97,9 +97,10 @@ export function AccountPage() {
           try {
             await changePassword(password.current, password.next);
             setPassword({ current: '', next: '', confirm: '' });
-            setPasswordMessage('密码已修改');
+            setPasswordMessage('密码已修改，其他设备上的登录已失效');
           } catch (cause) {
-            setPasswordError(describeError(cause));
+            const fields = cause instanceof ApiError ? cause.fields : {};
+            setPasswordError(fields.currentPassword ?? fields.newPassword ?? describeError(cause));
           } finally {
             setPasswordBusy(false);
           }

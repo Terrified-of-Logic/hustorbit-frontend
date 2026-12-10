@@ -25,13 +25,21 @@ export function useBackendSession() {
   const consentToken = useRef<string | null>(null);
   const [profileBusy, setProfileBusy] = useState(false);
 
-  const logout = useCallback(() => {
+  /** 只清本地状态。用于 401 等 token 已失效的场景，不必再通知后端。 */
+  const clearSession = useCallback(() => {
     token.current = null;
     persistToken(null);
     setSession(null);
     setStartup({ status: 'ready' });
     setProfileBusy(false);
   }, []);
+
+  /** 用户主动退出：先让后端作废这个 token，再清本地。请求失败也照常退出。 */
+  const logout = useCallback(() => {
+    const current = token.current;
+    if (current) void request<void>('/auth/logout', { method: 'POST' }, current).catch(() => undefined);
+    clearSession();
+  }, [clearSession]);
 
   const restore = useCallback(async (signal?: AbortSignal) => {
     const current = token.current;
@@ -45,10 +53,10 @@ export function useBackendSession() {
       }
     } catch (error) {
       if (signal?.aborted || token.current !== current) return;
-      if (error instanceof ApiError && error.status === 401) logout();
+      if (error instanceof ApiError && error.status === 401) clearSession();
       else setStartup({ status: 'error', error: describeError(error) });
     }
-  }, [logout]);
+  }, [clearSession]);
 
   useEffect(() => {
     try { sessionStorage.removeItem('hustorbit.ai'); } catch { /* Storage may be disabled. */ }
@@ -75,13 +83,13 @@ export function useBackendSession() {
       return result;
     } catch (error) {
       if (error instanceof ApiError && token.current === current) {
-        if (error.status === 401) logout();
+        if (error.status === 401) clearSession();
         if (error.code === 'BINGYAN_KEY_EXPIRED') setSession((previous) => previous?.token === current
           ? { ...previous, me: { ...previous.me, binding: { ...previous.me.binding, status: 'expired' } } } : previous);
       }
       throw error;
     }
-  }, [logout]);
+  }, [clearSession]);
 
   const writeProfile = useCallback(async (path: string, options: Parameters<ApiRequest>[1], wrapped = false) => {
     const current = token.current;
@@ -138,8 +146,13 @@ export function useBackendSession() {
     setSession((previous) => previous?.token === current ? { ...previous, me: { ...previous.me, personalization: enabled } } : previous);
   };
 
+  /** 改密成功后后端会作废所有旧 token 并返回新 token，这里换上新的，当前设备保持登录。 */
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
-    await api<void>('/auth/password', { method: 'PUT', body: { currentPassword, newPassword } });
+    const result = await api<{ token: string; account: Account }>('/auth/password', { method: 'PUT', body: { currentPassword, newPassword } });
+    const previous = token.current;
+    token.current = result.token;
+    persistToken(result.token);
+    setSession((session) => session?.token === previous ? { ...session, token: result.token } : session);
   }, [api]);
 
   return { setPersonalization, changePassword, updateBinding, revertPreference, session, startup, restore, authenticate, logout, api, saveProfile, confirmCandidate, setAIConsent, setExtractionConsent: (extractProfile: boolean) => setAIConsent({ extractProfile }), profileBusy };
