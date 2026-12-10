@@ -78,7 +78,7 @@ export function TrailHero() {
               <div className="lede-body">
                 <p>填学院、年级、兴趣三项，一站式获取比赛报名最新信息、各类课程对加权分数的影响、向着你的目标充满活力地前进。</p>
                 <Link className="cta" to="/auth" onClick={start}>
-                  <span>开始</span>
+                  <span>注册我的星球</span>
                   <span className="arrow" />
                 </Link>
               </div>
