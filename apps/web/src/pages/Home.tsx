@@ -125,13 +125,13 @@ export function HomePage() {
         <div className="dashboard-column">
           <DashboardPanel title="推免综合成绩" accent="competition" action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
             {composite ? <>
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-none tabular-nums">
-                <span className="text-[30px]">{score(weighted.weighted, precision)}</span>
-                <span className="text-sm text-ink-2">× 0.9</span>
-                <span className="text-sm text-ink-2">+</span>
-                <span className="text-[30px]" style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
-                <span className="text-sm text-ink-2">=</span>
-                <span className="text-[40px] font-semibold">{composite.total.toFixed(2)}</span>
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[30px] leading-none tabular-nums">
+                <span>{score(weighted.weighted, precision)}</span>
+                <span className="text-ink-2">× 0.9</span>
+                <span className="text-ink-2">+</span>
+                <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
+                <span className="text-ink-2">=</span>
+                <span className="font-semibold">{composite.total.toFixed(2)}</span>
               </p>
               <p className="mt-3 text-xs text-ink-2">
                 加权部分 {composite.weightedPart.toFixed(2)} · 竞赛加分合计 {composite.bonusRaw} 分

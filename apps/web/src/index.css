@@ -1038,12 +1038,15 @@ html.landing-scroll::-webkit-scrollbar {
 
 .dashboard-metric-square {
   aspect-ratio: 1;
+  padding-inline: 10px;
 }
 
 .dashboard-metric-square > div:last-child {
-  font-size: 64px;
+  font-size: clamp(28px, 3vw, 44px);
   line-height: 1;
-  transform: translateY(15px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transform: translateY(10px);
 }
 
 .dashboard-metric-square .dashboard-metric-label {
