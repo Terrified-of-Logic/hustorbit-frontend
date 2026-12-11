@@ -230,10 +230,7 @@ export function JoinedCompetitionsPage() {
               <span className="text-base text-ink-2">分</span>
             </p>
           </div>
-          <div className="space-y-1 text-sm text-ink-2">
-            <p>推免按上限 10 计入 <span className="text-base font-medium tabular text-ink">{Math.min(bonus, 10)}</span> 分</p>
-            <p>来自 {history.length} 项参加记录</p>
-          </div>
+          <p className="text-sm text-ink-2">来自 {history.length} 项参加记录</p>
         </CardContent>
       </Card>
 
