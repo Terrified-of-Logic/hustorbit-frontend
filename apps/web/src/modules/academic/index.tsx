@@ -104,7 +104,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="当前加权"
-          value={score(weighted.weighted, model.precision)}
+          value={<span className="text-[40px] leading-none tabular-nums">{score(weighted.weighted, model.precision)}</span>}
           hint={
             weighted.weighted === null
               ? '暂无已出分课程'

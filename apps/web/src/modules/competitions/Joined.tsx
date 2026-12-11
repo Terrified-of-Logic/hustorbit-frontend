@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUp, Pin, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -209,6 +210,7 @@ export function JoinedCompetitionsPage() {
   }
 
   const editing = editor?.mode === 'edit' ? history.find((item) => item.id === editor.id) : undefined;
+  const bonus = history.reduce((sum, item) => sum + Math.max(0, item.bonus ?? 0), 0);
 
   return (
     <div className="space-y-6">
@@ -219,12 +221,28 @@ export function JoinedCompetitionsPage() {
         <SubNav group="competitions" />
       </header>
 
+      <Card style={{ borderTop: '2px solid var(--competition)' }}>
+        <CardContent className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="meta-zh">合计加分</div>
+            <p className="mt-2 flex items-baseline gap-2 leading-none tabular-nums">
+              <span className="text-[56px] font-normal">{bonus}</span>
+              <span className="text-base text-ink-2">分</span>
+            </p>
+          </div>
+          <div className="space-y-1 text-sm text-ink-2">
+            <p>推免按上限 10 计入 <span className="text-base font-medium tabular text-ink">{Math.min(bonus, 10)}</span> 分</p>
+            <p>来自 {history.length} 项参加记录</p>
+          </div>
+        </CardContent>
+      </Card>
+
       <section className="space-y-3">
         <PlanSection />
       </section>
 
       <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 24, lineHeight: '32px' }}
-        description={history.length ? `共 ${history.length} 项 · 加分合计 ${history.reduce((sum, item) => sum + Math.max(0, item.bonus ?? 0), 0)} 分` : undefined}
+        description={history.length ? `共 ${history.length} 项` : undefined}
         actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
           <Plus aria-hidden className="size-4" />添加比赛

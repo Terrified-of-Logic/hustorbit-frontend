@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
-import { presentCompetition, weightedScore, type CourseRecord } from '@hustorbit/rules';
+import { bonusTotal, compositeScore, presentCompetition, weightedScore, type CourseRecord } from '@hustorbit/rules';
 import { matchCurriculum, policyRecords, useAcademicCatalog } from '@/app/academic-data';
 import { describeError } from '@/app/api';
 import { useResource } from '@/app/resources';
 import { useApp, useBingyan, useData, useProfile } from '@/app/store';
+import { readParticipated } from '@/app/participated';
 import { ChatPanel } from '@/components/ChatPanel';
 import { DashboardHero, DashboardLink, DashboardMetric, DashboardPanel } from '@/components/Dashboard';
 import { StateBanner } from '@/components/common';
@@ -79,6 +80,12 @@ export function HomePage() {
   const competitions = cards.filter((card) => card.type === 'competition');
   const materials = cards.filter((card) => card.type === 'material');
   const current = courses.filter((course) => course.status === 'in_progress');
+  const { policy, published, curriculum, assigned, modules, precision } = useAcademicCatalog();
+  const bonusItems = readParticipated(account?.id);
+  const bonus = bonusTotal(bonusItems);
+  const counted = policyRecords(matchCurriculum(courses, curriculum, assigned, modules), published, record?.enrollmentYear);
+  const weighted = weightedScore(counted, policy);
+  const composite = compositeScore(weighted.weighted, bonus);
   const courseLoading = feed.loading || draftCourses.loading;
   const courseError = feed.error ?? draftCourses.error;
   const open = catalog.competitions.filter((item) => isOpen(presentCompetition(item, catalog.today))).length;
@@ -116,6 +123,22 @@ export function HomePage() {
 
       <div className="dashboard-columns">
         <div className="dashboard-column">
+          <DashboardPanel title="推免综合成绩" accent="competition" action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
+            {composite ? <>
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-none tabular-nums">
+                <span className="text-[30px]">{score(weighted.weighted, precision)}</span>
+                <span className="text-sm text-ink-2">× 0.9</span>
+                <span className="text-sm text-ink-2">+</span>
+                <span className="text-[30px]" style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
+                <span className="text-sm text-ink-2">=</span>
+                <span className="text-[40px] font-semibold">{composite.total.toFixed(2)}</span>
+              </p>
+              <p className="mt-3 text-xs text-ink-2">
+                加权部分 {composite.weightedPart.toFixed(2)} · 竞赛加分合计 {composite.bonusRaw} 分
+                {composite.bonusRaw > composite.bonus ? '（按上限 10 计入）' : ''} · 来自 {bonusItems.length} 项参赛记录
+              </p>
+            </> : <p className="text-sm text-ink-2">有了已出分课程后计算</p>}
+          </DashboardPanel>
           <ChatPanel onExpand={() => navigate('/app/chat')} />
         </div>
 
