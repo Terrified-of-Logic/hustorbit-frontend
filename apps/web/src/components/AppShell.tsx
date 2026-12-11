@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, BookOpen, GraduationCap, House, LogOut, MessageSquare, Trophy, User } from 'lucide-react';
-import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { AgentChatProvider } from '@/app/agent-chat';
 import { CandidatesProvider } from '@/app/ai-candidates';
 import { useApp, useProfile } from '@/app/store';
@@ -21,8 +21,14 @@ const NAV = [
   { to: '/app/home', label: '首页', icon: House, color: 'var(--home)' },
   { to: '/app/courses', label: '课程', icon: BookOpen, color: 'var(--course)' },
   { to: '/app/academic', label: '学业', icon: GraduationCap, color: 'var(--academic)' },
-  { to: '/app/competitions', label: '比赛', icon: Trophy, color: 'var(--competition)' },
+  // 比赛默认进「我参加的比赛」，但赛事和组队也算在比赛这一栏里高亮
+  { to: '/app/competitions/joined', label: '比赛', icon: Trophy, color: 'var(--competition)', match: ['/app/competitions', '/app/teams'] },
 ];
+
+function navActive(pathname: string, item: (typeof NAV)[number]) {
+  const prefixes = item.match ?? [item.to];
+  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
 
 export interface WorkspaceOutlet {
   openChat: () => void;
@@ -31,14 +37,16 @@ export interface WorkspaceOutlet {
 function TopNav({ openChat }: WorkspaceOutlet) {
   const { account, logout, roles } = useApp();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   return (
     <SiteHeader>
       <nav aria-label="工作区" className="hidden min-w-0 items-center gap-1 lg:flex">
-        {NAV.map(({ to, label, color }) => (
-          <NavLink key={to} to={to} className="site-nav-link px-3 xl:px-4" style={{ '--nav-accent': color } as CSSProperties}>
-            {label}
-          </NavLink>
+        {NAV.map((item) => (
+          <Link key={item.to} to={item.to} aria-current={navActive(pathname, item) ? 'page' : undefined}
+            className="site-nav-link px-3 xl:px-4" style={{ '--nav-accent': item.color } as CSSProperties}>
+            {item.label}
+          </Link>
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-2">
@@ -77,17 +85,20 @@ function TopNav({ openChat }: WorkspaceOutlet) {
 }
 
 function MobileNav() {
+  const { pathname } = useLocation();
   return (
     <nav
       className="site-mobile-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-card lg:hidden"
       aria-label="工作区导航"
     >
-      {NAV.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} className="site-nav-link min-h-14 flex-col gap-0.5 px-0.5 text-xs">
+      {NAV.map((item) => {
+        const Icon = item.icon;
+        return <Link key={item.to} to={item.to} aria-current={navActive(pathname, item) ? 'page' : undefined}
+          className="site-nav-link min-h-14 flex-col gap-0.5 px-0.5 text-xs">
           <Icon aria-hidden="true" className="size-4" />
-          <span>{label}</span>
-        </NavLink>
-      ))}
+          <span>{item.label}</span>
+        </Link>;
+      })}
     </nav>
   );
 }
