@@ -216,7 +216,7 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 28, lineHeight: '36px' }} actions={
+      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 24, lineHeight: '32px' }} actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
           <Plus aria-hidden className="size-4" />添加比赛
         </Button>
@@ -250,7 +250,7 @@ export function JoinedCompetitionsPage() {
                 </div>
               </li>
             ))}
-          </ul> : <p className="text-sm text-ink-2">还没有记录参加过的比赛，可以从上面选择或手动填写</p>}
+          </ul> : <p className="text-base text-ink-2">还没有记录参加过的比赛</p>}
         </div>
       </SectionCard>
 
