@@ -35,6 +35,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ExtracurricularCredits } from './CurriculumChecks';
@@ -420,7 +421,7 @@ function ElectiveRequirement({ group, byCode }: { group: ElectiveGroup; byCode: 
 }
 
 function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; view?: 'analysis' | 'curriculum' }) {
-  const { courses, status, feed, grades } = useBingyan();
+  const { courses, status, feed, grades, setExpectedScore } = useBingyan();
   const { account, api, planningRevision } = useApp();
   const { record } = useProfile();
   const { target: profileTarget } = useSettings();
@@ -434,6 +435,8 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
   const [scenarioId, setScenarioId] = useState('');
   const [scenarioMessage, setScenarioMessage] = useState('');
   const [saving, setSaving] = useState(false);
+  const [scenarioOpen, setScenarioOpen] = useState(false);
+  const scenarioItems = scenarios.data?.items ?? [];
   const [choiceError, setChoiceError] = useState('');
   const [choosing, setChoosing] = useState(false);
 
@@ -489,6 +492,29 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
     setScenarioName('');
     setScenarioMessage('');
     setExpected({});
+  }
+
+  function loadScenario(item: ScenarioRecord) {
+    setScenarioId(item.id);
+    setScenarioName(item.name);
+    setExpected(item.expected);
+    const changed = item.courseIds.some((id) => !model.adjustable.some((course) => course.id === id || scenarioCourseID(course) === id));
+    const added = model.adjustable.some((course) => !Object.hasOwn(item.expected, scenarioCourseID(course)));
+    setScenarioMessage(changed || (item.policyId || 'general') !== (published?.id ?? 'general')
+      ? '课程或口径已变动，请查看当前推演'
+      : added ? '原场景未设置的课程已使用默认预测分。' : '');
+  }
+
+  /** 把场景里的预估分写进课程页的预估分。 */
+  function applyScenarioToCourses(item: ScenarioRecord) {
+    let count = 0;
+    for (const course of model.adjustable) {
+      const value = item.expected[scenarioCourseID(course)];
+      if (value === undefined) continue;
+      setExpectedScore(course.id, value);
+      count += 1;
+    }
+    setScenarioMessage(count ? `已把 ${count} 门课的预估分写入课程页` : '这个场景没有可写入的课程预估');
   }
 
   return (
@@ -585,38 +611,38 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
 
         <div className="grid items-stretch gap-4 lg:grid-cols-2">
 
-          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" className="h-full" contentClassName="flex flex-1 flex-col">
-            <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void saveScenario(); }}>
-              <Input aria-label="场景名称" className="min-w-32 flex-1" maxLength={50} required value={scenarioName}
-                onChange={(event) => setScenarioName(event.target.value)} />
-              <Button size="sm" disabled={saving || Object.keys(model.expected).length === 0}>{scenarioId ? '更新场景' : '保存场景'}</Button>
-              <Button type="button" variant="outline" size="sm" disabled={saving} onClick={resetScenario}>重置推演</Button>
-            </form>
-            {scenarioMessage ? <p role="status" className="mt-2 text-sm">{scenarioMessage}</p> : null}
-            {scenarios.error ? <p role="alert" className="mt-2">{scenarios.error} <Button size="sm" onClick={scenarios.reload}>重试</Button></p> : null}
-            {(scenarios.data?.items ?? []).length === 0
-              ? <p className="flex flex-1 items-center justify-center py-6 text-sm text-ink-2">尚无已保存的推演</p>
-              : <ul className="mt-2 divide-y">{(scenarios.data?.items ?? []).map((item) => <li key={item.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-              <strong>{item.name}</strong>
-              {item.stale ? <span className="text-warning-ink">成绩已变动，请核对后重新保存</span> : null}
-              <Button size="sm" variant="outline" disabled={saving} onClick={() => {
-                setScenarioId(item.id); setScenarioName(item.name); setExpected(item.expected);
-                const changed = item.courseIds.some((id) => !model.adjustable.some((course) => course.id === id || scenarioCourseID(course) === id));
-                const added = model.adjustable.some((course) => !Object.hasOwn(item.expected, scenarioCourseID(course)));
-                setScenarioMessage(changed || (item.policyId || 'general') !== (published?.id ?? 'general')
-                  ? '课程或口径已变动，请查看当前推演'
-                  : added ? '原场景未设置的课程已使用默认预测分。' : '');
-              }}>载入</Button>
-              <Button size="sm" variant="ghost" disabled={saving} aria-label={`删除场景 ${item.name}`} onClick={async () => {
-                setSaving(true);
-                try {
-                  await api(`/scenarios/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
-                  if (scenarioId === item.id) resetScenario();
-                  scenarios.reload();
-                } catch (cause) { setScenarioMessage(describeError(cause)); }
-                finally { setSaving(false); }
-              }}>删除</Button>
-            </li>)}</ul>}
+          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" className="h-full" contentClassName="flex flex-1 flex-col"
+            titleStyle={{ fontSize: 24, lineHeight: '32px' }}
+            description={scenarioItems.length ? `共 ${scenarioItems.length} 个` : undefined}
+            actions={<Button size="sm" onClick={() => { setScenarioId(''); setScenarioName(''); setScenarioMessage(''); setScenarioOpen(true); }}>保存推演</Button>}>
+            {scenarioMessage ? <p role="status" className="mb-2 text-sm">{scenarioMessage}</p> : null}
+            {scenarios.error ? <p role="alert" className="mb-2 text-sm">{scenarios.error} <Button size="sm" onClick={scenarios.reload}>重试</Button></p> : null}
+            {scenarioItems.length ? <ul className="divide-y divide-line-strong">
+              {scenarioItems.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4 first:pt-1 last:pb-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-[20px] leading-7 font-medium">{item.name}</p>
+                    <p className="meta-zh mt-1">
+                      {Object.keys(item.expected).length} 门课程
+                      {item.stale ? ' · 成绩已变动，请核对后重新保存' : ''}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button size="sm" variant="outline" disabled={saving} onClick={() => loadScenario(item)}>载入</Button>
+                    <Button size="sm" variant="outline" disabled={saving} onClick={() => applyScenarioToCourses(item)}>加载到课程预估</Button>
+                    <Button size="sm" variant="ghost" aria-label={`删除场景 ${item.name}`} disabled={saving} onClick={async () => {
+                      setSaving(true);
+                      try {
+                        await api(`/scenarios/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+                        if (scenarioId === item.id) resetScenario();
+                        scenarios.reload();
+                      } catch (cause) { setScenarioMessage(describeError(cause)); }
+                      finally { setSaving(false); }
+                    }}>删除</Button>
+                  </div>
+                </li>
+              ))}
+            </ul> : <div className="grid min-h-32 flex-1 place-items-center"><p className="text-base text-ink-2">尚无已保存的推演</p></div>}
           </SectionCard></div>
           <WhatIfCard model={model} target={target} onExpected={(id, value) => {
             const course = model.adjustable.find((item) => item.id === id);
@@ -628,6 +654,35 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
           {published.gradeScale ? <p className="text-sm">{published.gradeScale}</p> : null}
           {published.termCutoff ? <p className="text-sm">出分截止 {published.termCutoff}。跨越截止日的学期请补录出分日期。</p> : null}
         </SectionCard> : null}
+
+        <Sheet open={scenarioOpen} onOpenChange={setScenarioOpen}>
+          <SheetContent side="right" className="w-full! max-w-[420px]! gap-0 p-0">
+            <SheetHeader className="shrink-0 border-b pr-14">
+              <SheetTitle>{scenarioId ? '更新推演' : '保存推演'}</SheetTitle>
+              <SheetDescription>把当前各门课的预估分存成一份推演，之后可以载入或写入课程预估分</SheetDescription>
+            </SheetHeader>
+            <form className="space-y-4 p-4" onSubmit={async (event) => {
+              event.preventDefault();
+              await saveScenario();
+              setScenarioOpen(false);
+            }}>
+              <label className="block space-y-1.5 text-sm">
+                <span>名称</span>
+                <Input aria-label="场景名称" maxLength={50} required value={scenarioName}
+                  onChange={(event) => setScenarioName(event.target.value)} />
+              </label>
+              <p className="text-sm text-ink-2">
+                当前推演包含 {Object.keys(model.expected).length} 门在修课程的预估分
+              </p>
+              {scenarioMessage ? <p role="status" className="text-sm">{scenarioMessage}</p> : null}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => setScenarioOpen(false)}>取消</Button>
+                <Button type="button" variant="outline" disabled={saving} onClick={resetScenario}>重置推演</Button>
+                <Button disabled={saving || Object.keys(model.expected).length === 0}>{scenarioId ? '更新' : '保存'}</Button>
+              </div>
+            </form>
+          </SheetContent>
+        </Sheet>
       </div> : null}
 
       {view === 'analysis' ? <div className="academic-footer-notes">
