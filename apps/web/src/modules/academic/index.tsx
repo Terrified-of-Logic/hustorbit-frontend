@@ -611,7 +611,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
 
         <div className="grid items-stretch gap-4 lg:grid-cols-2">
 
-          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" className="h-full" contentClassName="flex flex-1 flex-col"
+          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" accent="academic" className="h-full" contentClassName="flex flex-1 flex-col"
             titleStyle={{ fontSize: 24, lineHeight: '32px' }}
             description={scenarioItems.length ? `共 ${scenarioItems.length} 个` : undefined}
             actions={<Button size="sm" onClick={() => { setScenarioId(''); setScenarioName(''); setScenarioMessage(''); setScenarioOpen(true); }}>保存推演</Button>}>
