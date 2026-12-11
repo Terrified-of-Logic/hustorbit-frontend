@@ -139,7 +139,7 @@ export function HomePage() {
             <span className="text-ink-2">+</span>
             <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
             <span className="text-ink-2">=</span>
-            <span className="font-semibold">{composite.total.toFixed(2)}</span>
+            <span className="text-[clamp(30px,3vw,44px)] font-semibold">{composite.total.toFixed(2)}</span>
           </p> : <p className="text-sm text-ink-2">有了已出分课程后计算</p>}
         </DashboardPanel>
 
