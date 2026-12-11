@@ -46,17 +46,17 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
   const rules = policy.rewardRules ?? [];
   const key = query.normalize('NFKC').trim().toLowerCase();
   const visible = rules.filter(({ name, code }) => `${code} ${name}`.normalize('NFKC').toLowerCase().includes(key));
-  return <div className="space-y-4 text-base">
-    {policy.rewardSource?.sourceUrl ? <a className="font-medium underline underline-offset-4" href={policy.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
+  return <div className="space-y-6 text-base">
+    {policy.rewardSource?.sourceUrl ? <a className="text-base font-medium underline underline-offset-4" href={policy.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
       {policy.rewardSource.section ?? '奖励加分细则'}
     </a> : null}
-    {policy.rewardNotes?.length ? <ul className="space-y-1.5 text-sm text-ink-2">
+    {policy.rewardNotes?.length ? <ul className="space-y-3 text-base leading-7 text-ink-2">
       {policy.rewardNotes.map((note) => <li key={note}>{note}</li>)}
     </ul> : null}
     {rules.length ? <>
       {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
-        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-4 py-4">
+        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 py-5">
           <span className="text-[24px] leading-8 font-medium tabular text-ink">{rule.code}</span>
           <div><h3 className="text-base font-medium">{rule.name}</h3><RuleSummary text={rule.summary} /></div>
         </li>)}
