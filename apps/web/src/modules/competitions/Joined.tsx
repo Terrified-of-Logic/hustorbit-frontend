@@ -60,7 +60,7 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title={`参加过的比赛 · ${history.length} 项`}>
+      <SectionCard title="参加过的比赛">
         <div className="grid gap-3 border-b border-line pb-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
           <label className="min-w-0">
             <span className="meta-zh">比赛名称</span>
@@ -107,7 +107,7 @@ export function JoinedCompetitionsPage() {
             ))}
           </ul>
         ) : (
-          <div className="grid min-h-[50vh] place-items-center">
+          <div className="grid min-h-[75vh] place-items-center">
             <p className="text-sm text-ink-2">还没有记录参加过的比赛，可以从上面选择或手动填写</p>
           </div>
         )}
