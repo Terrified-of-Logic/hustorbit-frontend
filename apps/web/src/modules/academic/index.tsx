@@ -142,7 +142,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
             <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCredits}</span> 学分
           </Link>
           <Link to="/app/competitions/joined" className="underline-offset-4 hover:underline">
-            竞赛加分合计 <span className="text-[20px] leading-none font-medium tabular text-ink">{bonus}</span> 分
+            竞赛加分合计 <span className="text-[20px] leading-none font-medium tabular" style={{ color: 'var(--competition)' }}>{bonus}</span> 分
           </Link>
         </div>
       </CardContent>

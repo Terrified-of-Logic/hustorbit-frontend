@@ -226,7 +226,7 @@ export function JoinedCompetitionsPage() {
           <div>
             <div className="meta-zh">合计加分</div>
             <p className="mt-2 flex items-baseline gap-2 leading-none tabular-nums">
-              <span className="text-[56px] font-normal">{bonus}</span>
+              <span className="text-[56px] font-normal" style={{ color: 'var(--competition)' }}>{bonus}</span>
               <span className="text-base text-ink-2">分</span>
             </p>
           </div>
@@ -255,7 +255,7 @@ export function JoinedCompetitionsPage() {
                   <p className="mt-2 text-sm">
                     <span className="text-ink-2">获奖情况：</span>
                     {item.award || <span className="text-ink-2">未填写</span>}
-                    {item.bonus ? <span className="ml-2 text-ink-2">· 加分 {item.bonus} 分</span> : null}
+                    {item.bonus ? <span className="ml-2" style={{ color: 'var(--competition)' }}>· 加分 {item.bonus} 分</span> : null}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
