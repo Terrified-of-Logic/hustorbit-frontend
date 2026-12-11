@@ -96,8 +96,8 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
 }) {
   const { weighted } = model;
   const gap = weighted.weighted === null ? null : weighted.weighted - target;
-  const composite = compositeScore(weighted.weighted, bonus);
-  const bonusCounted = Math.min(Math.max(0, bonus), 10);
+  // 推免综合看的是目标加权对应的综合成绩，不是当前加权
+  const composite = compositeScore(target, bonus);
   return (
     <Card>
       <CardContent>
@@ -136,15 +136,14 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
           hint={gap === null ? '有了已出分课程才能算' : gap > 0 ? '已超过目标' : gap === 0 ? '正好达标' : `还差 ${Math.abs(gap).toFixed(2)} 分`}
         />
         <Metric
-          label="推免综合（参考）"
+          label="目标推免综合"
           value={composite === null ? '—' : composite.total.toFixed(2)}
-          hint={composite === null ? '有了已出分课程才能算'
-            : `加权 × 0.9 = ${composite.weightedPart.toFixed(2)}，竞赛加分 ${composite.bonus}${composite.bonusRaw > composite.bonus ? `（原始 ${composite.bonusRaw}，上限 10）` : ''}`}
+          hint={composite === null ? '设定目标加权后计算'
+            : `目标 ${target.toFixed(1)} × 0.9 = ${composite.weightedPart.toFixed(2)}，竞赛加分 ${composite.bonus}`}
         />
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-ink-2">
           <span>竞赛加分合计 <span className="text-base font-medium tabular text-ink">{bonus}</span> 分</span>
-          <span>推免按上限 10 计入 <span className="tabular">{bonusCounted}</span> 分</span>
           <Link to="/app/competitions/joined" className="underline underline-offset-4">在我参加的比赛里维护</Link>
         </div>
       </CardContent>
@@ -568,17 +567,15 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
         {choiceError ? <p role="alert" className="text-sm text-destructive-ink">{choiceError}</p> : null}
       </section> : null}
 
-      {view === 'curriculum' ? <div id="curriculum" className="scroll-mt-24">
+      {view === 'curriculum' ? <div id="curriculum" className="space-y-4 scroll-mt-24">
         {details.data ? <CurriculumCard model={model} /> :
           <SectionCard title="培养方案">
             {catalog.choices.loading || details.loading ? <p role="status">正在读取培养方案…</p> :
               <p className="text-sm">{catalog.choices.error ?? details.error ??
                 (catalog.items.length > 1 ? '选择班型后查看课程和学分进度' : `暂无${record ? ` ${record.enrollmentYear} 级${record.major}` : ''}已发布方案`)}</p>}
           </SectionCard>}
-      </div> : null}
-
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        {view === 'curriculum' && details.data ? <div className="min-w-0 space-y-4">
+        {details.data ? <div className="grid items-start gap-4 lg:grid-cols-2">
+          <div className="min-w-0 space-y-4">
           <SectionCard title="学分门槛与实践">
             <p className="text-sm">课内已修 {model.progress.earned} / {details.data.creditRequirements?.totalMinCredits ?? details.data.creditRequirements?.inClassMinCredits ?? model.progress.required} 学分</p>
             {details.data.modules.filter((module) => module.id.includes('practice') || module.name.includes('实践')).map((module) => {
@@ -587,7 +584,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
             })}
           </SectionCard>
           <ExtracurricularCredits />
-
+          </div>
           {(details.data.electiveGroups?.length || details.data.substitutions?.length || details.data.additionalRequirements?.length) ?
             <SectionCard title="选修与替代要求">
               <ul className="space-y-2 text-sm">
@@ -597,7 +594,11 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               </ul>
             </SectionCard> : null}
         </div> : null}
-        {view === 'analysis' ? <div className="min-w-0 space-y-4">
+      </div> : null}
+
+      {view === 'analysis' ? <div className="space-y-4">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+
           <WhatIfCard model={model} target={target} onExpected={(id, value) => {
             const course = model.adjustable.find((item) => item.id === id);
             if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
@@ -633,8 +634,11 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               }}>删除</Button>
             </li>)}</ul>
           </SectionCard></div>
+        </div>
 
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           <WeightedAnalysisCard model={model} />
+          <div className="min-w-0 space-y-4">
           {published?.termCutoff || published?.gradeScale ? <SectionCard title="口径细节">
             {published.gradeScale ? <p className="text-sm">{published.gradeScale}</p> : null}
             {published.termCutoff ? <p className="text-sm">出分截止 {published.termCutoff}。跨越截止日的学期请补录出分日期。</p> : null}
@@ -645,8 +649,9 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               {clause.summary ? <p>{clause.summary}</p> : null}
             </li>)}</ul>
           </SectionCard> : null}
-        </div> : null}
-      </div>
+          </div>
+        </div>
+      </div> : null}
 
       {view === 'analysis' ? <div className="academic-footer-notes">
         {published?.cohort && record?.targetCohort && published.cohort < record.targetCohort ?
