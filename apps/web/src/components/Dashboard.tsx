@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { AccentGlyph, type Accent } from './common';
 import { DarkCirclesArt } from './DarkCirclesArt';
 
-export function DashboardHero({ eyebrow, title, context, children, seed }: { eyebrow?: string; title: string; context?: string[]; children?: ReactNode; seed?: string }) {
+export function DashboardHero({ eyebrow, title, context, children, seed }: { eyebrow?: ReactNode; title: string; context?: string[]; children?: ReactNode; seed?: string }) {
   return (
     <header className="dashboard-hero">
       <DarkCirclesArt className="dashboard-hero-art" seed={seed} />

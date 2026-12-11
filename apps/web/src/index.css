@@ -656,6 +656,8 @@ input[type='checkbox']:focus-visible {
 }
 
 .dashboard-hero-eyebrow {
+  display: flex;
+  gap: 16px;
   position: absolute;
   z-index: 10;
   top: clamp(20px, 3vw, 32px);
