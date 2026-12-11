@@ -238,9 +238,39 @@ export function CoursesPage() {
           {error ? <p role="alert" className="mt-2 text-sm text-destructive">{error}</p> : null}
         </SectionCard>}
         <SectionCard title="复习规划" accent="course" description={`按学分、提分空间和估计风险排序，目标 ${target.toFixed(1)} 分`}>
-          {review.length ? <ul className="divide-y">{review.map((item) => <li key={item.course.id} className="py-2 text-sm">
-            <strong>{item.course.name}</strong> · 建议投入 {item.suggestedDays} 天 · {item.reason}
-          </li>)}</ul> : <p className="text-sm text-muted-foreground">确认在修课程学分后可查看复习优先级</p>}
+          {review.length ? <ul className="divide-y">
+            {review.map((item, index) => {
+              const riskTone = item.risk === '高' ? 'text-destructive' : item.risk === '中' ? 'text-warning-ink' : 'text-ink-2';
+              return <li key={item.course.id} className="py-4 first:pt-1 last:pb-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-baseline gap-3">
+                    <span className="meta-zh tabular text-ink-2">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="min-w-0 text-base leading-6 font-medium">{item.course.name}</span>
+                  </div>
+                  <span className="flex shrink-0 items-baseline gap-1 whitespace-nowrap">
+                    <span className="meta-zh">建议投入</span>
+                    <span className="text-[20px] leading-none font-medium tabular">{item.suggestedDays}</span>
+                    <span className="text-sm text-ink-2">天</span>
+                  </span>
+                </div>
+                <div className="mt-2.5 h-1.5 w-full bg-paper-2" aria-hidden="true">
+                  <span className="block h-full bg-course" style={{ width: `${Math.max(4, item.priority)}%` }} />
+                </div>
+                <p className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-ink-2">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="tabular">{item.course.credits} 学分</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular">占本学期 {Math.round(item.weight * 100)}%</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular">估计 {item.estimate} 分</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular">提分空间 {item.room}</span>
+                  </span>
+                  <span className={`font-medium ${riskTone}`}>{item.risk}风险</span>
+                </p>
+              </li>;
+            })}
+          </ul> : <p className="text-sm text-muted-foreground">确认在修课程学分后可查看复习优先级</p>}
         </SectionCard>
       </div>
     </div>
