@@ -372,7 +372,7 @@ function WhatIfCard({
   );
 }
 
-function WeightedAnalysisCard({ model }: { model: AcademicModel }) {
+function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clauses: { section?: string; summary?: string; sourceUrl?: string }[] }) {
   const { policy, weighted, adjustable } = model;
   const inProgressCredits = adjustable.reduce((sum, course) => sum + course.credits, 0);
   return (
@@ -413,6 +413,13 @@ function WeightedAnalysisCard({ model }: { model: AcademicModel }) {
         <p className="text-xs text-muted-foreground">
           仅统计已出分课程；在修 {adjustable.length} 门、{inProgressCredits} 学分出分后计入
         </p>
+        {clauses.length ? <div className="space-y-2 border-t border-line pt-4">
+          <h3 className="text-sm font-medium">适用条款</h3>
+          <ul className="space-y-2 text-sm">{clauses.map((clause, index) => <li key={index}>
+            {clause.sourceUrl ? <a className="underline" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clause.section ?? '细则原文'}</a> : clause.section}
+            {clause.summary ? <p className="mt-1 text-ink-2">{clause.summary}</p> : null}
+          </li>)}</ul>
+        </div> : null}
       </div>
     </SectionCard>
   );
@@ -597,6 +604,8 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       </div> : null}
 
       {view === 'analysis' ? <div className="space-y-4">
+        <WeightedAnalysisCard model={model} clauses={published?.clauses ?? []} />
+
         <div className="grid items-stretch gap-4 lg:grid-cols-2">
 
           <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" className="h-full" contentClassName="flex flex-1 flex-col">
@@ -638,21 +647,10 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
           }} />
         </div>
 
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <WeightedAnalysisCard model={model} />
-          <div className="min-w-0 space-y-4">
-          {published?.termCutoff || published?.gradeScale ? <SectionCard title="口径细节">
-            {published.gradeScale ? <p className="text-sm">{published.gradeScale}</p> : null}
-            {published.termCutoff ? <p className="text-sm">出分截止 {published.termCutoff}。跨越截止日的学期请补录出分日期。</p> : null}
-          </SectionCard> : null}
-          {published?.clauses.length ? <SectionCard title="适用条款">
-            <ul className="space-y-2 text-sm">{published.clauses.map((clause, index) => <li key={index}>
-              {clause.sourceUrl ? <a className="underline" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clause.section ?? '细则原文'}</a> : clause.section}
-              {clause.summary ? <p>{clause.summary}</p> : null}
-            </li>)}</ul>
-          </SectionCard> : null}
-          </div>
-        </div>
+        {published?.termCutoff || published?.gradeScale ? <SectionCard title="口径细节">
+          {published.gradeScale ? <p className="text-sm">{published.gradeScale}</p> : null}
+          {published.termCutoff ? <p className="text-sm">出分截止 {published.termCutoff}。跨越截止日的学期请补录出分日期。</p> : null}
+        </SectionCard> : null}
       </div> : null}
 
       {view === 'analysis' ? <div className="academic-footer-notes">
