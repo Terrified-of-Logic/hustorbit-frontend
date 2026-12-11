@@ -597,9 +597,9 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       </div> : null}
 
       {view === 'analysis' ? <div className="space-y-4">
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid items-stretch gap-4 lg:grid-cols-2">
 
-          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演">
+          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" className="h-full" contentClassName="flex flex-1 flex-col">
             <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void saveScenario(); }}>
               <Input aria-label="场景名称" className="min-w-32 flex-1" maxLength={50} required value={scenarioName}
                 onChange={(event) => setScenarioName(event.target.value)} />
@@ -608,7 +608,9 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
             </form>
             {scenarioMessage ? <p role="status" className="mt-2 text-sm">{scenarioMessage}</p> : null}
             {scenarios.error ? <p role="alert" className="mt-2">{scenarios.error} <Button size="sm" onClick={scenarios.reload}>重试</Button></p> : null}
-            <ul className="mt-2 divide-y">{(scenarios.data?.items ?? []).map((item) => <li key={item.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+            {(scenarios.data?.items ?? []).length === 0
+              ? <p className="flex flex-1 items-center justify-center py-6 text-sm text-ink-2">尚无已保存的推演</p>
+              : <ul className="mt-2 divide-y">{(scenarios.data?.items ?? []).map((item) => <li key={item.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <strong>{item.name}</strong>
               {item.stale ? <span className="text-warning-ink">成绩已变动，请核对后重新保存</span> : null}
               <Button size="sm" variant="outline" disabled={saving} onClick={() => {
@@ -628,7 +630,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
                 } catch (cause) { setScenarioMessage(describeError(cause)); }
                 finally { setSaving(false); }
               }}>删除</Button>
-            </li>)}</ul>
+            </li>)}</ul>}
           </SectionCard></div>
           <WhatIfCard model={model} target={target} onExpected={(id, value) => {
             const course = model.adjustable.find((item) => item.id === id);
