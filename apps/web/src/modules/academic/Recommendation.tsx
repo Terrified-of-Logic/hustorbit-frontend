@@ -109,7 +109,7 @@ export function RecommendationPage() {
     {rec.data ? <>
       {reference ? <p className="meta-zh">{rec.data.cohort} 届暂参照 {published?.cohort} 届细则，以本届正式公告为准。</p> : null}
       <SectionCard title="竞赛与奖励加分" accent="academic">
-        {hasRewards ? <PolicyRewards key={published.id} policy={published} /> : null}
+        {hasRewards && published ? <PolicyRewards key={published.id} policy={published} /> : null}
         {rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
         {!hasRewards && !rec.data.items.length ? <p className="text-sm">暂无适用的认定条款，具体加分请以学院公告为准。</p> : null}
       </SectionCard>
@@ -119,7 +119,7 @@ export function RecommendationPage() {
             <DisclosureSummary>{policy.cohort} 届历史参考</DisclosureSummary>
             <div className="space-y-5 border-t border-line p-4">
               <PolicyClauses items={policy.clauses} />
-              {policy.rewardSource || policy.rewardNotes?.length || policy.rewardRules?.length ? <PolicyRewards policy={policy} /> : null}
+              <PolicyRewards policy={policy} />
             </div>
           </details>)}
         </div>
