@@ -223,7 +223,9 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 24, lineHeight: '32px' }} actions={
+      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 24, lineHeight: '32px' }}
+        description={history.length ? `共 ${history.length} 项 · 加分合计 ${history.reduce((sum, item) => sum + Math.max(0, item.bonus ?? 0), 0)} 分` : undefined}
+        actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
           <Plus aria-hidden className="size-4" />添加比赛
         </Button>
