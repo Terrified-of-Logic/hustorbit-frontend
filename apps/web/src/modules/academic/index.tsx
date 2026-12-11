@@ -599,11 +599,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       {view === 'analysis' ? <div className="space-y-4">
         <div className="grid items-start gap-4 lg:grid-cols-2">
 
-          <WhatIfCard model={model} target={target} onExpected={(id, value) => {
-            const course = model.adjustable.find((item) => item.id === id);
-            if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
-          }} />
-          <div id="scenarios" className="scroll-mt-18"><SectionCard title="推演场景">
+          <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演">
             <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void saveScenario(); }}>
               <Input aria-label="场景名称" className="min-w-32 flex-1" maxLength={50} required value={scenarioName}
                 onChange={(event) => setScenarioName(event.target.value)} />
@@ -634,6 +630,10 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               }}>删除</Button>
             </li>)}</ul>
           </SectionCard></div>
+          <WhatIfCard model={model} target={target} onExpected={(id, value) => {
+            const course = model.adjustable.find((item) => item.id === id);
+            if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
+          }} />
         </div>
 
         <div className="grid items-start gap-4 lg:grid-cols-2">
