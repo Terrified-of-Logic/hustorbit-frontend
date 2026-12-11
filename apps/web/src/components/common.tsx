@@ -124,6 +124,7 @@ export function SectionCard({
   titleStyle,
   description,
   descriptionClassName,
+  headerClassName,
   actions,
   children,
   className,
@@ -135,6 +136,7 @@ export function SectionCard({
   titleStyle?: CSSProperties;
   description?: string;
   descriptionClassName?: string;
+  headerClassName?: string;
   actions?: ReactNode;
   /** 传了就画一个小形状，颜色和形状都跟着模块走。 */
   accent?: Accent;
@@ -144,7 +146,7 @@ export function SectionCard({
 }) {
   return (
     <Card className={className} style={accent ? { borderTop: `2px solid ${ACCENT_VAR[accent]}` } : undefined}>
-      <CardHeader>
+      <CardHeader className={headerClassName}>
         <CardTitle style={{ fontSize: 20, lineHeight: '28px', ...titleStyle }} className={cn('h3 flex items-center gap-2', titleClassName)}>
           {accent ? <AccentGlyph accent={accent} /> : null}
           {title}

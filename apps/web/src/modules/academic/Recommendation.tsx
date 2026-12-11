@@ -108,7 +108,7 @@ export function RecommendationPage() {
     {rec.error ? <p role="alert">{rec.error} <Button size="sm" onClick={rec.reload}>重试</Button></p> : null}
     {rec.data ? <>
       {reference ? <p className="meta-zh">{rec.data.cohort} 届暂参照 {published?.cohort} 届细则，以本届正式公告为准。</p> : null}
-      <SectionCard title="竞赛与奖励加分" accent="academic">
+      <SectionCard title="竞赛与奖励加分" accent="academic" headerClassName="mb-2">
         {hasRewards && published ? <PolicyRewards key={published.id} policy={published} /> : null}
         {rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
         {!hasRewards && !rec.data.items.length ? <p className="text-sm">暂无适用的认定条款，具体加分请以学院公告为准。</p> : null}
