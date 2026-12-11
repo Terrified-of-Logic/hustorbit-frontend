@@ -115,6 +115,13 @@ export function AppShell() {
     navigate('/app/chat');
   }
 
+  // 星伴页固定在视口内，禁止整页滚动；离开时还原。
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('chat-locked', chatFullWidth);
+    return () => { root.classList.remove('chat-locked'); };
+  }, [chatFullWidth]);
+
   // 长页跳短页时浏览器保留旧 scrollY，标题会落在视口外；hash 跳转由目标页自己滚。
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);

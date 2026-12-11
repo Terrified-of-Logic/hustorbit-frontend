@@ -969,6 +969,14 @@ html.landing-scroll::-webkit-scrollbar {
 }
 
 /* ---- 星伴独立页 ---- */
+/* 星伴页整页锁定：滚轮和触摸只作用在对话记录里，文档本身不滚。 */
+html.chat-locked,
+html.chat-locked body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
 .chat-bleed {
   /* 星伴页固定在一屏内：不出现浏览器滚动条，滚动只发生在对话记录里 */
@@ -976,8 +984,8 @@ html.landing-scroll::-webkit-scrollbar {
   flex-direction: column;
   width: 100%;
   max-width: none;
-  height: calc(100dvh - 64px);
-  max-height: calc(100dvh - 64px);
+  height: calc(100dvh - 65px);
+  max-height: calc(100dvh - 65px);
   overflow: hidden;
   padding-block: clamp(16px, 2vw, 28px) 20px;
   padding-inline: var(--site-gutter);
@@ -1200,6 +1208,14 @@ html.landing-scroll::-webkit-scrollbar {
   }
 }
 
+/* 星伴页整页锁定：滚轮和触摸只作用在对话记录里，文档本身不滚。 */
+html.chat-locked,
+html.chat-locked body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
 .chat-bleed {
   /* 星伴页固定在一屏内：不出现浏览器滚动条，滚动只发生在对话记录里 */
@@ -1207,8 +1223,8 @@ html.landing-scroll::-webkit-scrollbar {
   flex-direction: column;
   width: 100%;
   max-width: none;
-  height: calc(100dvh - 64px);
-  max-height: calc(100dvh - 64px);
+  height: calc(100dvh - 65px);
+  max-height: calc(100dvh - 65px);
   overflow: hidden;
   padding-block: clamp(16px, 2vw, 28px) 20px;
   padding-inline: var(--site-gutter);
