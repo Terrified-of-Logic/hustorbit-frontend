@@ -275,14 +275,14 @@ export function CoursesPage() {
           {error ? <p role="alert" className="mt-2 text-sm text-destructive">{error}</p> : null}
         </SectionCard>}
         <SectionCard title="复习规划" accent="course" description={`按学分、提分空间和估计风险排序，目标 ${target.toFixed(1)} 分`}>
-          {review.length ? <ul className="divide-y">
+          {review.length ? <ul className="divide-y divide-line-strong">
             {review.map((item, index) => {
               const riskTone = item.risk === '高' ? 'text-destructive' : item.risk === '中' ? 'text-warning-ink' : 'text-ink-2';
-              return <li key={item.course.id} className="py-4 first:pt-1 last:pb-1">
+              return <li key={item.course.id} className="py-5 first:pt-1 last:pb-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-baseline gap-3">
                     <span className="meta-zh tabular text-ink-2">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="min-w-0 text-base leading-6 font-medium">{item.course.name}</span>
+                    <span className="min-w-0 text-[20px] leading-7 font-medium">{item.course.name}</span>
                   </div>
                   <span className="flex shrink-0 items-baseline gap-1 whitespace-nowrap">
                     <span className="meta-zh">建议投入</span>
