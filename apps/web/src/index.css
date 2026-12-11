@@ -1342,11 +1342,9 @@ html.chat-locked body {
   outline-offset: 0;
 }
 
-/* ---- 滚动条统一：直角、窄、暖墨滑块；与卡片同纸色 ---- */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ink) 30%, var(--paper)) transparent;
-}
+/* ---- 滚动条统一：直角、窄、暖墨滑块；与卡片同纸色。
+   只用 ::-webkit-scrollbar 自绘；一旦声明 scrollbar-width/color，
+   新版 Chrome 会忽略自绘样式，退回带箭头的系统滚动条。 ---- */
 
 ::-webkit-scrollbar {
   width: 10px;
