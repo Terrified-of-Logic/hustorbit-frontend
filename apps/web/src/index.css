@@ -1168,6 +1168,11 @@ html.chat-locked body {
   flex: 1;
   height: auto;
   min-height: 0;
+  /* 独立页整体是一张圆角矩形卡片 */
+  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--paper));
+  border-radius: 18px;
+  background: #fffcf5;
+  overflow: hidden;
 }
 
 /* 全宽摆开之后，正文与输入区收在一条可读宽度里，两侧留白 */

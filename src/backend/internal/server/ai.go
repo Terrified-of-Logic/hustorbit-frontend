@@ -152,11 +152,19 @@ func (a *api) chat(c *gin.Context) {
 	answer, err := a.agent.Run(ctx, sessionID, aiSystemPrompt, input.Message, history, tools, checkConsent)
 	switch {
 	case err == nil:
+		firstTurn := false
+		if stored, err := a.store.AIChatMessages(ctx, userID, input.SessionID, 1); err == nil {
+			firstTurn = len(stored) == 0
+		}
 		if payload, err := json.Marshal(answer.Sources); err == nil {
 			if err := a.store.AppendAIChatTurn(ctx, userID, input.SessionID, input.MessageID, input.Message,
 				answer.Text, payload, settings.Version, time.Now()); err != nil && ctx.Err() == nil {
 				a.logger.Warn("chat turn could not be stored")
 			}
+		}
+		if firstTurn {
+			// 首轮问答结束后异步起标题，不拖慢这次回复。
+			go a.generateSessionTitle(userID, input.SessionID, input.MessageID, input.Message)
 		}
 		if settings.Consent.ExtractProfile {
 			if err := a.store.QueueProfileExtraction(ctx, userID, settings.Version, input.SessionID, input.MessageID, input.Message); err != nil && ctx.Err() == nil {
@@ -235,6 +243,22 @@ type aiChatMessage struct {
 	Reply     string         `json:"reply"`
 	Sources   []agent.Source `json:"sources"`
 	CreatedAt time.Time      `json:"createdAt"`
+}
+
+// generateSessionTitle 用首条提问生成会话标题，失败就保留原问题。
+func (a *api) generateSessionTitle(userID int64, sessionID, messageID, question string) {
+	if a.agent == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), agent.Timeout)
+	defer cancel()
+	title, err := a.agent.Title(ctx, sessionID+"-"+messageID, question)
+	if err != nil || title == "" {
+		return
+	}
+	if err := a.store.SetAIChatSessionTitle(ctx, userID, sessionID, title, time.Now()); err != nil {
+		a.logger.Warn("chat title could not be stored")
+	}
 }
 
 func (a *api) listAIChatSessions(c *gin.Context) {
