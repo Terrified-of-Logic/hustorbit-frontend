@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { cn } from 'cn';
-import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router';
 import { curriculumRecords, matchCurriculum, policyRecords, scenarioCourseID, useAcademicCatalog } from '@/app/academic-data';
 import { describeError, type ScenarioRecord } from '@/app/api';
@@ -105,11 +104,6 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
         <Metric
           label="当前加权"
           value={<span className="text-[40px] leading-none tabular-nums">{score(weighted.weighted, model.precision)}</span>}
-          hint={
-            weighted.weighted === null
-              ? '暂无已出分课程'
-              : `计入 ${weighted.countedCourses} 门 · ${weighted.countedCredits} 学分`
-          }
         />
         <Metric
           label="目标加权（未换算）"
@@ -143,6 +137,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
         />
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-ink-2">
+          <span className="tabular">计入 {weighted.countedCourses} 门 · {weighted.countedCredits} 学分</span>
           <span>竞赛加分合计 <span className="text-base font-medium tabular text-ink">{bonus}</span> 分</span>
           <Link to="/app/competitions/joined" className="underline underline-offset-4">在我参加的比赛里维护</Link>
         </div>
@@ -380,44 +375,15 @@ function clauseTitle(section: string) {
 }
 
 function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clauses: { section?: string; summary?: string; sourceUrl?: string }[] }) {
-  const { policy, weighted } = model;
+  const { policy } = model;
   return (
     <SectionCard
       title="加权分析"
       description={policy.year ? `${policy.collegeName} ${policy.year} 届推免细则` : "通用估算"}
       accent="academic"
     >
-      <div className="space-y-3">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-          <div>
-            <dt className="text-xs text-muted-foreground">计入课程</dt>
-            <dd className="text-sm font-medium tabular-nums">{weighted.countedCourses} 门</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">计入学分</dt>
-            <dd className="text-sm font-medium tabular-nums">{weighted.countedCredits} 学分</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">细则年份</dt>
-            <dd className="text-sm font-medium tabular-nums">{policy.year ? `${policy.year} 年` : '待核实'}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">来源</dt>
-            <dd className="text-sm">
-              {policy.sourceUrl ? <a
-                href={policy.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-competition hover:underline"
-              >
-                细则原文
-                <ExternalLink className="size-3" />
-              </a> : '暂无细则'}
-            </dd>
-          </div>
-        </dl>
-        {clauses.length ? <div className="space-y-2 border-t border-line pt-3">
-          <h3 className="text-sm font-medium">适用条款</h3>
+      <div>
+        {clauses.length ? <div>
           <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{clauses.map((clause, index) => <li key={index} className="border-t border-line/60 pt-2">
             <h4 className="text-sm font-medium">
               {clause.sourceUrl
@@ -426,7 +392,7 @@ function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clause
             </h4>
             {clause.summary ? <p className="mt-1 text-xs leading-5 text-ink-2">{clause.summary}</p> : null}
           </li>)}</ul>
-        </div> : null}
+        </div> : <p className="text-sm text-ink-2">暂无适用条款</p>}
       </div>
     </SectionCard>
   );
