@@ -111,6 +111,8 @@
   --motion-fast: 120ms;
   --motion-base: 180ms;
   --motion-enter: 360ms;
+  /* 交互反馈：按钮、导航、会话条、列表行的 hover / 按下统一 160ms（motion.md 的 140–180ms 区间） */
+  --motion-interact: 160ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* 纸面：主纸是暖奶油，次级纸用《Composition VIII》的灰绿白做冷暖对照 */
@@ -319,7 +321,13 @@
     color: var(--ink-2);
     font-weight: 600;
     white-space: nowrap;
-    transition: background-color var(--motion-fast), color var(--motion-fast);
+    /* 导航链接的底色、文字和 active 描边过渡与按钮保持同一节奏 */
+    transition:
+      background-color var(--motion-interact) var(--ease-out),
+      border-color var(--motion-interact) var(--ease-out),
+      box-shadow var(--motion-interact) var(--ease-out),
+      color var(--motion-interact) var(--ease-out),
+      transform var(--motion-interact) var(--ease-out);
   }
 
   .site-nav-link:hover { background-color: var(--paper); color: var(--ink); }
@@ -769,6 +777,10 @@ input[type='checkbox']:focus-visible {
   padding-block: 8px;
   font-size: 14px;
   line-height: 24px;
+  transition:
+    background-color var(--motion-interact) var(--ease-out),
+    border-color var(--motion-interact) var(--ease-out),
+    color var(--motion-interact) var(--ease-out);
 }
 
 .dashboard-progress {
@@ -957,6 +969,10 @@ html.landing-scroll::-webkit-scrollbar {
   text-decoration: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
+  transition:
+    background-color var(--motion-interact) var(--ease-out),
+    border-color var(--motion-interact) var(--ease-out),
+    color var(--motion-interact) var(--ease-out);
 }
 
 .subnav-item:hover,
@@ -1080,7 +1096,11 @@ html.chat-locked body {
   line-height: 22px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: background-color 160ms ease;
+  transition:
+    background-color var(--motion-interact) var(--ease-out),
+    border-color var(--motion-interact) var(--ease-out),
+    color var(--motion-interact) var(--ease-out),
+    transform var(--motion-interact) var(--ease-out);
 }
 
 .chat-sidebar-item:hover {
@@ -1103,6 +1123,11 @@ html.chat-locked body {
   border-radius: 8px;
   color: var(--ink);
   text-decoration: none;
+  transition:
+    background-color var(--motion-interact) var(--ease-out),
+    border-color var(--motion-interact) var(--ease-out),
+    color var(--motion-interact) var(--ease-out),
+    transform var(--motion-interact) var(--ease-out);
 }
 
 .chat-sidebar-footer {
@@ -1465,4 +1490,52 @@ html.chat-locked body {
 .chat-sidebar::-webkit-scrollbar-thumb:hover,
 .chat-transcript::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+/* ---------- 交互动效：按钮按下、卡片 hover 抬升 ---------- */
+/* 按钮与可点元素统一 160ms；只过渡颜色和 transform，不改尺寸、颜色值。 */
+.control-button,
+[data-slot='button'] {
+  transition:
+    background-color var(--motion-interact) var(--ease-out),
+    border-color var(--motion-interact) var(--ease-out),
+    color var(--motion-interact) var(--ease-out),
+    transform var(--motion-interact) var(--ease-out);
+}
+
+/* 按下 1px：只给可用态，禁用态不动 */
+.control-button:active:not(:disabled),
+[data-slot='button']:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* hover 抬升只给卡片；星伴面板本身是可滚动交互面，不整块抬升 */
+.dashboard-panel:not(.chat-panel),
+.chat-teaser,
+.dashboard-metric,
+.dashboard-metric-square {
+  transition:
+    background-color var(--motion-interact) var(--ease-out),
+    border-color var(--motion-interact) var(--ease-out),
+    color var(--motion-interact) var(--ease-out),
+    transform var(--motion-interact) var(--ease-out);
+}
+
+.dashboard-panel:not(.chat-panel):hover,
+.chat-teaser:hover,
+.dashboard-metric:hover,
+.dashboard-metric-square:hover {
+  transform: translateY(-1px);
+}
+
+/* reduced motion：位移类反馈直接归零；过渡时长仍由文件里的全局 reduce 规则压到瞬时。 */
+@media (prefers-reduced-motion: reduce) {
+  .control-button:active:not(:disabled),
+  [data-slot='button']:active:not(:disabled),
+  .dashboard-panel:not(.chat-panel):hover,
+  .chat-teaser:hover,
+  .dashboard-metric:hover,
+  .dashboard-metric-square:hover {
+    transform: none;
+  }
 }

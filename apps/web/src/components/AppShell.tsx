@@ -136,11 +136,13 @@ export function AppShell() {
         <SiteCanvas>
           <TopNav openChat={openChat} />
           <main className={cn('site-main workspace-main', chatFullWidth ? 'chat-bleed' : 'site-width')}>
+            {/* 页面切换：按 pathname 重挂载，只做淡入 + 8px 上移，不做 exit，避免旧内容闪烁；
+                reduce 下从终态开始，不播动画。 */}
             <motion.div
               key={location.pathname}
-              initial={reduce ? false : { opacity: 0, y: 6 }}
+              initial={reduce ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
               <Outlet context={{ openChat } satisfies WorkspaceOutlet} />
             </motion.div>
