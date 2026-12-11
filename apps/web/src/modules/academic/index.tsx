@@ -616,7 +616,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       {view === 'analysis' ? <div className="space-y-4">
         <WeightedAnalysisCard model={model} clauses={published?.clauses ?? []} />
 
-        <div className="grid items-stretch gap-4 lg:grid-cols-2">
+        <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 
           <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" accent="academic" className="h-full" contentClassName="flex flex-1 flex-col"
             titleStyle={{ fontSize: 24, lineHeight: '32px' }}
