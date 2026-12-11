@@ -107,7 +107,9 @@ export function JoinedCompetitionsPage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-ink-2">还没有记录参加过的比赛，可以从上面选择或手动填写</p>
+          <div className="grid min-h-[50vh] place-items-center">
+            <p className="text-sm text-ink-2">还没有记录参加过的比赛，可以从上面选择或手动填写</p>
+          </div>
         )}
       </SectionCard>
     </div>
