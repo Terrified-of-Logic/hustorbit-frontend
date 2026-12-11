@@ -127,10 +127,10 @@ export function HomePage() {
       {error ? <p role="alert" className="text-sm text-destructive-ink">{error}</p> : null}
 
       <div className="dashboard-top">
-        <DashboardPanel title="推免综合成绩" accent="competition" className="dashboard-panel-stretch"
+        <DashboardPanel title="推免综合成绩" accent="home" className="dashboard-panel-stretch"
           icon={<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className="shrink-0">
             <path d="M5 0.2 6.35 3.55 9.9 3.8 7.15 6.1 8 9.55 5 7.7 2 9.55 2.85 6.1 0.1 3.8 3.65 3.55 Z"
-              fill="var(--competition)" />
+              fill="var(--home)" />
           </svg>}
           action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
           {composite ? <p className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-[clamp(24px,2.5vw,36px)] leading-none tabular-nums">

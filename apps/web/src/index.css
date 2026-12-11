@@ -689,6 +689,8 @@ input[type='checkbox']:focus-visible {
 }
 
 [data-accent='competition'] { --panel-accent: var(--competition); }
+[data-accent='home'] { --panel-accent: var(--home); }
+[data-accent='star'] { --panel-accent: var(--warning); }
 [data-accent='course'] { --panel-accent: var(--course); }
 [data-accent='academic'] { --panel-accent: var(--academic); }
 

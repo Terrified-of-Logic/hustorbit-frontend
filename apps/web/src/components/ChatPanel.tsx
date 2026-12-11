@@ -51,10 +51,10 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
   useEffect(() => { scrollToLatest(); }, [messages.length, pending, error, scrollToLatest]);
 
   return (
-    <section aria-labelledby={headingID} className={cn('dashboard-panel chat-panel', modal && 'chat-panel-full', className)}>
+    <section aria-labelledby={headingID} data-accent="star" className={cn('dashboard-panel chat-panel', modal && 'chat-panel-full', className)}>
       <header className={cn('dashboard-panel-header', page && 'hidden')}>
         <h2 id={headingID} className="flex min-w-0 items-center gap-2 text-base font-semibold">
-          <Sparkles aria-hidden className="size-4 shrink-0 text-brand" />星伴
+          <Sparkles aria-hidden className="size-4 shrink-0" style={{ color: 'var(--warning-ink)' }} />星伴
         </h2>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {messages.length ? <Button variant="ghost" size="icon-sm" aria-label="清除对话" title="清除对话"

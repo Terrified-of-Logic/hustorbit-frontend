@@ -34,12 +34,15 @@ export function DashboardMetric({ label, value, to, accent, square = false }: {
 }
 
 export function DashboardPanel({ title, accent = 'brand', icon, action, children, className }: {
-  title: string; accent?: Accent; icon?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
+  title: string; accent?: Accent | 'home' | 'star'; icon?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
 }) {
+  const plain = accent === 'home' || accent === 'star';
   return (
     <section className={cn('dashboard-panel', className)} data-accent={accent}>
       <header className="dashboard-panel-header">
-        <h2 className="flex items-center gap-2 text-base font-semibold">{icon ?? <AccentGlyph accent={accent} />}{title}</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          {icon ?? (plain ? null : <AccentGlyph accent={accent as Accent} />)}{title}
+        </h2>
         {action}
       </header>
       <div className="dashboard-panel-body">{children}</div>
