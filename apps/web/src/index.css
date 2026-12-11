@@ -1175,8 +1175,13 @@ html.chat-locked body {
   padding-inline: clamp(16px, 3vw, 32px);
 }
 
-.chat-panel-page .chat-transcript,
 .chat-panel-page form {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.chat-panel-page .chat-transcript > * {
   width: 100%;
   max-width: 920px;
   margin-inline: auto;
@@ -1369,17 +1374,20 @@ html.chat-locked body {
 }
 
 
-/* 星伴页滚动条：参考对话产品，6px 圆角浅灰，不抢视线 */
-.chat-sidebar,
-.chat-transcript {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
-}
-
+/* 星伴页滚动条：参考对话产品，6px 圆角浅灰，不抢视线。
+   不要写 scrollbar-width / scrollbar-color：新版 Chrome 一旦设了标准属性，
+   ::-webkit-scrollbar 就会被忽略，反而退回带箭头的系统滚动条。 */
 .chat-sidebar::-webkit-scrollbar,
 .chat-transcript::-webkit-scrollbar {
   width: 6px;
   height: 6px;
+}
+
+.chat-sidebar::-webkit-scrollbar-button,
+.chat-transcript::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .chat-sidebar::-webkit-scrollbar-track,
@@ -1391,10 +1399,10 @@ html.chat-locked body {
 .chat-transcript::-webkit-scrollbar-thumb {
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .chat-sidebar::-webkit-scrollbar-thumb:hover,
 .chat-transcript::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
 }
