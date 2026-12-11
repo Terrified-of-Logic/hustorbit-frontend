@@ -31,6 +31,7 @@ function useConversation() {
     const id = params.get('session');
     return (location.pathname === '/app/chat' || params.get('chat') === '1') && id && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null;
   });
+  const loadedSession = useRef<string | null>(requested);
   const [sessionId, setSessionId] = useState(() => requested ?? uid());
   const [messages, setMessages] = useState<Message[]>([]);
   const [history, setHistory] = useState<AgentHistoryTurn[]>([]);
@@ -47,6 +48,7 @@ function useConversation() {
   const canSend = !restored.loading && !restored.error && !pending && !clearing;
 
   const reset = useCallback(() => {
+    loadedSession.current = null;
     setRequested(null);
     setSessionId(uid());
     setMessages([]);
@@ -84,11 +86,13 @@ function useConversation() {
     };
   }, [account, sessionId, reload, abort, reset]);
 
-  // 侧栏切换会话：URL 里的 ?session 变化时载入对应对话
+  // 侧栏切换会话：只认 URL 的变化。用 ref 记已载入的会话，
+  // 避免「开启新对话」清空状态时被旧地址重新载入。
   useEffect(() => {
     if (location.pathname !== '/app/chat') return;
     const id = new URLSearchParams(location.search).get('session');
-    if (!id || id === sessionId) return;
+    if (!id || id === loadedSession.current) return;
+    loadedSession.current = id;
     abort();
     setRequested(id);
     setSessionId(id);
@@ -98,7 +102,7 @@ function useConversation() {
     setError(null);
     setRetry(null);
     setPending(false);
-  }, [location.pathname, location.search, sessionId, abort]);
+  }, [location.pathname, location.search, abort]);
 
   const previousRevision = useRef(chatRevision);
   useLayoutEffect(() => {
