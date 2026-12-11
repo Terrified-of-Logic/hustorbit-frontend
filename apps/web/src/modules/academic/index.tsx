@@ -195,7 +195,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
           </dl>
         </div>
 
-        <div className="mb-3 space-y-4">
+        <div className="pb-3 space-y-4">
           {progress.categories.map((item) => (
             <div key={item.category} className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
