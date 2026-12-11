@@ -35,7 +35,6 @@ import { FieldSelect } from '@/components/FieldSelect';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Progress } from '@/components/ui/progress';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -209,11 +208,14 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                   应修 {item.required} · 已修 {item.earned} · 在修 {item.inProgress} · 还差 {item.remaining}
                 </span>
               </div>
-              <Progress
-                value={item.percent}
-                aria-label={`${item.category} 完成 ${item.percent}%`}
-                className="h-3 [&_[data-slot=progress-indicator]]:bg-academic"
-              />
+              <div className="flex h-3 w-full overflow-hidden bg-muted" role="progressbar"
+                aria-label={`${item.category} 完成 ${item.percent}%`} aria-valuenow={item.percent} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-academic" style={{ width: `${item.percent}%` }} />
+                <div className="h-full" style={{
+                  width: `${Math.min(100 - item.percent, item.required ? (item.inProgress / item.required) * 100 : 0)}%`,
+                  backgroundColor: 'color-mix(in srgb, var(--academic) 62%, var(--paper))',
+                }} />
+              </div>
             </div>
           ))}
         </div>
