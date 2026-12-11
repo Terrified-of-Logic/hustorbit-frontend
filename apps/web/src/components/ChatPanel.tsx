@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useRef } from 'react';
 import { cn } from 'cn';
-import { Maximize2, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
+import { FileUp, Image as ImageIcon, Maximize2, Plus, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { PRESET_QUESTIONS, answerPreset } from '@hustorbit/rules';
 import { useAgentChat } from '@/app/agent-chat';
@@ -9,6 +9,7 @@ import { useAgentContext } from '@/app/chat-context';
 import { PlanDraftCard, ScenarioDraftCard } from './AgentDrafts';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Textarea } from '@/components/ui/textarea';
 
 const ChatMarkdown = lazy(() => import('./ChatMarkdown'));
@@ -91,6 +92,23 @@ export function ChatPanel({ modal = false, onExpand, className }: { modal?: bool
         </div>
 
         <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); submit(academic); }}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" size="icon-lg" aria-label="添加附件">
+                <Plus aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" side="top" className="w-48">
+              <DropdownMenuItem disabled className="gap-2">
+                <FileUp aria-hidden className="size-4" />上传文件
+                <span className="ml-auto text-xs text-ink-2">暂未开放</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled className="gap-2">
+                <ImageIcon aria-hidden className="size-4" />上传图片
+                <span className="ml-auto text-xs text-ink-2">暂未开放</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Textarea aria-label="对话消息" className="max-h-36 min-h-11 resize-none bg-card" value={input} rows={1} maxLength={2000}
             placeholder="输入你的问题" onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {

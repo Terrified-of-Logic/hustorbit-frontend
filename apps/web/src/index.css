@@ -969,6 +969,13 @@ html.landing-scroll::-webkit-scrollbar {
 }
 
 /* ---- 星伴独立页 ---- */
+/* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
+.chat-bleed {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--site-gutter);
+}
+
 .chat-workspace {
   display: grid;
   gap: 20px;
@@ -1022,6 +1029,18 @@ html.landing-scroll::-webkit-scrollbar {
   min-height: 460px;
 }
 
+/* 全宽摆开之后，正文与输入区收在一条可读宽度里，两侧留白 */
+.chat-panel-page .chat-panel-content {
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.chat-panel-page .chat-transcript,
+.chat-panel-page form {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
 /* ---- 首页星伴入口卡片 ---- */
 .chat-teaser {
   display: block;
@@ -1059,7 +1078,14 @@ html.landing-scroll::-webkit-scrollbar {
 }
 
 @media (max-width: 760px) {
-  .chat-workspace {
+  /* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
+.chat-bleed {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--site-gutter);
+}
+
+.chat-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
 }

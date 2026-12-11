@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
+import { cn } from 'cn';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, BookOpen, GraduationCap, House, LogOut, MessageSquare, Trophy, User } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
@@ -108,6 +109,7 @@ export function AppShell() {
   const { profile } = useProfile();
   const location = useLocation();
   const navigate = useNavigate();
+  const chatFullWidth = location.pathname.startsWith('/app/chat');
   const reduce = useReducedMotion();
   function openChat() {
     navigate('/app/chat');
@@ -126,7 +128,7 @@ export function AppShell() {
       <AgentChatProvider>
         <SiteCanvas>
           <TopNav openChat={openChat} />
-          <main className="site-width site-main workspace-main">
+          <main className={cn('site-main workspace-main', chatFullWidth ? 'chat-bleed' : 'site-width')}>
             <motion.div
               key={location.pathname}
               initial={reduce ? false : { opacity: 0, y: 6 }}
