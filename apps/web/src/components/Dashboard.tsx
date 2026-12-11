@@ -9,8 +9,8 @@ export function DashboardHero({ eyebrow, title, context, children, seed }: { eye
   return (
     <header className="dashboard-hero">
       <DarkCirclesArt className="dashboard-hero-art" seed={seed} />
+      {eyebrow ? <p className="dashboard-hero-eyebrow">{eyebrow}</p> : null}
       <div className="dashboard-hero-copy relative z-10 min-w-0">
-        {eyebrow ? <p className="dashboard-hero-eyebrow">{eyebrow}</p> : null}
         <h1>{title}</h1>
         {context?.length ? <p className="dashboard-hero-context">{context.map((item) => <span key={item}>{item}</span>)}</p> : null}
         {children ? <div className="mt-5 flex flex-wrap items-center gap-3">{children}</div> : null}

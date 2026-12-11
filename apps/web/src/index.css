@@ -656,7 +656,10 @@ input[type='checkbox']:focus-visible {
 }
 
 .dashboard-hero-eyebrow {
-  margin-bottom: 10px;
+  position: absolute;
+  z-index: 10;
+  top: clamp(20px, 3vw, 32px);
+  left: clamp(20px, 4vw, 48px);
   color: color-mix(in srgb, var(--night-ink) 62%, transparent);
   font-size: 15px;
   line-height: 1.4;
