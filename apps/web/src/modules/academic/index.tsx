@@ -190,7 +190,8 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
               <div key={label}>
                 <dt className="text-sm text-ink-2">{label}</dt>
                 <dd className="text-[30px] leading-9 font-medium tabular"
-                  style={label === '在修' ? { color: 'color-mix(in srgb, var(--academic) 62%, var(--paper))' } : undefined}>
+                  style={label === '已修' ? { color: 'var(--academic)' }
+                    : label === '在修' ? { color: 'color-mix(in srgb, var(--academic) 62%, var(--paper))' } : undefined}>
                   {value}
                   <span className="ml-1 text-sm font-normal text-ink-2">学分</span>
                 </dd>
