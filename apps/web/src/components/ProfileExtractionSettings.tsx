@@ -123,8 +123,8 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
   return (
     <section id="ai-profile" className="scroll-mt-24">
       <SectionCard title="AI 画像提取">
-        <div className="space-y-4">
-          <div className="flex items-start justify-between gap-4">
+        <div className="space-y-6">
+          <div className="flex items-start justify-between gap-6 border-b border-line pb-6 first:border-b-0">
             <div className="space-y-1">
               <Label htmlFor="extract-profile">从对话提取学业偏好</Label>
               <p id="extract-profile-description" className="text-sm text-muted-foreground">
@@ -135,7 +135,7 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
               disabled={!consent || saving || working !== null} onCheckedChange={(enabled) => void toggle('extractProfile', enabled)} />
           </div>
           {consent?.extractProfile ? (
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start justify-between gap-6 border-b border-line pb-6">
               <div className="space-y-1">
                 <Label htmlFor="auto-apply-profile">自动应用明确偏好</Label>
                 <p id="auto-apply-profile-description" className="text-sm text-muted-foreground">
@@ -149,9 +149,9 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
           {status ? <p role="status" className="text-sm text-muted-foreground">{status}</p> : null}
           {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           {consent?.extractProfile ? (
-            <div className="space-y-3 border-t pt-4">
+            <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-medium">待确认建议</h3>
+                <h3 className="text-base font-medium">待确认建议</h3>
                 <Button size="sm" variant="outline" onClick={refresh}>刷新</Button>
               </div>
               {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p> : null}
@@ -160,15 +160,15 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
               {weeklyHours !== null && weeklyHours !== profileRecord?.weeklyHours ? (
                 <p className="text-sm text-muted-foreground">本周按每周 {weeklyHours} 小时安排，画像里的长期投入仍是 {displayValue('weeklyHours', profileRecord?.weeklyHours)}。</p>
               ) : null}
-              <ul className="space-y-2">
+              <ul className="space-y-3">
                 {items?.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
-                    <div className="min-w-0 space-y-0.5">
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 border border-line px-4 py-3">
+                    <div className="min-w-0 space-y-1">
                       <p className="text-sm font-medium">{candidateTitle(item)}</p>
                       <p className="text-sm text-muted-foreground break-words">原值 {displayValue(item.field, item.previous)} → 新值 {displayValue(item.field, item.value)}</p>
                       {item.op !== 'set' ? <p className="text-sm break-words">本次{opLabels[item.op]}：{displayValue(item.field, item.delta)}</p> : null}
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       <Button size="sm" variant="outline" disabled={saving || working !== null} aria-label={`拒绝${labels[item.field]}建议`} onClick={() => void decide(item, false)}>拒绝</Button>
                       <Button size="sm" disabled={saving || working !== null || profileBusy || hasUnsavedEdits} aria-label={`确认${labels[item.field]}建议`} onClick={() => void decide(item, true)}>确认</Button>
                     </div>
@@ -176,12 +176,12 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
                 ))}
               </ul>
               {clarifications.length > 0 ? (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">需要你补充一句</h3>
-                  <ul className="space-y-2">
+                <div className="space-y-3">
+                  <h3 className="text-base font-medium">需要你补充一句</h3>
+                  <ul className="space-y-3">
                     {clarifications.map((item) => (
-                      <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
-                        <div className="min-w-0 space-y-0.5">
+                      <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 border border-line px-4 py-3">
+                        <div className="min-w-0 space-y-1">
                           <p className="text-sm break-words">{item.question}</p>
                           <p className="text-sm text-muted-foreground">可能涉及：{item.fields.map((field) => labels[field]).join('、')}</p>
                         </div>

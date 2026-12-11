@@ -234,9 +234,9 @@ export function AccountPage() {
 
         <TabsContent value="ai" className="workspace-split workspace-split-reverse">
           <SectionCard title="AI 上下文授权" description="选择可用于回答的个人数据">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="personalization-enabled">个性化推荐与 AI 上下文</Label>
+            <ul className="divide-y divide-line-strong">
+              <li className="flex items-center justify-between gap-4 py-4 first:pt-0">
+                <Label htmlFor="personalization-enabled" className="text-base">个性化推荐与 AI 上下文</Label>
                 <Switch id="personalization-enabled" checked={personalization} disabled={consentBusy} onCheckedChange={async (value) => {
                   setConsentBusy(true);
                   setConsentError('');
@@ -244,10 +244,10 @@ export function AccountPage() {
                   catch (cause) { setConsentError(describeError(cause)); }
                   finally { setConsentBusy(false); }
                 }} />
-              </div>
+              </li>
               {([['shareProfile', '画像摘要'], ['shareCourses', '课程摘要'], ['shareGrades', '成绩摘要'], ['shareSchedule', '课表摘要']] as const).map(([field, label]) => (
-                <div key={field} className="flex items-center justify-between gap-4">
-                  <Label htmlFor={field}>{label}</Label>
+                <li key={field} className="flex items-center justify-between gap-4 py-4">
+                  <Label htmlFor={field} className="text-base">{label}</Label>
                   <Switch id={field} checked={consent?.[field] ?? false} disabled={!consent || consentBusy} onCheckedChange={async (value) => {
                     setConsentBusy(true);
                     setConsentError('');
@@ -255,10 +255,10 @@ export function AccountPage() {
                     catch (cause) { setConsentError(describeError(cause)); }
                     finally { setConsentBusy(false); }
                   }} />
-                </div>
+                </li>
               ))}
-              {consentError ? <p role="alert" className="text-sm text-destructive">{consentError}</p> : null}
-            </div>
+              {consentError ? <li role="alert" className="py-3 text-sm text-destructive">{consentError}</li> : null}
+            </ul>
           </SectionCard>
           <ProfileExtractionSettings hasUnsavedEdits={draft !== null || targetDraft !== null} />
         </TabsContent>
