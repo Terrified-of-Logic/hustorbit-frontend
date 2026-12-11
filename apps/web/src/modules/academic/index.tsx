@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { cn } from 'cn';
+import { X } from 'lucide-react';
 import { Link } from 'react-router';
 import { curriculumRecords, matchCurriculum, policyRecords, scenarioCourseID, useAcademicCatalog } from '@/app/academic-data';
 import { describeError, type ScenarioRecord } from '@/app/api';
@@ -630,7 +631,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
                   <div className="flex shrink-0 items-center gap-2">
                     <Button size="sm" variant="outline" disabled={saving} onClick={() => loadScenario(item)}>载入</Button>
                     <Button size="sm" variant="outline" disabled={saving} onClick={() => applyScenarioToCourses(item)}>加载到课程预估</Button>
-                    <Button size="sm" variant="ghost" aria-label={`删除场景 ${item.name}`} disabled={saving} onClick={async () => {
+                    <Button size="icon-sm" variant="ghost" aria-label={`删除场景 ${item.name}`} disabled={saving} onClick={async () => {
                       setSaving(true);
                       try {
                         await api(`/scenarios/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
@@ -638,7 +639,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
                         scenarios.reload();
                       } catch (cause) { setScenarioMessage(describeError(cause)); }
                       finally { setSaving(false); }
-                    }}>删除</Button>
+                    }}><X aria-hidden className="size-4" /></Button>
                   </div>
                 </li>
               ))}
