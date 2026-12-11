@@ -990,7 +990,7 @@ html.chat-locked body {
   max-height: calc(100dvh - 65px);
   overflow: hidden;
   padding-block: clamp(16px, 2vw, 28px) 20px;
-  padding-inline: 0 var(--site-gutter);
+  padding-inline: var(--site-gutter);
 }
 
 .chat-bleed > div {
@@ -1000,7 +1000,7 @@ html.chat-locked body {
 
 .chat-workspace {
   display: grid;
-  gap: 0;
+  gap: 20px;
   grid-template-columns: 260px minmax(0, 1fr);
   align-items: stretch;
   height: 100%;
@@ -1314,7 +1314,7 @@ html.chat-locked body {
   max-height: calc(100dvh - 65px);
   overflow: hidden;
   padding-block: clamp(16px, 2vw, 28px) 20px;
-  padding-inline: 0 var(--site-gutter);
+  padding-inline: var(--site-gutter);
 }
 
 .chat-bleed > div {
@@ -1331,6 +1331,7 @@ html.chat-locked body {
 
   .chat-main {
     padding-left: 0;
+    padding-top: 12px;
   }
 
   .chat-workspace {
