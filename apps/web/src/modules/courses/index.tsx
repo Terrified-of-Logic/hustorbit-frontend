@@ -283,7 +283,7 @@ export function CoursesPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-baseline gap-3">
                     <span className="meta-zh tabular text-ink-2">{String(index + 1).padStart(2, '0')}</span>
-                    <span className={`min-w-0 font-medium ${longName ? 'text-base leading-6' : 'text-[20px] leading-7'}`}>{item.course.name}</span>
+                    <span className={`min-w-0 font-medium ${longName ? 'text-base leading-6' : 'text-[18px] leading-[26px]'}`}>{item.course.name}</span>
                   </div>
                   <span className="flex shrink-0 items-baseline gap-1 whitespace-nowrap">
                     <span className="meta-zh">建议投入</span>
