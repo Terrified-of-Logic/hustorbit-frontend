@@ -619,7 +619,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
         <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 
           <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" accent="academic" className="h-full" contentClassName="flex flex-1 flex-col"
-            titleStyle={{ fontSize: 24, lineHeight: '32px' }}
+            titleStyle={{ fontSize: 20, lineHeight: '28px' }}
             description={scenarioItems.length ? `共 ${scenarioItems.length} 个` : undefined}
 >
             {scenarioMessage ? <p role="status" className="mb-2 text-sm">{scenarioMessage}</p> : null}
@@ -628,7 +628,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               {scenarioItems.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4 first:pt-1 last:pb-1">
                   <div className="min-w-0">
-                    <p className="truncate text-[20px] leading-7 font-medium">{item.name}</p>
+                    <p className="truncate text-[16px] leading-6 font-medium">{item.name}</p>
                     <p className="meta-zh mt-1">
                       {Object.keys(item.expected).length} 门课程
                       {item.stale ? ' · 成绩已变动，请核对后重新保存' : ''}

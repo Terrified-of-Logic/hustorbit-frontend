@@ -239,7 +239,7 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 24, lineHeight: '32px' }}
+      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 20, lineHeight: '28px' }}
         description={history.length ? `共 ${history.length} 项` : undefined}
         actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
@@ -251,7 +251,7 @@ export function JoinedCompetitionsPage() {
             {history.map((item, index) => (
               <li key={item.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 py-5 first:pt-1">
                 <div className="min-w-0">
-                  <p className="truncate text-[20px] leading-7 font-medium">{item.name}</p>
+                  <p className="truncate text-[16px] leading-6 font-medium">{item.name}</p>
                   <p className="meta-zh mt-1">{metaOf(item)}</p>
                   <p className="mt-2 text-sm">
                     <span className="text-ink-2">获奖情况：</span>
