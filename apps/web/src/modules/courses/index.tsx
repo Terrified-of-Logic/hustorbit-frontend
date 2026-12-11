@@ -216,9 +216,9 @@ export function CoursesPage() {
                       setGradeError('');
                       void removeManualCourse(course.id).catch((cause) => setGradeError(describeError(cause)));
                     }}>删除成绩</Button> : null}
-                    {course.credits > 0 ? <div className="ml-auto flex items-center gap-2.5">
+                    {course.credits > 0 ? <div className="ml-auto mr-1 flex items-center gap-2.5">
                       <span className="shrink-0 text-base leading-none text-ink-2">预估分</span>
-                      <Slider aria-label={`${course.name}的预估分`} className="w-[140px]" min={0} max={100} step={1}
+                      <Slider aria-label={`${course.name}的预估分`} className="w-[180px]" min={0} max={100} step={1}
                         value={[expected]} onValueChange={([value]) => setExpectedScore(course.id, value)} />
                       <span className="w-7 shrink-0 text-right text-base leading-none font-medium tabular">{expected}</span>
                     </div> : null}
