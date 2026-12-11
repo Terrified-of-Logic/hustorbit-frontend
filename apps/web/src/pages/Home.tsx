@@ -133,7 +133,7 @@ export function HomePage() {
               fill="var(--competition)" />
           </svg>}
           action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
-          {composite ? <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 translate-y-[14px] text-[clamp(24px,2.5vw,36px)] leading-none tabular-nums">
+          {composite ? <p className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-[clamp(24px,2.5vw,36px)] leading-none tabular-nums">
             <span>{score(weighted.weighted, precision)}</span>
             <span className="text-ink-2">× 0.9</span>
             <span className="text-ink-2">+</span>
