@@ -56,8 +56,10 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
     {policy.rewardNotes?.length ? <ul className="space-y-3 text-base leading-7 text-ink-2">
       {policy.rewardNotes.map((note) => <li key={note}>{note}</li>)}
     </ul> : null}
-    {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
-    {cspClause ? <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 border-t border-line pt-5">
+    {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号"
+      className="h-12 border-line-strong bg-paper px-3 text-base" value={query}
+      onChange={(event) => setQuery(event.target.value)} /> : null}
+    {cspClause ? <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 border-y border-line py-5">
       <span className="text-[24px] leading-8 font-medium tabular text-ink">CSP</span>
       <div>
         <h3 className="text-base font-medium">{(cspClause.section ?? 'CSP 成绩').replace(CLAUSE_NUMBER, '').trim()}</h3>
