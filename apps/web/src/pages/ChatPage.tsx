@@ -25,11 +25,7 @@ export function ChatPage() {
       </aside>
 
       <section className="chat-main" aria-label="星伴对话">
-        <PageHeader
-          title="星伴"
-          accent="star"
-          description="用对话整理你的比赛、课程与学业"
-        />
+        <PageHeader title="星伴" accent="star" />
         <ChatPanel className="chat-panel-page" />
       </section>
     </div>
