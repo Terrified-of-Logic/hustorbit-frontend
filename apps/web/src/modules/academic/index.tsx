@@ -153,7 +153,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
 }
 
 function CurriculumCard({ model }: { model: AcademicModel }) {
-  const { curriculum, progress, suggested, semester, byCode } = model;
+  const { curriculum, progress, byCode } = model;
 
   const byCategory = useMemo(() => {
     const grouped = new Map<CourseCategory, CurriculumCourse[]>();
@@ -172,8 +172,8 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
       accent="academic"
       actions={curriculum.sourceUrl ? <a href={curriculum.sourceUrl} target="_blank" rel="noreferrer" className="text-sm underline">方案原文</a> : undefined}
     >
-      <div className="space-y-5">
-        <div className="flex items-center gap-4">
+      <div className="space-y-6">
+        <div className="flex items-center gap-6">
           <ScoreRing value={progress.percent} accent="academic" label={`培养方案完成 ${progress.percent}%`} />
           <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
             {(
@@ -185,22 +185,22 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
               ] as const
             ).map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dt className="text-sm text-ink-2">{label}</dt>
                 <dd className="text-[16px] leading-[24px] font-semibold tabular">
                   {value}
-                  <span className="ml-1 text-xs font-normal text-muted-foreground">学分</span>
+                  <span className="ml-1 text-sm font-normal text-ink-2">学分</span>
                 </dd>
               </div>
             ))}
           </dl>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {progress.categories.map((item) => (
-            <div key={item.category} className="space-y-1.5">
+            <div key={item.category} className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="text-sm font-medium">{item.category}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-base font-medium">{item.category}</span>
+                <span className="text-sm text-ink-2 tabular-nums">
                   应修 {item.required} · 已修 {item.earned} · 在修 {item.inProgress} · 还差 {item.remaining}
                 </span>
               </div>
@@ -221,12 +221,12 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
           />
         ) : null}
 
-        <Tabs defaultValue={curriculum.categories[0]?.name ?? '必修'} className="gap-3">
+        <Tabs defaultValue={curriculum.categories[0]?.name ?? '必修'} className="gap-4">
           <TabsList className="w-full sm:w-fit">
             {curriculum.categories.map((category) => (
               <TabsTrigger key={category.name} value={category.name}>
                 {category.name}
-                <span className="text-xs text-muted-foreground tabular-nums">{byCategory.get(category.name)?.length ?? 0}</span>
+                <span className="text-sm text-ink-2 tabular-nums">{byCategory.get(category.name)?.length ?? 0}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -235,25 +235,25 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
             return (
               <TabsContent key={category.name} value={category.name}>
                 {list.length === 0 ? (
-                  <p className="py-4 text-sm text-muted-foreground">该类别暂无课程</p>
+                  <p className="py-6 text-sm text-ink-2">该类别暂无课程</p>
                 ) : (
                   <ul
                     tabIndex={0}
                     aria-label={`${category.name}课程清单`}
-                    className="max-h-[360px] divide-y overflow-y-auto pr-1"
+                    className="max-h-[420px] divide-y overflow-y-auto pr-2"
                   >
                     {list.map((course) => {
                       const state = courseState(byCode.get(course.code));
                       return (
-                        <li key={course.code} className="flex items-center justify-between gap-3 py-2">
+                        <li key={course.code} className="flex items-center justify-between gap-4 py-3.5">
                           <div className="min-w-0">
-                            <div className="text-sm leading-snug">{course.name}</div>
-                            <div className="text-xs text-muted-foreground tabular-nums">
+                            <div className="text-base leading-6">{course.name}</div>
+                            <div className="mt-0.5 text-sm text-ink-2 tabular-nums">
                               {course.semester ? `第 ${course.semesterList?.join('、') ||
                                 (course.semesterEnd ? `${course.semester}–${course.semesterEnd}` : course.semester)} 学期` : '学期未公布'} · {course.credits} 学分
                             </div>
                           </div>
-                          <span className={cn('shrink-0 text-xs tabular-nums', STATE_TONE[state.tone])}>{state.label}</span>
+                          <span className={cn('shrink-0 text-sm tabular-nums', STATE_TONE[state.tone])}>{state.label}</span>
                         </li>
                       );
                     })}
@@ -264,14 +264,6 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
           })}
         </Tabs>
 
-        <p className="border-t pt-3 text-sm">
-          <span className="font-medium">第 {semester} 学期建议修</span>
-          <span className="text-muted-foreground">
-            {suggested.length > 0
-              ? `（${suggested.length} 门）：${suggested.map((course) => `${course.name} ${course.credits} 学分`).join('、')}`
-              : '：培养方案里本学期的课都已在修或已修'}
-          </span>
-        </p>
       </div>
     </SectionCard>
   );
@@ -593,18 +585,18 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
           </SectionCard>}
         {details.data ? <div className="grid items-start gap-4 lg:grid-cols-2">
           <div className="min-w-0 space-y-4">
-          <SectionCard title="学分门槛与实践">
-            <p className="text-sm">课内已修 {model.progress.earned} / {details.data.creditRequirements?.totalMinCredits ?? details.data.creditRequirements?.inClassMinCredits ?? model.progress.required} 学分</p>
+          <SectionCard title="学分门槛与实践" accent="academic">
+            <p className="text-base">课内已修 {model.progress.earned} / {details.data.creditRequirements?.totalMinCredits ?? details.data.creditRequirements?.inClassMinCredits ?? model.progress.required} 学分</p>
             {details.data.modules.filter((module) => module.id.includes('practice') || module.name.includes('实践')).map((module) => {
               const records = curriculumRecords(matched, curriculum).filter((course) => course.moduleId === module.id);
-              return <p key={module.id} className="mt-1 text-sm">{module.name} · 已修 {records.filter((course) => (course.score ?? 0) >= 60).reduce((sum, course) => sum + course.credits, 0)} / {module.requiredCredits} 学分</p>;
+              return <p key={module.id} className="mt-2 text-sm"> · 已修 {records.filter((course) => (course.score ?? 0) >= 60).reduce((sum, course) => sum + course.credits, 0)} / {module.requiredCredits} 学分</p>;
             })}
           </SectionCard>
           <ExtracurricularCredits />
           </div>
           {(details.data.electiveGroups?.length || details.data.substitutions?.length || details.data.additionalRequirements?.length) ?
-            <SectionCard title="选修与替代要求">
-              <ul className="space-y-2 text-sm">
+            <SectionCard title="选修与替代要求" accent="academic">
+              <ul className="space-y-3 text-base">
                 {(details.data.electiveGroups ?? []).map((group) => <ElectiveRequirement key={group.id} group={group} byCode={model.byCode} />)}
                 {(details.data.substitutions ?? []).map((rule, index) => <li key={index}>{rule.from} → {rule.to} · {rule.condition}</li>)}
                 {(details.data.additionalRequirements ?? []).map((text) => <li key={text}>{text}</li>)}
