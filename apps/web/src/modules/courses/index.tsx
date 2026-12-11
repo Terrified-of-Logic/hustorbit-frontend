@@ -143,19 +143,19 @@ export function CoursesPage() {
           setEditor('new');
         }}>添加课程</Button>}>
         {gradeError ? <p role="alert" className="text-sm text-destructive">{gradeError}</p> : null}
-        {unresolved > 0 ? <div className="mb-2 flex flex-wrap items-center justify-between gap-2 bg-course-soft px-3 py-2 text-sm">
+        {unresolved > 0 ? <div className="mb-3 flex flex-wrap items-center justify-between gap-2 bg-course-soft px-3 py-2 text-sm">
           <span>{unresolved} 门暂未匹配学分{choices.loading || details.loading ? ' · 正在读取培养方案'
             : choices.error || details.error ? ' · 培养方案读取失败'
               : !items.length ? ' · 暂无适用培养方案' : !selected ? ' · 选择班型后自动匹配' : ''}</span>
           {!selected && !choices.loading ? <Link to="/app/academic" className="shrink-0 font-medium underline underline-offset-4">查看培养方案</Link> : null}
         </div> : null}
-        {displayCourses.length ? <ul className="space-y-2">{displayCourses.map((course) => {
+        {displayCourses.length ? <ul className="space-y-3">{displayCourses.map((course) => {
           const { syncedId } = course;
           const metadata = [course.instructor, course.term, course.code].filter(Boolean).join(' · ');
 
           return <li key={course.id}>
             <details className="border border-line bg-paper open:border-course/40 [--disclosure-active:var(--course-soft)]">
-              <DisclosureSummary className="min-h-12 px-3 text-base font-semibold">
+              <DisclosureSummary className="min-h-14 px-4 text-base font-semibold">
                 <span className="flex w-full min-w-0 items-baseline justify-between gap-3">
                   <span className="min-w-0">{course.name}</span>
                   {course.credits > 0 ? (
@@ -163,38 +163,46 @@ export function CoursesPage() {
                   ) : null}
                 </span>
               </DisclosureSummary>
-              <div className="space-y-3 border-t border-line px-4 py-3">
+              <div className="space-y-4 border-t border-line px-4 py-4">
                 {metadata ? <p className="text-sm text-muted-foreground">{metadata}</p> : null}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <Badge variant="outline">{course.categoryKnown === false ? '类别待核对' : course.category}</Badge>
                   <Badge variant="outline">{course.status === 'in_progress' ? '在修' : course.score === null ? '已修 · 未录成绩' : course.gradeLabel ? `${course.gradeLabel}（${course.score} 分）` : `${course.score} 分`}</Badge>
                 </div>
-                <p className="text-sm">
+                <p className="text-sm leading-6">
                   {course.credits ? '' : '暂无匹配学分'}
                   {course.status === 'in_progress' && leverage[course.id] > 0
                     ? `${course.credits ? '' : ' · '}每提高 1 分，总加权 ${signed(leverage[course.id] / 10)}`
                     : ''}
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button size="sm" variant="outline" onClick={(event) => {
+                <div className="flex flex-wrap items-center gap-3">
+                  {syncedId && connected ? (
+                    <Button onClick={(event) => {
+                      sheetTrigger.current = event.currentTarget;
+                      setResource({ id: syncedId, name: course.name, mode: 'materials' });
+                    }}>
+                      {RESOURCE_LABEL.materials}
+                    </Button>
+                  ) : null}
+                  <Button variant="outline" onClick={(event) => {
                     sheetTrigger.current = event.currentTarget;
                     setEditor(course);
                   }}>
                     {course.score === null ? '录入成绩' : '编辑成绩'}
                   </Button>
-                  {syncedId && connected ? (['evaluation', 'materials'] as const).map((mode) => (
-                    <Button key={mode} size="sm" variant="ghost" onClick={(event) => {
+                  {syncedId && connected ? (
+                    <Button variant="outline" onClick={(event) => {
                       sheetTrigger.current = event.currentTarget;
-                      setResource({ id: syncedId, name: course.name, mode });
+                      setResource({ id: syncedId, name: course.name, mode: 'evaluation' });
                     }}>
-                      {RESOURCE_LABEL[mode]}
+                      {RESOURCE_LABEL.evaluation}
                     </Button>
-                  )) : null}
-                  {course.source === 'manual' ? <Button size="sm" variant="ghost" aria-label={`删除 ${course.name}`} onClick={() => {
+                  ) : null}
+                  {course.source === 'manual' ? <Button variant="ghost" aria-label={`删除 ${course.name}`} onClick={() => {
                     setGradeError('');
                     void removeManualCourse(course.id).catch((cause) => setGradeError(describeError(cause)));
                   }}>删除</Button> : null}
-                  {course.status === 'in_progress' && course.credits > 0 ? <div className="flex flex-wrap gap-1" role="group" aria-label={`${course.name}的吃力程度`}>
+                  {course.status === 'in_progress' && course.credits > 0 ? <div className="flex flex-wrap gap-2" role="group" aria-label={`${course.name}的吃力程度`}>
                     {DIFFICULTIES.map((item) => <Button size="sm" variant="choice" aria-pressed={(course.difficulty ?? '正常') === item}
                       key={item} onClick={() => { void setDifficulty(course.id, item).catch((cause) => setGradeError(describeError(cause))); }}>{item}</Button>)}
                   </div> : null}
