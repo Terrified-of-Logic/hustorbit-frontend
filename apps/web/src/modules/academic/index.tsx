@@ -138,7 +138,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-ink-2">
           <Link to="/app/courses" className="underline-offset-4 hover:underline">
-            计入 <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCourses}</span> 门 ·{' '}
+            计入 <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCourses}</span> 门，一共{' '}
             <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCredits}</span> 学分
           </Link>
           <Link to="/app/competitions/joined" className="underline-offset-4 hover:underline">
