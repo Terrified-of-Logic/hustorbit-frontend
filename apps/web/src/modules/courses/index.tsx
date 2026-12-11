@@ -189,12 +189,6 @@ export function CoursesPage() {
                       <span className="text-[20px] font-medium tabular">{signed(leverage[course.id] / 10)}</span>
                     </> : null}
                   </p>
-                  {course.credits > 0 ? <div className="flex items-center gap-4">
-                    <span className="meta-zh shrink-0">预估分</span>
-                    <Slider aria-label={`${course.name}的预估分`} className="max-w-[240px] flex-1" min={0} max={100} step={1}
-                      value={[expected]} onValueChange={([value]) => setExpectedScore(course.id, value)} />
-                    <span className="w-10 shrink-0 text-right text-[20px] leading-none font-medium tabular">{expected}</span>
-                  </div> : null}
                   <div className="flex flex-wrap items-center gap-3">
                     {syncedId && connected ? (
                       <Button onClick={(event) => {
@@ -222,6 +216,12 @@ export function CoursesPage() {
                       setGradeError('');
                       void removeManualCourse(course.id).catch((cause) => setGradeError(describeError(cause)));
                     }}>删除成绩</Button> : null}
+                    {course.credits > 0 ? <div className="ml-auto flex items-center gap-2.5">
+                      <span className="shrink-0 text-base leading-none text-ink-2">预估分</span>
+                      <Slider aria-label={`${course.name}的预估分`} className="w-[140px]" min={0} max={100} step={1}
+                        value={[expected]} onValueChange={([value]) => setExpectedScore(course.id, value)} />
+                      <span className="w-7 shrink-0 text-right text-base leading-none font-medium tabular">{expected}</span>
+                    </div> : null}
                   </div>
                 </div>
               </details>
