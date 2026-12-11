@@ -279,7 +279,7 @@ export function CoursesPage() {
             {review.map((item, index) => {
               const riskTone = item.risk === '高' ? 'text-destructive' : item.risk === '中' ? 'text-warning-ink' : 'text-ink-2';
               const longName = item.course.name.length > 10;
-              return <li key={item.course.id} className="py-5 first:pt-1 last:pb-1">
+              return <li key={item.course.id} className="py-3 first:pt-1 last:pb-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-baseline gap-3">
                     <span className="meta-zh tabular text-ink-2">{String(index + 1).padStart(2, '0')}</span>
