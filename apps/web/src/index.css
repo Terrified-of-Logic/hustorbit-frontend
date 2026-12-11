@@ -1012,9 +1012,105 @@ html.landing-scroll::-webkit-scrollbar {
 }
 
 .chat-sidebar-footer {
+  display: grid;
+  gap: 12px;
   margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid var(--line);
+}
+
+/* 星伴独立页：参考对话产品的会话栏与输入卡 */
+.chat-new-chat {
+  width: 100%;
+  height: 44px;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fffcf5;
+}
+
+.chat-sidebar-section {
+  display: grid;
+  gap: 4px;
+  margin-top: 22px;
+}
+
+.chat-sidebar-label {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.chat-sidebar-item {
+  overflow: hidden;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-sidebar-item-active {
+  border-color: var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.chat-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat-sidebar-avatar {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+}
+
+.chat-page-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chat-composer-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--ink));
+  border-radius: 20px;
+  background: #fffcf5;
+}
+
+.chat-composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-round {
+  border-radius: 999px;
+}
+
+.chat-disclaimer {
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .chat-main {
@@ -1025,7 +1121,7 @@ html.landing-scroll::-webkit-scrollbar {
 }
 
 .chat-panel-page {
-  height: calc(100dvh - 300px);
+  height: calc(100dvh - 240px);
   min-height: 460px;
 }
 

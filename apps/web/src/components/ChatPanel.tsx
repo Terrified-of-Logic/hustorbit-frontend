@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useRef } from 'react';
 import { cn } from 'cn';
-import { FileUp, Image as ImageIcon, Maximize2, Plus, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
+import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { PRESET_QUESTIONS, answerPreset } from '@hustorbit/rules';
 import { useAgentChat } from '@/app/agent-chat';
@@ -19,7 +19,7 @@ function isWebLink(value: string) {
   try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }
 
-export function ChatPanel({ modal = false, onExpand, className }: { modal?: boolean; onExpand?: (trigger: HTMLButtonElement) => void; className?: string }) {
+export function ChatPanel({ modal = false, onExpand, page = false, className }: { modal?: boolean; onExpand?: (trigger: HTMLButtonElement) => void; page?: boolean; className?: string }) {
   const { items } = useCandidates();
   const { preset, academic } = useAgentContext();
   const { messages, input, setInput, pending, error, retry, restored, canSend,
@@ -27,6 +27,23 @@ export function ChatPanel({ modal = false, onExpand, className }: { modal?: bool
   const transcript = useRef<HTMLDivElement>(null);
   const headingID = useId();
   const prompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
+  const attachMenu = <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label="添加附件">
+        <Paperclip aria-hidden className="size-4" />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" side="top" className="w-48">
+      <DropdownMenuItem disabled className="gap-2">
+        <FileUp aria-hidden className="size-4" />上传文件
+        <span className="ml-auto text-xs text-ink-2">暂未开放</span>
+      </DropdownMenuItem>
+      <DropdownMenuItem disabled className="gap-2">
+        <ImageIcon aria-hidden className="size-4" />上传图片
+        <span className="ml-auto text-xs text-ink-2">暂未开放</span>
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>;
 
   const scrollToLatest = useCallback(() => {
     if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
@@ -35,7 +52,7 @@ export function ChatPanel({ modal = false, onExpand, className }: { modal?: bool
 
   return (
     <section aria-labelledby={headingID} className={cn('dashboard-panel chat-panel', modal && 'chat-panel-full', className)}>
-      <header className="dashboard-panel-header">
+      <header className={cn('dashboard-panel-header', page && 'hidden')}>
         <h2 id={headingID} className="flex min-w-0 items-center gap-2 text-base font-semibold">
           <Sparkles aria-hidden className="size-4 shrink-0 text-brand" />星伴
         </h2>
@@ -70,13 +87,20 @@ export function ChatPanel({ modal = false, onExpand, className }: { modal?: bool
           ) : null}
           {messages.map(({ id, role, content, sources, scenarioDraft, planDraft }) => (
             <div key={id} className={cn('flex flex-col gap-1.5', role === 'user' ? 'items-end' : 'items-start')}>
-              <div className={cn('min-w-0 max-w-[94%] px-3 py-2 text-sm', role === 'user' ? 'bg-brand-deep text-white' : 'bg-paper text-ink')}>
+              <div className={cn('min-w-0 max-w-[94%] text-sm', page ? 'px-0 py-1 text-base' : 'px-3 py-2',
+                !page && (role === 'user' ? 'bg-brand-deep text-white' : 'bg-paper text-ink'))}>
                 {role === 'assistant' ? (
                   <Suspense fallback={<p className="whitespace-pre-wrap wrap-break-word">{content}</p>}>
                     <ChatMarkdown content={content} onRender={scrollToLatest} />
                   </Suspense>
                 ) : <p className="whitespace-pre-wrap wrap-break-word">{content}</p>}
               </div>
+              {page && role === 'assistant' ? <div className="flex items-center gap-1 pt-1">
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="复制回答"
+                  onClick={() => void navigator.clipboard?.writeText(String(content))}><Copy aria-hidden className="size-4" /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="重新生成" disabled={!canSend}
+                  onClick={() => submit(academic)}><Sparkles aria-hidden className="size-4" /></Button>
+              </div> : null}
               {sources?.some(({ url }) => isWebLink(url)) ? <ul aria-label="回答来源" className="space-y-1 pl-2 text-sm text-ink-2">
                 {sources.filter(({ url }) => isWebLink(url)).map(({ title, url }) => (
                   <li key={url}><a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{title || '查看来源'}</a></li>
@@ -91,37 +115,39 @@ export function ChatPanel({ modal = false, onExpand, className }: { modal?: bool
           {retry ? <Button size="sm" variant="outline" onClick={() => void send(retry, academic)} disabled={!canSend}>重试上一条</Button> : null}
         </div>
 
-        <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); submit(academic); }}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" size="icon-lg" aria-label="添加附件">
-                <Plus aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="top" className="w-48">
-              <DropdownMenuItem disabled className="gap-2">
-                <FileUp aria-hidden className="size-4" />上传文件
-                <span className="ml-auto text-xs text-ink-2">暂未开放</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled className="gap-2">
-                <ImageIcon aria-hidden className="size-4" />上传图片
-                <span className="ml-auto text-xs text-ink-2">暂未开放</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Textarea aria-label="对话消息" className="max-h-36 min-h-11 resize-none bg-card" value={input} rows={1} maxLength={2000}
-            placeholder="输入你的问题" onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
+        <form className={cn(page ? 'chat-composer-page' : 'flex items-end gap-2')}
+          onSubmit={(event) => { event.preventDefault(); submit(academic); }}>
+          {page ? null : attachMenu}
+          <Textarea aria-label="对话消息" value={input} rows={1} maxLength={2000}
+            className={cn('max-h-36 resize-none', page ? 'min-h-12 border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0' : 'min-h-11 bg-card')}
+            placeholder={page ? '给星伴发送消息' : '输入你的问题'} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 submit(academic);
               }
             }} />
-          {pending ? <Button type="button" variant="outline" size="icon-lg" aria-label="停止" onClick={stop}><Square /></Button>
+          {page ? (
+            <div className="chat-composer-actions">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button asChild variant="outline" size="sm" className="chat-round">
+                  <Link to="/app/account#ai-profile">{items?.length ? `${items.length} 项画像建议` : 'AI 权限'}</Link>
+                </Button>
+                {messages.length ? <Button type="button" variant="outline" size="sm" className="chat-round"
+                  disabled={!canSend} onClick={() => void clear()}>清除对话</Button> : null}
+              </div>
+              <div className="flex items-center gap-2">
+                {attachMenu}
+                {pending ? <Button type="button" size="icon-lg" className="chat-round" aria-label="停止" onClick={stop}><Square /></Button>
+                  : <Button type="submit" size="icon-lg" className="chat-round" aria-label="发送" disabled={!canSend || !input.trim()}><Send /></Button>}
+              </div>
+            </div>
+          ) : pending ? <Button type="button" variant="outline" size="icon-lg" aria-label="停止" onClick={stop}><Square /></Button>
             : <Button type="submit" size="icon-lg" aria-label="发送" disabled={!canSend || !input.trim()}><Send /></Button>}
         </form>
-        <Link to="/app/account#ai-profile" className="w-fit text-sm text-brand-deep underline-offset-4 hover:underline">
-          {items?.length ? `${items.length} 项画像建议` : 'AI 权限'}
-        </Link>
+        {page ? <p className="chat-disclaimer">内容由 AI 生成，请仔细甄别</p>
+          : <Link to="/app/account#ai-profile" className="w-fit text-sm text-brand-deep underline-offset-4 hover:underline">
+            {items?.length ? `${items.length} 项画像建议` : 'AI 权限'}
+          </Link>}
       </div>
     </section>
   );
