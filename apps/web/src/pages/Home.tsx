@@ -126,33 +126,36 @@ export function HomePage() {
         action={<Button size="sm" onClick={home.reload}>重试</Button>} /> : null}
       {error ? <p role="alert" className="text-sm text-destructive-ink">{error}</p> : null}
 
+      <div className="dashboard-top">
+        <DashboardPanel title="推免综合成绩" accent="competition" className="dashboard-panel-stretch"
+          icon={<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className="shrink-0">
+            <path d="M5 0.2 6.35 3.55 9.9 3.8 7.15 6.1 8 9.55 5 7.7 2 9.55 2.85 6.1 0.1 3.8 3.65 3.55 Z"
+              fill="var(--competition)" />
+          </svg>}
+          action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
+          {composite ? <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 translate-y-5 text-[clamp(28px,3vw,44px)] leading-none tabular-nums">
+            <span>{score(weighted.weighted, precision)}</span>
+            <span className="text-ink-2">× 0.9</span>
+            <span className="text-ink-2">+</span>
+            <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
+            <span className="text-ink-2">=</span>
+            <span className="font-semibold">{composite.total.toFixed(2)}</span>
+          </p> : <p className="text-sm text-ink-2">有了已出分课程后计算</p>}
+        </DashboardPanel>
+
+        <div className="dashboard-squares" aria-label="工作台概览" role="group">
+            <DashboardMetric square label="在修课程" value={courseLoading || courseError ? '—' : current.length} to="/app/courses" accent="course" />
+            <DashboardMetric square label="已修学分" value={home.data?.progress ? credit.format(home.data.progress.earned) : '—'} to="/app/academic" accent="academic" />
+            <DashboardMetric square label="可报名" value={catalog.loading || catalog.error ? '—' : open} to="/app/competitions#open" accent="competition" />
+        </div>
+      </div>
+
       <div className="dashboard-columns">
         <div className="dashboard-column">
-          <DashboardPanel title="推免综合成绩" accent="competition" action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
-            {composite ? <>
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[30px] leading-none tabular-nums">
-                <span>{score(weighted.weighted, precision)}</span>
-                <span className="text-ink-2">× 0.9</span>
-                <span className="text-ink-2">+</span>
-                <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
-                <span className="text-ink-2">=</span>
-                <span className="font-semibold">{composite.total.toFixed(2)}</span>
-              </p>
-              <p className="mt-3 text-xs text-ink-2">
-                加权部分 {composite.weightedPart.toFixed(2)} · 竞赛加分合计 {composite.bonusRaw} 分
-                {composite.bonusRaw > composite.bonus ? '（按上限 10 计入）' : ''} · 来自 {bonusItems.length} 项参赛记录
-              </p>
-            </> : <p className="text-sm text-ink-2">有了已出分课程后计算</p>}
-          </DashboardPanel>
           <ChatPanel onExpand={() => navigate('/app/chat')} />
         </div>
 
         <div className="dashboard-column">
-          <div className="dashboard-squares" aria-label="工作台概览" role="group">
-            <DashboardMetric square label="在修课程" value={courseLoading || courseError ? '—' : current.length} to="/app/courses" accent="course" />
-            <DashboardMetric square label="已修学分" value={home.data?.progress ? credit.format(home.data.progress.earned) : '—'} to="/app/academic" accent="academic" />
-            <DashboardMetric square label="可报名" value={catalog.loading || catalog.error ? '—' : open} to="/app/competitions#open" accent="competition" />
-          </div>
 
           <DashboardPanel title="在修课程" accent="course" action={<DashboardLink to="/app/courses">全部课程</DashboardLink>}>
             {courseError ? <p role="alert" className="text-sm text-destructive-ink">{courseError}</p> : null}

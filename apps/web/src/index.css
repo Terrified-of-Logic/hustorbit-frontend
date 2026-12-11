@@ -729,6 +729,28 @@ input[type='checkbox']:focus-visible {
 
 .dashboard-panel-body { padding: 16px 20px; }
 
+/* 首页综合成绩卡：和右侧三个方块同一行，拉伸等高，数字底部对齐 */
+.dashboard-top {
+  display: grid;
+  gap: 32px;
+}
+
+.dashboard-panel-stretch {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-panel-stretch .dashboard-panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+@media (min-width: 860px) {
+  .dashboard-top { grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); }
+}
+
 .dashboard-list { margin-block: -4px; }
 
 .dashboard-list > li + li {
