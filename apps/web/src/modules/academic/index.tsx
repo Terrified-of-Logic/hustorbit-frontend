@@ -441,6 +441,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
   const [saving, setSaving] = useState(false);
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [pendingScenario, setPendingScenario] = useState<ScenarioRecord | null>(null);
+  const [overwriteScenario, setOverwriteScenario] = useState<ScenarioRecord | null>(null);
   const scenarioItems = scenarios.data?.items ?? [];
   const [choiceError, setChoiceError] = useState('');
   const [choosing, setChoosing] = useState(false);
@@ -474,14 +475,15 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
     };
   }, [profile, record, matched, target, expected, curriculum, policy, published, precision]);
 
-  async function saveScenario() {
+  async function saveScenario(targetId?: string) {
     setSaving(true);
     setScenarioMessage('');
     try {
       const scenariosExpected = Object.fromEntries(model.adjustable
         .map((course) => [scenarioCourseID(course), model.expected[course.id]]));
-      const item = await api<ScenarioRecord>(scenarioId ? `/scenarios/${encodeURIComponent(scenarioId)}` : '/scenarios', {
-        method: scenarioId ? 'PUT' : 'POST',
+      const id = targetId ?? scenarioId;
+      const item = await api<ScenarioRecord>(id ? `/scenarios/${encodeURIComponent(id)}` : '/scenarios', {
+        method: id ? 'PUT' : 'POST',
         body: { name: scenarioName, policyId: published?.id ?? 'general',
           courseIds: Object.keys(scenariosExpected), expected: scenariosExpected },
       });
@@ -672,6 +674,19 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
             finally { setSaving(false); setPendingScenario(null); }
           }} />
 
+        <ConfirmDialog open={overwriteScenario !== null}
+          title={`覆盖「${overwriteScenario?.name ?? ''}」`}
+          description="已有同名推演，覆盖后原来的预估分会换成当前推演，无法撤销。"
+          confirmLabel="覆盖"
+          busy={saving}
+          onCancel={() => setOverwriteScenario(null)}
+          onConfirm={async () => {
+            if (!overwriteScenario) return;
+            await saveScenario(overwriteScenario.id);
+            setOverwriteScenario(null);
+            setScenarioOpen(false);
+          }} />
+
         <Sheet open={scenarioOpen} onOpenChange={setScenarioOpen}>
           <SheetContent side="right" className="w-full! max-w-[420px]! gap-0 p-0">
             <SheetHeader className="shrink-0 border-b pr-14">
@@ -680,6 +695,9 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
             </SheetHeader>
             <form className="space-y-4 p-4" onSubmit={async (event) => {
               event.preventDefault();
+              const name = scenarioName.trim();
+              const existing = scenarioItems.find((item) => item.name === name && item.id !== scenarioId);
+              if (existing) { setOverwriteScenario(existing); return; }
               await saveScenario();
               setScenarioOpen(false);
             }}>
