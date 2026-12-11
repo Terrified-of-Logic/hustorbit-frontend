@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from 'cn';
 import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
@@ -26,6 +26,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
     submit, clear, send, showPreset, startNew, stop } = useAgentChat();
   const transcript = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const headingID = useId();
   const prompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
   const attachMenu = <DropdownMenu>
@@ -107,7 +108,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="复制提问"
                   onClick={() => void navigator.clipboard?.writeText(String(content))}><Copy aria-hidden className="size-4" /></Button>
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="编辑后重发"
-                  onClick={() => { setInput(String(content)); requestAnimationFrame(() => composer.current?.focus()); }}>
+                  onClick={() => { setEditing(id); setInput(String(content)); requestAnimationFrame(() => composer.current?.focus()); }}>
                   <Pencil aria-hidden className="size-4" />
                 </Button>
               </div> : null}
@@ -125,29 +126,35 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
           {retry ? <Button size="sm" variant="outline" onClick={() => void send(retry, academic)} disabled={!canSend}>重试上一条</Button> : null}
         </div>
 
-        <form className={cn(page ? 'chat-composer-page' : 'flex items-end gap-2')}
-          onSubmit={(event) => { event.preventDefault(); submit(academic); }}>
+        <form className={cn(page ? 'chat-composer-page' : 'flex items-end gap-2', page && editing && 'is-editing')}
+          onSubmit={(event) => { event.preventDefault(); submit(academic); setEditing(null); }}>
           {page ? null : attachMenu}
           <Textarea ref={composer} aria-label="对话消息" value={input} rows={1} maxLength={2000}
-            className={cn('max-h-36 resize-none', page ? 'min-h-12 border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0' : 'min-h-11 bg-card')}
+            className={cn('max-h-36 resize-none', page ? 'min-h-12 border-0 bg-transparent px-1 text-base shadow-none outline-none focus:outline-none focus-visible:ring-0' : 'min-h-11 bg-card')}
             placeholder={page ? '给星伴发送消息' : '输入你的问题'} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 submit(academic);
+                setEditing(null);
               }
             }} />
           {page ? (
             <div className="chat-composer-actions">
               <div className="flex flex-wrap items-center gap-2">
-                <Button asChild variant="outline" size="sm" className="chat-round">
-                  <Link to="/app/account#ai-profile">{items?.length ? `${items.length} 项画像建议` : 'AI 权限'}</Link>
-                </Button>
-                {messages.length ? <Button type="button" variant="outline" size="sm" className="chat-round"
-                  disabled={!canSend} onClick={() => void clear()}>清除对话</Button> : null}
+                {editing ? <span className="meta-zh">编辑后发送为新消息</span> : <>
+                  <Button asChild variant="outline" size="sm" className="chat-round">
+                    <Link to="/app/account#ai-profile">{items?.length ? `${items.length} 项画像建议` : 'AI 权限'}</Link>
+                  </Button>
+                  {messages.length ? <Button type="button" variant="outline" size="sm" className="chat-round"
+                    disabled={!canSend} onClick={() => void clear()}>清除对话</Button> : null}
+                </>}
               </div>
               <div className="flex items-center gap-2">
                 {attachMenu}
-                {pending ? <Button type="button" size="icon-lg" className="chat-round" aria-label="停止" onClick={stop}><Square /></Button>
+                {editing ? <>
+                  <Button type="button" variant="outline" className="chat-round" onClick={() => { setEditing(null); setInput(''); }}>取消</Button>
+                  <Button type="submit" className="chat-round" disabled={!canSend || !input.trim()}>发送</Button>
+                </> : pending ? <Button type="button" size="icon-lg" className="chat-round" aria-label="停止" onClick={stop}><Square /></Button>
                   : <Button type="submit" size="icon-lg" className="chat-round" aria-label="发送" disabled={!canSend || !input.trim()}><Send /></Button>}
               </div>
             </div>

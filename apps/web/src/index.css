@@ -1133,7 +1133,21 @@ html.chat-locked body {
   padding: 10px 12px 8px;
   border: 1px solid color-mix(in srgb, var(--line) 70%, var(--ink));
   border-radius: 20px;
-  background: #fffcf5;
+  background: #fffefb;
+}
+
+/* 编辑态：卡片略大、留白更多，按钮排在右下 */
+.chat-composer-page.is-editing {
+  padding: 14px 16px 12px;
+  border-radius: 22px;
+}
+
+/* 输入框聚焦不要出现蓝色描边 */
+.chat-composer-page textarea:focus,
+.chat-composer-page textarea:focus-visible {
+  outline: none;
+  border: 0;
+  box-shadow: none;
 }
 
 .chat-composer-actions {
