@@ -216,7 +216,7 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title="参加过的比赛" titleClassName="text-[32px] leading-10" actions={
+      <SectionCard title="参加过的比赛" titleClassName="text-[48px] leading-[56px]" actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
           <Plus aria-hidden className="size-4" />添加比赛
         </Button>
