@@ -174,7 +174,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
     >
       <div className="space-y-6">
         <div className="flex items-center gap-6">
-          <ScoreRing value={progress.percent} accent="academic" label={`培养方案完成 ${progress.percent}%`} />
+          <ScoreRing value={progress.percent} accent="academic" size={104} stroke={9} label={`培养方案完成 ${progress.percent}%`} />
           <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
             {(
               [
@@ -186,7 +186,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
             ).map(([label, value]) => (
               <div key={label}>
                 <dt className="text-sm text-ink-2">{label}</dt>
-                <dd className="text-[16px] leading-[24px] font-semibold tabular">
+                <dd className="text-[30px] leading-9 font-medium tabular">
                   {value}
                   <span className="ml-1 text-sm font-normal text-ink-2">学分</span>
                 </dd>
@@ -200,14 +200,14 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
             <div key={item.category} className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="text-base font-medium">{item.category}</span>
-                <span className="text-sm text-ink-2 tabular-nums">
+                <span className="text-base text-ink-2 tabular-nums">
                   应修 {item.required} · 已修 {item.earned} · 在修 {item.inProgress} · 还差 {item.remaining}
                 </span>
               </div>
               <Progress
                 value={item.percent}
                 aria-label={`${item.category} 完成 ${item.percent}%`}
-                className="[&_[data-slot=progress-indicator]]:bg-academic"
+                className="h-3 [&_[data-slot=progress-indicator]]:bg-academic"
               />
             </div>
           ))}
