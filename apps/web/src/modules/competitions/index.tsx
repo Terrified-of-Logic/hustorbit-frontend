@@ -35,7 +35,6 @@ export function CompetitionsPage() {
   const requestedDetail = params.get('detail');
   const setQuery = (value: string) => setParams(value ? { q: value } : {}, { replace: true });
   const [team, setTeam] = useState('');
-  const [recognition, setRecognition] = useState('');
   const [level, setLevel] = useState('');
   const [sort, setSort] = useState<'default' | 'time'>('default');
   const currentYear = academicYear(catalog.today);
@@ -53,7 +52,6 @@ export function CompetitionsPage() {
   if (query.trim()) criteria.set('q', query.trim());
   if (team) criteria.set('teamMode', team);
   if (level && level !== '未识别') criteria.set('level', level);
-  if (recognition) criteria.set('recognition', recognition);
   if (record) {
     criteria.set('college', record.college); criteria.set('major', record.major); criteria.set('cohort', String(record.targetCohort));
   }
@@ -172,9 +170,6 @@ export function CompetitionsPage() {
             <FieldSelect className="xl:w-auto xl:min-w-28" label="按级别筛选" value={level} onChange={setLevel}
               options={[{ value: '', label: '全部级别' }, { value: '国际级', label: '国际级' }, { value: '国家级', label: '国家级' },
                 { value: '省级', label: '省级' }, { value: '校级', label: '校级' }, { value: '未识别', label: '未识别' }]} />
-            {account ? <FieldSelect className="xl:w-auto xl:min-w-32" label="按学院认定筛选" value={recognition} onChange={setRecognition}
-              options={[{ value: '', label: '全部认定状态' }, { value: 'listed', label: '规则列明' }, { value: 'applicable', label: '满足条件可申请' },
-                { value: 'excluded', label: '规则明确排除' }, { value: 'unverified', label: '待核实' }]} /> : null}
           </div>
           <div role="group" aria-label="排序方式" className="flex shrink-0 items-center gap-1">
             <Button variant="choice" aria-pressed={sort === 'default'} onClick={() => setSort('default')}>默认排序</Button>
@@ -205,7 +200,7 @@ export function CompetitionsPage() {
         <EmptyState
           title="没有符合条件的比赛"
           action={
-            <Button size="sm" variant="outline" onClick={() => { setLevel(''); setQuery(''); setTeam(''); setRecognition(''); setYear(currentYear); setSort('default'); }}>
+            <Button size="sm" variant="outline" onClick={() => { setLevel(''); setQuery(''); setTeam(''); setYear(currentYear); setSort('default'); }}>
               显示全部
             </Button>
           }
