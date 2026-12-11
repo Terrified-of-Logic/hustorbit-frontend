@@ -16,6 +16,8 @@ export interface ParticipatedCompetition {
   entryUrl?: string;
   /** 获奖情况，自由文本，例如「国家级一等奖」「省级二等奖」「未获奖」 */
   award: string;
+  /** 这项比赛对应的推免加分（未换算），没填就是 undefined */
+  bonus?: number | null;
   addedAt: string;
 }
 
@@ -44,6 +46,7 @@ export function readParticipated(accountId: string | undefined): ParticipatedCom
         eventEnd: typeof item.eventEnd === 'string' ? item.eventEnd : undefined,
         entryUrl: typeof item.entryUrl === 'string' ? item.entryUrl : undefined,
         award: typeof item.award === 'string' ? item.award : '',
+        bonus: typeof item.bonus === 'number' ? item.bonus : undefined,
         addedAt: typeof item.addedAt === 'string' ? item.addedAt : '',
       }));
   } catch {

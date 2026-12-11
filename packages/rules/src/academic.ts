@@ -151,3 +151,39 @@ export function suggestedCourses(curriculum: Curriculum, grade: Grade, courses: 
   const taken = new Set(courses.map((course) => course.code));
   return curriculum.courses.filter((course) => course.semester === semester && !taken.has(course.code));
 }
+
+/** 一条竞赛的加分记录：名称 + 对应加分，没换算成综合成绩前只累加这里。 */
+export interface BonusItem {
+  name: string;
+  bonus?: number | null;
+}
+
+/** 竞赛加分合计；未填写或负数按 0 计。 */
+export function bonusTotal(items: BonusItem[]): number {
+  return items.reduce((sum, item) => sum + Math.max(0, item.bonus ?? 0), 0);
+}
+
+export interface CompositeScore {
+  /** 加权按比例折算后的部分（默认 0.9） */
+  weightedPart: number;
+  /** 计入的竞赛加分（已按上限封顶） */
+  bonus: number;
+  /** 原始加分合计 */
+  bonusRaw: number;
+  /** 加权 × 0.9 + 加分 */
+  total: number;
+}
+
+/** 推免综合成绩参考：加权按 0.9 折算，竞赛加分默认最多计 10 分。加权缺失时返回 null。 */
+export function compositeScore(
+  weighted: number | null,
+  bonus: number,
+  options: { weight?: number; cap?: number } = {},
+): CompositeScore | null {
+  if (weighted === null || !Number.isFinite(weighted)) return null;
+  const weight = options.weight ?? 0.9;
+  const cap = options.cap ?? 10;
+  const bonusRaw = Math.max(0, Number.isFinite(bonus) ? bonus : 0);
+  const counted = Math.min(bonusRaw, cap);
+  return { weightedPart: weighted * weight, bonus: counted, bonusRaw, total: weighted * weight + counted };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curriculumProgress, requiredAverage, suggestedCourses, weightedScore, whatIf } from '../src/academic';
+import { bonusTotal, compositeScore, curriculumProgress, requiredAverage, suggestedCourses, weightedScore, whatIf } from '../src/academic';
 import { course, curriculum, policy } from './helpers';
 
 const courses = [
@@ -76,5 +76,22 @@ describe('suggestedCourses', () => {
     expect(result.map((item) => item.code)).toEqual([]);
     const fresh = suggestedCourses(curriculum(), '大二', []);
     expect(fresh.map((item) => item.code)).toEqual(['M2', 'M3', 'M4']);
+  });
+});
+
+
+describe('bonusTotal / compositeScore', () => {
+  it('加分只累加已填写的非负值', () => {
+    expect(bonusTotal([{ name: 'A', bonus: 5 }, { name: 'B' }, { name: 'C', bonus: -3 }, { name: 'D', bonus: 1.5 }])).toBe(6.5);
+  });
+
+  it('综合成绩 = 加权 × 0.9 + 加分，加分封顶 10', () => {
+    expect(compositeScore(88, 4)?.total).toBeCloseTo(83.2, 6);
+    expect(compositeScore(88, 14)?.total).toBeCloseTo(89.2, 6);
+    expect(compositeScore(88, 14)?.bonusRaw).toBe(14);
+  });
+
+  it('没有加权时返回 null', () => {
+    expect(compositeScore(null, 5)).toBeNull();
   });
 });

@@ -6,6 +6,8 @@ import { curriculumRecords, matchCurriculum, policyRecords, scenarioCourseID, us
 import { describeError, type ScenarioRecord } from '@/app/api';
 import { useResource } from '@/app/resources';
 import {
+  bonusTotal,
+  compositeScore,
   countedCourses,
   curriculumProgress,
   currentSemester,
@@ -26,6 +28,7 @@ import type {
   WeightedResult,
 } from '@hustorbit/rules';
 import { currentTerm, useApp, useBingyan, useProfile, useSettings } from '@/app/store';
+import { readParticipated } from '@/app/participated';
 import { EmptyState, Metric, ScoreRing, SectionCard, StateBanner } from '@/components/common';
 import { SubNav } from '@/components/SubNav';
 import { FieldSelect } from '@/components/FieldSelect';
@@ -88,12 +91,15 @@ interface AcademicModel {
   expected: Record<string, number>;
 }
 
-function SummaryMetrics({ model, target, onTarget }: { model: AcademicModel; target: number; onTarget: (value: number) => void }) {
+function SummaryMetrics({ model, target, bonus, onTarget }: {
+  model: AcademicModel; target: number; bonus: number; onTarget: (value: number) => void;
+}) {
   const { weighted } = model;
   const gap = weighted.weighted === null ? null : weighted.weighted - target;
+  const composite = compositeScore(weighted.weighted, bonus);
   return (
     <Card>
-      <CardContent className="grid gap-6 sm:grid-cols-3">
+      <CardContent className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="当前加权"
           value={score(weighted.weighted, model.precision)}
@@ -104,7 +110,7 @@ function SummaryMetrics({ model, target, onTarget }: { model: AcademicModel; tar
           }
         />
         <Metric
-          label="目标加权"
+          label="目标加权（未换算）"
           value={
             <div className="flex items-center gap-3">
               <span className="shrink-0">{target.toFixed(1)}</span>
@@ -126,6 +132,12 @@ function SummaryMetrics({ model, target, onTarget }: { model: AcademicModel; tar
           value={gap === null ? '—' : signed(gap)}
           tone={gap === null ? 'default' : gap >= 0 ? 'positive' : 'negative'}
           hint={gap === null ? '有了已出分课程才能算' : gap > 0 ? '已超过目标' : gap === 0 ? '正好达标' : `还差 ${Math.abs(gap).toFixed(2)} 分`}
+        />
+        <Metric
+          label="推免综合（参考）"
+          value={composite === null ? '—' : composite.total.toFixed(2)}
+          hint={composite === null ? '有了已出分课程才能算'
+            : `加权 × 0.9 = ${composite.weightedPart.toFixed(2)}，竞赛加分 ${composite.bonus}${composite.bonusRaw > composite.bonus ? `（原始 ${composite.bonusRaw}，上限 10）` : ''}`}
         />
       </CardContent>
     </Card>
@@ -434,6 +446,8 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
   const [choiceError, setChoiceError] = useState('');
   const [choosing, setChoosing] = useState(false);
 
+  const bonusItems = useMemo(() => readParticipated(account?.id).map((item) => ({ name: item.name, bonus: item.bonus })),
+    [account?.id]);
   const matched = useMemo(() => matchCurriculum(courses, curriculum, assigned, modules), [courses, curriculum, assigned, modules]);
   const model = useMemo<AcademicModel>(() => {
     const matchedForProgress = curriculumRecords(matched, curriculum);
@@ -523,7 +537,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       {catalog.policies.data && !published ? <StateBanner kind="warning" title="学院口径待核实" description="当前按通用百分制口径估算。可在「推免认定」中核对届别和来源。" /> : null}
 
       {published && !published.includedCategories.length ? <p className="meta-zh">站内按已有课程成绩估算学业加权，正式成绩以学院核定为准。</p> : null}
-      {view === 'analysis' ? <SummaryMetrics model={model} target={target} onTarget={setTargetDraft} /> : null}
+      {view === 'analysis' ? <SummaryMetrics model={model} target={target} bonus={bonusTotal(bonusItems)} onTarget={setTargetDraft} /> : null}
 
       {catalog.items.length > 1 ? <section aria-labelledby="curriculum-choice-heading" className="space-y-2 border border-line bg-card px-4 py-3">
         <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,26rem)]">

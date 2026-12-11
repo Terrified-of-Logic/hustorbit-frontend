@@ -171,10 +171,17 @@ function ParticipatedForm({ initial, onSave, onClose }: {
         </Label>
       </div>
     </fieldset>
-    <Label className="flex flex-col items-start">获奖情况
-      <Input className="mt-1.5" value={draft.award} maxLength={80} placeholder="如 国家级一等奖 / 省级二等奖 / 未获奖"
-        onChange={(event) => patch({ award: event.target.value })} />
-    </Label>
+    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
+      <Label className="flex flex-col items-start">获奖情况
+        <Input className="mt-1.5" value={draft.award} maxLength={80} placeholder="如 国家级一等奖 / 省级二等奖 / 未获奖"
+          onChange={(event) => patch({ award: event.target.value })} />
+      </Label>
+      <Label className="flex flex-col items-start">对应加分
+        <Input className="mt-1.5" type="number" min={0} max={60} step={0.5} value={draft.bonus ?? ''}
+          placeholder="如 5"
+          onChange={(event) => patch({ bonus: event.target.value === '' ? undefined : Number(event.target.value) })} />
+      </Label>
+    </div>
     <div className="flex items-center justify-end gap-2">
       <Button type="button" variant="outline" onClick={onClose}>取消</Button>
       <Button type="button" disabled={!draft.name.trim()} onClick={submit}>{initial ? '保存' : '添加'}</Button>
@@ -231,6 +238,7 @@ export function JoinedCompetitionsPage() {
                   <p className="mt-2 text-sm">
                     <span className="text-ink-2">获奖情况：</span>
                     {item.award || <span className="text-ink-2">未填写</span>}
+                    {item.bonus ? <span className="ml-2 text-ink-2">· 加分 {item.bonus} 分</span> : null}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
