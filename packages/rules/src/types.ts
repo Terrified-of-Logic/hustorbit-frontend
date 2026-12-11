@@ -110,6 +110,8 @@ export interface CourseRecord {
   wikiUrl?: string;
   /** 考试日期（由课表里的 [考试] 条目按学期起始周推算），ISO 日期 */
   examAt?: string;
+  /** 本人预估分（在修课程没出成绩时用于复习规划），0..100 */
+  expectedScore?: number;
   difficulty?: Difficulty;
   source: 'bingyan' | 'manual';
 }

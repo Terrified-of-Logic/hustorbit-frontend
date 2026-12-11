@@ -24,8 +24,11 @@ export interface ReviewOptions {
   totalDays?: number;
 }
 
-/** 在修课程没有成绩时的保守估计。 */
-export const CONSERVATIVE_ESTIMATE = 78;
+/** 在修课程没有成绩、也没有单独预估时的默认估计分，和前端滑块的默认位置一致。 */
+export const DEFAULT_EXPECTED = 85;
+
+/** @deprecated 用 DEFAULT_EXPECTED；保留旧名字。 */
+export const CONSERVATIVE_ESTIMATE = DEFAULT_EXPECTED;
 
 export function countedCourses(courses: CourseRecord[], policy: AdmissionPolicy): CourseRecord[] {
   return courses.filter((course) => course.credits > 0 &&
@@ -45,9 +48,7 @@ export function courseLeverage(courses: CourseRecord[], policy: AdmissionPolicy)
 
 export function estimateScore(course: CourseRecord): number {
   if (course.score !== null) return course.score;
-  if (course.difficulty === '吃力') return 68;
-  if (course.difficulty === '轻松') return 86;
-  return CONSERVATIVE_ESTIMATE;
+  return course.expectedScore ?? DEFAULT_EXPECTED;
 }
 
 /** 挂科风险按已有成绩或保守估计推算，不是学校数据。 */

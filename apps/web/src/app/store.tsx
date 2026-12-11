@@ -25,9 +25,11 @@ export interface ManualCourseInput {
 interface LocalData {
   manualCourses: CourseRecord[];
   difficulty: Record<string, Difficulty>;
+  /** 在修课程的本人预估分，键是课程 id，值 0..100 */
+  expected: Record<string, number>;
 }
 
-const EMPTY: LocalData = { manualCourses: [], difficulty: {} };
+const EMPTY: LocalData = { manualCourses: [], difficulty: {}, expected: {} };
 const dataKey = (accountId: string) => `data:${accountId}`;
 
 function loadLocalData(accountId: string | null): LocalData {
@@ -141,6 +143,16 @@ function useAppValue() {
     preferences.reload();
   }
 
+  /** 预估分暂时存在本机（按账号隔离）；后端要持久化时换成接口即可。 */
+  function setExpectedScore(id: string, score?: number) {
+    updateLocal((current) => {
+      const expected = { ...current.expected };
+      if (score === undefined || Number.isNaN(score)) delete expected[id];
+      else expected[id] = Math.max(0, Math.min(100, Math.round(score)));
+      return { ...current, expected };
+    });
+  }
+
   const manualItems = draftCourses.data?.items;
   const remoteDifficulty = preferences.data?.difficulty;
   useEffect(() => {
@@ -170,6 +182,7 @@ function useAppValue() {
       } catch { /* Keep any data that has not been saved. */ }
       if (active && (written.size || syncedDifficulty.size)) {
         updateLocal((current) => ({
+          ...current,
           manualCourses: current.manualCourses.filter((course) => !written.has(course.id)),
           difficulty: Object.fromEntries(Object.entries(current.difficulty).filter(([id]) => !syncedDifficulty.has(id))),
         }));
@@ -224,6 +237,7 @@ function useAppValue() {
     bindingPending, connectBingyan: setBinding,
     setTermId: (id: string) => setTerm({ accountId: accountId ?? '', id }),
     setDifficulty,
+    setExpectedScore,
     addManualCourse, removeManualCourse, saveGrade,
     favorites, favoriteItems, toggleFavorite, favoriteError: favoriteFailure?.accountId === accountId ? favoriteFailure?.message : undefined,
     sessionStatus: backend.startup.status,
@@ -370,7 +384,9 @@ export function useBingyan() {
     }));
     const old = localData.manualCourses.filter((course) => !drafts.some(({ id }) => id === course.id));
     return [...synced, ...confirmed, ...drafts, ...old].map((course) => ({
-      ...course, difficulty: preferences.data?.difficulty[course.id] ?? localData.difficulty[course.id] ?? course.difficulty,
+      ...course,
+      difficulty: preferences.data?.difficulty[course.id] ?? localData.difficulty[course.id] ?? course.difficulty,
+      expectedScore: localData.expected[course.id] ?? course.expectedScore,
     }));
   }, [grades.data, syncedCourses, localData, draftCourses.data, preferences.data, profileRecord?.enrollmentYear]);
   return {
@@ -378,7 +394,7 @@ export function useBingyan() {
     bingyanCourses: syncedCourses, manualCourses: courses.filter((course) => course.source === 'manual'), courses,
     connect: (key: string) => app.connectBingyan(key), disconnect: () => app.connectBingyan(),
     bindingPending: app.bindingPending, addManualCourse: app.addManualCourse, saveGrade: app.saveGrade,
-    removeManualCourse: app.removeManualCourse, setDifficulty: app.setDifficulty,
+    removeManualCourse: app.removeManualCourse, setDifficulty: app.setDifficulty, setExpectedScore: app.setExpectedScore,
     feed, grades, draftCourses, terms: app.terms, termId: app.termId, setTermId: app.setTermId,
   };
 }

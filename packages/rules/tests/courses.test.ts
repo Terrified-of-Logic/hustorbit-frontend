@@ -4,8 +4,8 @@ import { course, policy } from './helpers';
 
 const courses = [
   course({ id: 'a', name: '数据结构', credits: 4, status: 'in_progress', score: null }),
-  course({ id: 'b', name: '操作系统', credits: 4, status: 'in_progress', score: null, difficulty: '吃力' }),
-  course({ id: 'c', name: '大学英语', credits: 2, status: 'in_progress', score: null, difficulty: '轻松' }),
+  course({ id: 'b', name: '操作系统', credits: 4, status: 'in_progress', score: null, expectedScore: 68 }),
+  course({ id: 'c', name: '大学英语', credits: 2, status: 'in_progress', score: null, expectedScore: 86 }),
   course({ id: 'd', name: '微积分', credits: 5, status: 'completed', score: 88 }),
   course({ id: 'e', name: '人文素质选修', credits: 2, category: '任选', status: 'completed', score: 90 }),
 ];
@@ -28,7 +28,7 @@ describe('courseLeverage', () => {
 describe('reviewPriority', () => {
   const items = reviewPriority(courses, policy());
 
-  it('只排在修课程，吃力且学分高的排前面', () => {
+  it('只排在修课程，预估分低且学分高的排前面', () => {
     expect(items.map((item) => item.course.id)).toEqual(['b', 'a', 'c']);
     expect(items[0].risk).toBe('高');
   });
