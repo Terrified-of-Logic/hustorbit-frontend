@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { animate, motion, useReducedMotion } from 'framer-motion';
 import { cn } from 'cn';
 import { AlertTriangle, ChevronDown, Info, XCircle } from 'lucide-react';
@@ -85,7 +85,6 @@ export function PageHeader({
   accent,
 }: {
   title: string;
-  titleClassName?: string;
   description?: string;
   kicker?: string;
   actions?: ReactNode;
@@ -118,6 +117,7 @@ export function DisclosureSummary({ children, className, ...props }: ComponentPr
 export function SectionCard({
   title,
   titleClassName,
+  titleStyle,
   description,
   actions,
   children,
@@ -127,6 +127,7 @@ export function SectionCard({
 }: {
   title: string;
   titleClassName?: string;
+  titleStyle?: CSSProperties;
   description?: string;
   actions?: ReactNode;
   /** 传了就画一个小形状，颜色和形状都跟着模块走。 */
@@ -138,7 +139,7 @@ export function SectionCard({
   return (
     <Card className={className} style={accent ? { borderTop: `2px solid ${ACCENT_VAR[accent]}` } : undefined}>
       <CardHeader>
-        <CardTitle className={cn('h3 flex items-center gap-2', titleClassName)}>
+        <CardTitle style={titleStyle} className={cn('h3 flex items-center gap-2', titleClassName)}>
           {accent ? <AccentGlyph accent={accent} /> : null}
           {title}
         </CardTitle>
