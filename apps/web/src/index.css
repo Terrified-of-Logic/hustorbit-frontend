@@ -990,7 +990,7 @@ html.chat-locked body {
   max-height: calc(100dvh - 65px);
   overflow: hidden;
   padding-block: clamp(16px, 2vw, 28px) 20px;
-  padding-inline: var(--site-gutter);
+  padding-inline: 0 var(--site-gutter);
 }
 
 .chat-bleed > div {
@@ -1010,14 +1010,15 @@ html.chat-locked body {
 .chat-sidebar {
   display: none;
   flex-direction: column;
-  gap: 6px;
-  border: 1px solid color-mix(in srgb, var(--line) 64%, var(--paper));
-  background: #fffcf5;
-  padding: 14px;
+  gap: 2px;
   align-self: stretch;
   height: auto;
   min-height: 0;
   overflow-y: auto;
+  padding: 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--paper));
+  border-radius: 18px;
+  background: #fffcf5;
 }
 
 .chat-sidebar-current {
@@ -1259,6 +1260,28 @@ html.chat-locked body {
   opacity: 1;
 }
 
+
+@media (max-width: 760px) {
+  .chat-bleed {
+    height: calc(100dvh - 64px - var(--mobile-nav-inset));
+    max-height: calc(100dvh - 64px - var(--mobile-nav-inset));
+    padding-inline: 12px;
+  }
+
+  .chat-main {
+    padding-left: 0;
+    padding-top: 12px;
+  }
+
+  .chat-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chat-panel-page {
+    min-height: 0;
+  }
+}
+
 /* ---- 首页星伴入口卡片 ---- */
 .chat-teaser {
   display: block;
@@ -1301,46 +1324,6 @@ html.chat-locked body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-}
-
-/* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
-.chat-bleed {
-  /* 星伴页固定在一屏内：不出现浏览器滚动条，滚动只发生在对话记录里 */
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: none;
-  height: calc(100dvh - 65px);
-  max-height: calc(100dvh - 65px);
-  overflow: hidden;
-  padding-block: clamp(16px, 2vw, 28px) 20px;
-  padding-inline: var(--site-gutter);
-}
-
-.chat-bleed > div {
-  flex: 1;
-  min-height: 0;
-}
-
-@media (max-width: 760px) {
-  .chat-bleed {
-    height: calc(100dvh - 64px - var(--mobile-nav-inset));
-    max-height: calc(100dvh - 64px - var(--mobile-nav-inset));
-    padding-inline: 12px;
-  }
-
-  .chat-main {
-    padding-left: 0;
-    padding-top: 12px;
-  }
-
-  .chat-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .chat-panel-page {
-    min-height: 0;
-  }
 }
 
 /* ---- 工作台右侧：三个正方形指标（横向排列） ---- */
