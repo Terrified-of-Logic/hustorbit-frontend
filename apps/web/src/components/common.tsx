@@ -193,6 +193,7 @@ export function ScoreRing({
   accent = 'brand',
   label,
   valueFontSize,
+  suffix = '',
 }: {
   value: number;
   size?: number;
@@ -200,6 +201,7 @@ export function ScoreRing({
   accent?: Accent;
   label?: string;
   valueFontSize?: number;
+  suffix?: string;
 }) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -228,7 +230,7 @@ export function ScoreRing({
         className="fill-foreground font-normal tabular"
         fontSize={valueFontSize ?? Math.round(size * 0.3)}
       >
-        {Math.round(clamped)}
+        {Math.round(clamped)}{suffix}
       </text>
     </svg>
   );
