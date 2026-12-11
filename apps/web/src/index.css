@@ -1193,6 +1193,16 @@ html.chat-locked body {
 }
 
 
+/* 用户提问：右侧圆角气泡 */
+.chat-user-bubble {
+  max-width: min(680px, 92%);
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--competition) 9%, #fffcf5);
+  color: var(--ink);
+  line-height: 1.7;
+}
+
 /* 会话条目行：悬停/激活时露出管理按钮 */
 .chat-sidebar-row {
   position: relative;

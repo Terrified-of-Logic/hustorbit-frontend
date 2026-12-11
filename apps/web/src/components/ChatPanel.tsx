@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useRef } from 'react';
 import { cn } from 'cn';
-import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
+import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { PRESET_QUESTIONS, answerPreset } from '@hustorbit/rules';
 import { useAgentChat } from '@/app/agent-chat';
@@ -25,6 +25,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
   const { messages, input, setInput, pending, error, retry, restored, canSend,
     submit, clear, send, showPreset, startNew, stop } = useAgentChat();
   const transcript = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
   const headingID = useId();
   const prompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
   const attachMenu = <DropdownMenu>
@@ -87,8 +88,9 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
           ) : null}
           {messages.map(({ id, role, content, sources, scenarioDraft, planDraft }) => (
             <div key={id} className={cn('flex flex-col gap-1.5', role === 'user' ? 'items-end' : 'items-start')}>
-              <div className={cn('min-w-0 max-w-[94%] text-sm', page ? 'px-0 py-1 text-base' : 'px-3 py-2',
-                !page && (role === 'user' ? 'bg-brand-deep text-white' : 'bg-paper text-ink'))}>
+              <div className={cn('min-w-0 max-w-[94%] text-sm',
+                page ? (role === 'user' ? 'chat-user-bubble text-base' : 'py-1 text-base')
+                  : ['px-3 py-2', role === 'user' ? 'bg-brand-deep text-white' : 'bg-paper text-ink'])}>
                 {role === 'assistant' ? (
                   <Suspense fallback={<p className="whitespace-pre-wrap wrap-break-word">{content}</p>}>
                     <ChatMarkdown content={content} onRender={scrollToLatest} />
@@ -100,6 +102,14 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
                   onClick={() => void navigator.clipboard?.writeText(String(content))}><Copy aria-hidden className="size-4" /></Button>
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="重新生成" disabled={!canSend}
                   onClick={() => submit(academic)}><Sparkles aria-hidden className="size-4" /></Button>
+              </div> : null}
+              {page && role === 'user' ? <div className="flex items-center gap-1 pt-1">
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="复制提问"
+                  onClick={() => void navigator.clipboard?.writeText(String(content))}><Copy aria-hidden className="size-4" /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="编辑后重发"
+                  onClick={() => { setInput(String(content)); requestAnimationFrame(() => composer.current?.focus()); }}>
+                  <Pencil aria-hidden className="size-4" />
+                </Button>
               </div> : null}
               {sources?.some(({ url }) => isWebLink(url)) ? <ul aria-label="回答来源" className="space-y-1 pl-2 text-sm text-ink-2">
                 {sources.filter(({ url }) => isWebLink(url)).map(({ title, url }) => (
@@ -118,7 +128,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
         <form className={cn(page ? 'chat-composer-page' : 'flex items-end gap-2')}
           onSubmit={(event) => { event.preventDefault(); submit(academic); }}>
           {page ? null : attachMenu}
-          <Textarea aria-label="对话消息" value={input} rows={1} maxLength={2000}
+          <Textarea ref={composer} aria-label="对话消息" value={input} rows={1} maxLength={2000}
             className={cn('max-h-36 resize-none', page ? 'min-h-12 border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0' : 'min-h-11 bg-card')}
             placeholder={page ? '给星伴发送消息' : '输入你的问题'} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
