@@ -322,12 +322,12 @@ function WhatIfCard({
   return (
     <SectionCard title="加权推演" accent="academic"
       actions={<Button size="sm" onClick={onSaveCurrent}>保存当前推演</Button>}>
-      <div className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-6">
+        <div className="grid gap-6 sm:grid-cols-2">
           <Metric
             label="推演后加权"
             value={score(projected.weighted, model.precision)}
-            hint={weighted.weighted === null ? '还没有已出分的课程，结果只含本学期预期' : '已出分课程加本学期预期'}
+            hint={weighted.weighted === null ? '还没有已出分的课程，结果只含本学期预期' : '已出分课程 + 本学期预期'}
           />
           <Metric
             label="与目标差距"
@@ -341,7 +341,7 @@ function WhatIfCard({
           {adjustable.map((course) => {
             const value = expected[course.id] ?? estimateScore(course);
             return (
-              <li key={course.id} className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-3 gap-y-2 py-2.5 sm:grid-cols-[minmax(8rem,1fr)_minmax(5rem,0.8fr)_4rem]">
+              <li key={course.id} className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-4 gap-y-3 py-3.5 sm:grid-cols-[minmax(8rem,1fr)_minmax(5rem,0.8fr)_4rem]">
                 <div className="min-w-0 text-sm">
                   <p className="font-medium wrap-anywhere">{course.name}</p>
                   <p className="meta-zh">{course.credits} 学分</p>
@@ -367,9 +367,9 @@ function WhatIfCard({
           })}
         </ul>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <p className="text-sm">{requiredText(required, target)}</p>
-          <p className="meta-zh">未调整的课程使用默认预测分{uncounted.length ? ` · ${uncounted.length} 门在修课不在当前加权范围` : ''}</p>
+          {uncounted.length ? <p className="meta-zh">{uncounted.length} 门在修课不在当前加权范围</p> : null}
         </div>
       </div>
     </SectionCard>
