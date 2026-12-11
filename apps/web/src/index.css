@@ -1046,7 +1046,7 @@ html.landing-scroll::-webkit-scrollbar {
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  transform: translateY(10px);
+  transform: translateY(20px);
 }
 
 .dashboard-metric-square .dashboard-metric-label {
