@@ -6,7 +6,7 @@ import { readJson, removeJson, writeJson } from './storage';
 import { ApiError, describeError, request, type CourseFeed, type GradeRecord, type ManualCourse } from './api';
 import { useBackendSession } from './backend-session';
 import { competitionFromAPI, type PublishedCompetition } from './competition-data';
-import { useResource } from './resources';
+import { useResource, clearResourceCache } from './resources';
 
 export interface ManualCourseInput {
   name: string;
@@ -38,10 +38,18 @@ function loadLocalData(accountId: string | null): LocalData {
 
 function useAppValue() {
   const backend = useBackendSession();
-  const { api, updateBinding } = backend;
+  const { api, updateBinding, logout: endSession } = backend;
   const me = backend.session?.me;
   const account = me?.account ?? null;
   const accountId = account?.id ?? null;
+  // 缓存 key 虽然带了账号，切换账号时仍整体清空一次，避免上一个账号的列表借缓存出现在新账号页面。
+  // 用 ref 记住上一次的 id，只在真正变化时清，避免每次渲染都清缓存。
+  const cachedAccountId = useRef<string | null>(accountId);
+  useEffect(() => {
+    if (cachedAccountId.current === accountId) return;
+    cachedAccountId.current = accountId;
+    clearResourceCache();
+  }, [accountId]);
   const profileRecord = me?.profile ?? null;
   const recommendationScope = accountId ? `${accountId}:${profileRecord?.version ?? 0}:${Boolean(me?.personalization)}` : null;
   const [local, setLocal] = useState<{ accountId: string | null; data: LocalData }>({ accountId: null, data: EMPTY });
@@ -230,6 +238,12 @@ function useAppValue() {
     }
   }
 
+  /** 退出登录先清资源缓存再清会话：退出后旧账号数据不会再被任何页面先读出来。 */
+  const logout = useCallback(async () => {
+    clearResourceCache();
+    await endSession();
+  }, [endSession]);
+
   return {
     account, profileRecord, profile, target, recommendationScope, api, localData, grades, feed, termId, terms,
     roles: me?.roles ?? [], draftCourses, preferences, refreshWorkspace, workspaceRevision, chatRevision, planningRevision,
@@ -245,7 +259,7 @@ function useAppValue() {
     restoreSession: backend.restore,
     refreshAccount: backend.refreshAccount,
     authenticate: backend.authenticate,
-    logout: backend.logout,
+    logout,
     profileBusy: backend.profileBusy,
     saveProfile: backend.saveProfile,
     syncProfile: backend.syncProfile,
