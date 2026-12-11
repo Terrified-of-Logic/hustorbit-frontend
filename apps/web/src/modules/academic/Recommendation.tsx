@@ -30,7 +30,7 @@ function PolicyClauses({ items }: { items: PolicyClause[] }) {
   </ul>;
 }
 
-const SCORE_PATTERN = /(\d+(?:\.\d+)?\s*分)/g;
+const SCORE_PATTERN = /(\d+(?:\.\d+)?(?:\s*[、,，和与及]\s*\d+(?:\.\d+)?)*\s*分)/g;
 
 /** 细则里的分值写在摘要正文里，这里把「N 分」单独拎出来强调。 */
 function RuleSummary({ text }: { text: string }) {
