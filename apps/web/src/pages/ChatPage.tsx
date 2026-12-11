@@ -34,9 +34,6 @@ export function ChatPage() {
       </aside>
 
       <section className="chat-main" aria-label="星伴对话">
-        <div className="chat-page-topbar">
-          <h1 className="min-w-0 truncate text-base font-medium">{title}</h1>
-        </div>
         <ChatPanel className="chat-panel-page" page />
       </section>
     </div>
