@@ -174,7 +174,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
       actions={curriculum.sourceUrl ? <a href={curriculum.sourceUrl} target="_blank" rel="noreferrer" className="text-sm underline">方案原文</a> : undefined}
     >
       <div className="space-y-6">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-10 pl-4">
           <div className="flex shrink-0 flex-col items-center gap-2">
             <ScoreRing value={progress.percent} accent="academic" size={104} stroke={9} suffix="%" label={`培养方案完成 ${progress.percent}%`} />
             <span className="text-sm text-ink-2">方案完成进度</span>
