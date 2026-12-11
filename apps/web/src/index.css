@@ -1187,16 +1187,25 @@ html.landing-scroll::-webkit-scrollbar {
   }
 }
 
-@media (max-width: 760px) {
-  /* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
+/* 星伴是全站唯一豁免：不跟内容最大宽度，铺满屏幕。 */
 .chat-bleed {
   width: 100%;
   max-width: none;
   padding-inline: var(--site-gutter);
 }
 
-.chat-workspace {
+@media (max-width: 760px) {
+  .chat-workspace {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .chat-main {
+    height: calc(100dvh - 200px);
+  }
+
+  .chat-panel-page {
+    min-height: 380px;
   }
 }
 
