@@ -81,7 +81,7 @@ export function AccountPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="个人设置" accent="brand" />
+      <PageHeader title="个人设置" accent="brown" />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList className="w-full sm:w-fit">
