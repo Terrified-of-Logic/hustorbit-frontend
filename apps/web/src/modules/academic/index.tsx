@@ -373,16 +373,15 @@ function WhatIfCard({
 }
 
 function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clauses: { section?: string; summary?: string; sourceUrl?: string }[] }) {
-  const { policy, weighted, adjustable } = model;
-  const inProgressCredits = adjustable.reduce((sum, course) => sum + course.credits, 0);
+  const { policy, weighted } = model;
   return (
     <SectionCard
       title="加权分析"
       description={policy.year ? `${policy.collegeName} ${policy.year} 届推免细则` : "通用估算"}
       accent="academic"
     >
-      <div className="space-y-4">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+      <div className="space-y-3">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
           <div>
             <dt className="text-xs text-muted-foreground">计入课程</dt>
             <dd className="text-sm font-medium tabular-nums">{weighted.countedCourses} 门</dd>
@@ -410,14 +409,11 @@ function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clause
             </dd>
           </div>
         </dl>
-        <p className="text-xs text-muted-foreground">
-          仅统计已出分课程；在修 {adjustable.length} 门、{inProgressCredits} 学分出分后计入
-        </p>
-        {clauses.length ? <div className="space-y-2 border-t border-line pt-4">
+        {clauses.length ? <div className="space-y-1.5 border-t border-line pt-3">
           <h3 className="text-sm font-medium">适用条款</h3>
-          <ul className="space-y-2 text-sm">{clauses.map((clause, index) => <li key={index}>
+          <ul className="space-y-1.5 text-sm">{clauses.map((clause, index) => <li key={index}>
             {clause.sourceUrl ? <a className="underline" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clause.section ?? '细则原文'}</a> : clause.section}
-            {clause.summary ? <p className="mt-1 text-ink-2">{clause.summary}</p> : null}
+            {clause.summary ? <p className="mt-0.5 text-xs leading-5 text-ink-2">{clause.summary}</p> : null}
           </li>)}</ul>
         </div> : null}
       </div>
