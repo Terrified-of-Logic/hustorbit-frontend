@@ -56,6 +56,7 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
     {policy.rewardNotes?.length ? <ul className="space-y-3 text-base leading-7 text-ink-2">
       {policy.rewardNotes.map((note) => <li key={note}>{note}</li>)}
     </ul> : null}
+    {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
     {cspClause ? <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 border-t border-line pt-5">
       <span className="text-[24px] leading-8 font-medium tabular text-ink">CSP</span>
       <div>
@@ -66,7 +67,6 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
       </div>
     </div> : null}
     {rules.length ? <>
-      {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
         {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 py-5">
           <span className="text-[24px] leading-8 font-medium tabular text-ink">{rule.code}</span>
