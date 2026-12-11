@@ -97,9 +97,11 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
   const { weighted } = model;
   const gap = weighted.weighted === null ? null : weighted.weighted - target;
   const composite = compositeScore(weighted.weighted, bonus);
+  const bonusCounted = Math.min(Math.max(0, bonus), 10);
   return (
     <Card>
-      <CardContent className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <CardContent>
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="当前加权"
           value={score(weighted.weighted, model.precision)}
@@ -139,6 +141,12 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
           hint={composite === null ? '有了已出分课程才能算'
             : `加权 × 0.9 = ${composite.weightedPart.toFixed(2)}，竞赛加分 ${composite.bonus}${composite.bonusRaw > composite.bonus ? `（原始 ${composite.bonusRaw}，上限 10）` : ''}`}
         />
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-ink-2">
+          <span>竞赛加分合计 <span className="text-base font-medium tabular text-ink">{bonus}</span> 分</span>
+          <span>推免按上限 10 计入 <span className="tabular">{bonusCounted}</span> 分</span>
+          <Link to="/app/competitions/joined" className="underline underline-offset-4">在我参加的比赛里维护</Link>
+        </div>
       </CardContent>
     </Card>
   );
