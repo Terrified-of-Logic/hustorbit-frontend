@@ -161,6 +161,13 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
       if (list) list.push(course);
       else grouped.set(course.category, [course]);
     }
+    // 第一关键字学期，第二关键字学分（学分高的在前）
+    const semesterOf = (course: CurriculumCourse) => course.semesterList?.length
+      ? Math.min(...course.semesterList)
+      : course.semester;
+    for (const list of grouped.values()) {
+      list.sort((a, b) => (semesterOf(a) - semesterOf(b)) || (b.credits - a.credits));
+    }
     return grouped;
   }, [curriculum]);
 
@@ -245,11 +252,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                 {list.length === 0 ? (
                   <p className="py-6 text-sm text-ink-2">该类别暂无课程</p>
                 ) : (
-                  <ul
-                    tabIndex={0}
-                    aria-label={`${category.name}课程清单`}
-                    className="max-h-[504px] divide-y overflow-y-auto pr-2"
-                  >
+                  <ul aria-label={`${category.name}课程清单`} className="divide-y">
                     {list.map((course) => {
                       const state = courseState(byCode.get(course.code));
                       return (
