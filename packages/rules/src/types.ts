@@ -108,6 +108,8 @@ export interface CourseRecord {
   evaluationUrl?: string;
   /** 1037wiki 对应页面，不是搜索页 */
   wikiUrl?: string;
+  /** 考试日期（由课表里的 [考试] 条目按学期起始周推算），ISO 日期 */
+  examAt?: string;
   difficulty?: Difficulty;
   source: 'bingyan' | 'manual';
 }

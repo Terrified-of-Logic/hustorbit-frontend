@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { courseLeverage, reviewPriority } from '@hustorbit/rules';
 import type { CourseCategory, CourseRecord, Difficulty } from '@hustorbit/rules';
 import { describeError } from '@/app/api';
-import { currentTerm, useBingyan, useProfile, useSettings } from '@/app/store';
+import { currentTerm, useBingyan, useData, useProfile, useSettings } from '@/app/store';
 import { findCurriculumCourse, matchCurriculum, policyRecords, useAcademicCatalog } from '@/app/academic-data';
 import { DisclosureSummary, EmptyState, PageHeader, SectionCard, StateBanner } from '@/components/common';
 import { FieldSelect } from '@/components/FieldSelect';
@@ -92,6 +92,7 @@ type Editor = CourseRecord | 'new';
 
 export function CoursesPage() {
   const { target } = useSettings();
+  const { today } = useData();
   const { status, keyMasked, updatedAt, courses, connect, disconnect, bindingPending, removeManualCourse, setDifficulty, grades, draftCourses } = useBingyan();
   const { record } = useProfile();
   const { choices, details, items, selected, policy, curriculum, published, assigned, modules } = useAcademicCatalog();
@@ -169,6 +170,13 @@ export function CoursesPage() {
                   <Badge variant="outline">{course.categoryKnown === false ? '类别待核对' : course.category}</Badge>
                   <Badge variant="outline">{course.status === 'in_progress' ? '在修' : course.score === null ? '已修 · 未录成绩' : course.gradeLabel ? `${course.gradeLabel}（${course.score} 分）` : `${course.score} 分`}</Badge>
                 </div>
+                {course.examAt ? (() => {
+                  const days = Math.round((Date.parse(`${course.examAt}T00:00:00+08:00`) - Date.parse(`${today}T00:00:00+08:00`)) / 86_400_000);
+                  const soon = days >= 0 && days <= 7;
+                  return <p className={`pt-4 text-sm ${soon ? 'font-medium text-destructive' : 'text-ink-2'}`}>
+                    考试时间：{course.examAt}，{days >= 0 ? `还剩 ${days} 天` : '已结束'}
+                  </p>;
+                })() : null}
                 <p className="text-base leading-7">
                   {course.credits ? '' : '暂无匹配学分'}
                   {course.status === 'in_progress' && leverage[course.id] > 0 ? <>

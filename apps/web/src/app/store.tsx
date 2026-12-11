@@ -292,6 +292,22 @@ function cleanCourseName(value: string) {
   return value.replace(/\s+/g, ' ').trim();
 }
 
+function courseNameKey(value: string) {
+  return value.normalize('NFKC').replace(/\s/g, '').toLowerCase();
+}
+
+/** 冰岩只给「第几周、星期几」，考试日期按学期起始日推出来，和它自己的按天课表口径一致。 */
+function termDate(startDate: string | undefined, week: number, weekday: number) {
+  if (!startDate) return undefined;
+  const parts = startDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return undefined;
+  const start = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  const startWeekday = ((new Date(start).getUTCDay() + 6) % 7) + 1;
+  const date = new Date(start + ((week - 1) * 7 + (weekday - startWeekday)) * 86_400_000);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+}
+
 export function useBingyan() {
   const app = useApp();
   const { feed, grades, profileRecord, localData, draftCourses, preferences } = app;
@@ -312,13 +328,24 @@ export function useBingyan() {
     // 冰岩课表里的 [工训] 并成一条，[考试] 并进同名课程，剩下的才是课程本身。
     const regular: CourseFeed['schedule'] = [];
     const training: CourseFeed['schedule'] = [];
+    const examDates = new Map<string, string>();
     for (const item of data.schedule) {
       if (item.custom) continue;
-      const tag = SCHEDULE_TAG.exec(item.name)?.[1].trim();
+      const tagged = SCHEDULE_TAG.exec(item.name);
+      const tag = tagged?.[1].trim();
       if (tag === '工训') training.push(item);
-      else if (tag !== '考试') regular.push(item);
+      else if (tag === '考试') {
+        // 上游只给周次和星期几，考试日期按学期起始日换算。
+        const lesson = item.lessons?.[0];
+        const at = lesson?.weeks?.length ? termDate(data.term?.startDate, lesson.weeks[0], lesson.weekday) : undefined;
+        if (at && tagged) examDates.set(courseNameKey(cleanCourseName(tagged[2])), at);
+      } else regular.push(item);
     }
-    const scheduled = regular.map((item) => toCourse(item, 'in_progress'));
+    const scheduled = regular.map((item) => {
+      const course = toCourse(item, 'in_progress');
+      const examAt = examDates.get(courseNameKey(course.name));
+      return examAt ? { ...course, examAt } : course;
+    });
     const trainingCourse: CourseRecord[] = training.length ? [{
       id: `by-training:${data.term?.id ?? ''}:in_progress`, name: '工训', code: '',
       credits: 0, creditStatus: 'missing', category: '实践', categoryKnown: true, categorySource: 'bingyan',
