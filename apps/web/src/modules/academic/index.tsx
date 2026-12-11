@@ -175,7 +175,10 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
     >
       <div className="space-y-6">
         <div className="flex items-center gap-6">
-          <ScoreRing value={progress.percent} accent="academic" size={104} stroke={9} label={`培养方案完成 ${progress.percent}%`} />
+          <div className="flex shrink-0 flex-col items-center gap-2">
+            <ScoreRing value={progress.percent} accent="academic" size={104} stroke={9} label={`培养方案完成 ${progress.percent}%`} />
+            <span className="text-sm text-ink-2 tabular-nums">方案完成 {progress.percent}%</span>
+          </div>
           <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
             {(
               [
@@ -246,7 +249,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                     {list.map((course) => {
                       const state = courseState(byCode.get(course.code));
                       return (
-                        <li key={course.code} className="flex items-center justify-between gap-4 py-4">
+                        <li key={course.code} className="flex items-center justify-between gap-4 px-1 py-4">
                           <div className="min-w-0">
                             <div className="text-[20px] leading-7">{course.name}</div>
                             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm text-ink-2 tabular-nums">
