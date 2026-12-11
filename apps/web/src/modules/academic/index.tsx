@@ -268,8 +268,6 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                       const state = courseState(byCode.get(course.code));
                       return (
                         <li key={course.code} className="flex items-center justify-between gap-4 px-1 py-4">
-                          <span aria-hidden className="w-1 shrink-0 self-stretch"
-                            style={{ backgroundColor: course.semester ? semesterColor(course.semester) : 'var(--line-strong)' }} />
                           <div className="min-w-0 flex-1">
                             <div className="text-[20px] leading-7">{course.name}</div>
                             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm text-ink-2 tabular-nums">
