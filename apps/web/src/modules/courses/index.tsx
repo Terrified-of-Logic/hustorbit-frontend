@@ -178,7 +178,7 @@ export function CoursesPage() {
                   {course.examAt ? (() => {
                     const days = Math.round((Date.parse(`${course.examAt}T00:00:00+08:00`) - Date.parse(`${today}T00:00:00+08:00`)) / 86_400_000);
                     const soon = days >= 0 && days <= 7;
-                    return <p className={`pt-4 text-sm ${soon ? 'font-medium text-destructive' : 'text-ink-2'}`}>
+                    return <p className={`pt-8 text-sm ${soon ? 'font-medium text-destructive' : 'text-ink-2'}`}>
                       考试时间：{course.examAt}，{days >= 0 ? `还剩 ${days} 天` : '已结束'}
                     </p>;
                   })() : null}
