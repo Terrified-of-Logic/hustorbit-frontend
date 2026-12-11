@@ -372,6 +372,13 @@ function WhatIfCard({
   );
 }
 
+const CLAUSE_NUMBER = /^(?:[一二三四五六七八九十百]+[、，,.]\s*)+/;
+
+/** 细则条款自带「三、」「五、六，」这类编号，展示时去掉。 */
+function clauseTitle(section: string) {
+  return section.replace(CLAUSE_NUMBER, '').trim() || section;
+}
+
 function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clauses: { section?: string; summary?: string; sourceUrl?: string }[] }) {
   const { policy, weighted } = model;
   return (
@@ -414,8 +421,8 @@ function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clause
           <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{clauses.map((clause, index) => <li key={index} className="border-t border-line/60 pt-2">
             <h4 className="text-sm font-medium">
               {clause.sourceUrl
-                ? <a className="underline underline-offset-4" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clause.section ?? '细则原文'}</a>
-                : clause.section}
+                ? <a className="underline underline-offset-4" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clauseTitle(clause.section ?? '细则原文')}</a>
+                : clauseTitle(clause.section ?? '')}
             </h4>
             {clause.summary ? <p className="mt-1 text-xs leading-5 text-ink-2">{clause.summary}</p> : null}
           </li>)}</ul>
