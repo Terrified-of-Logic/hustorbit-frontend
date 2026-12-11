@@ -1187,6 +1187,49 @@ html.chat-locked body {
   margin-inline: auto;
 }
 
+
+/* 会话条目行：悬停/激活时露出管理按钮 */
+.chat-sidebar-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chat-sidebar-item {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-sidebar-row.is-active .chat-sidebar-item {
+  background: color-mix(in srgb, var(--competition) 9%, var(--card));
+  color: var(--ink);
+}
+
+.chat-sidebar-row:hover .chat-sidebar-item {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.chat-sidebar-row.is-active:hover .chat-sidebar-item {
+  background: color-mix(in srgb, var(--competition) 13%, var(--card));
+}
+
+.chat-sidebar-more {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.chat-sidebar-row:hover .chat-sidebar-more,
+.chat-sidebar-row.is-active .chat-sidebar-more,
+.chat-sidebar-more:focus-visible {
+  opacity: 1;
+}
+
 /* ---- 首页星伴入口卡片 ---- */
 .chat-teaser {
   display: block;

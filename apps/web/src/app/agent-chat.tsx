@@ -84,6 +84,22 @@ function useConversation() {
     };
   }, [account, sessionId, reload, abort, reset]);
 
+  // 侧栏切换会话：URL 里的 ?session 变化时载入对应对话
+  useEffect(() => {
+    if (location.pathname !== '/app/chat') return;
+    const id = new URLSearchParams(location.search).get('session');
+    if (!id || id === sessionId) return;
+    abort();
+    setRequested(id);
+    setSessionId(id);
+    setMessages([]);
+    setHistory([]);
+    setInput('');
+    setError(null);
+    setRetry(null);
+    setPending(false);
+  }, [location.pathname, location.search, sessionId, abort]);
+
   const previousRevision = useRef(chatRevision);
   useLayoutEffect(() => {
     if (previousRevision.current !== chatRevision) {
