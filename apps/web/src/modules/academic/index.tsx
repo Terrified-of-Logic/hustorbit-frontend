@@ -337,7 +337,7 @@ function WhatIfCard({
           />
         </div>
 
-        <ul className="divide-y border-y border-line/55">
+        <ul className="mt-2 divide-y border-y border-line/55">
           {adjustable.map((course) => {
             const value = expected[course.id] ?? estimateScore(course);
             return (
