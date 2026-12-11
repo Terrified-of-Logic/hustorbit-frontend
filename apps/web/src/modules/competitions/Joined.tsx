@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionCard } from '@/components/common';
 import { SubNav } from '@/components/SubNav';
-import { FieldSelect } from '@/components/FieldSelect';
 import { useApp, useData } from '@/app/store';
 import { manualParticipated, participatedFromCompetition, readParticipated, writeParticipated, type ParticipatedCompetition } from '@/app/participated';
 import { PlanSection } from './index';
@@ -22,15 +21,9 @@ function metaOf(item: ParticipatedCompetition) {
 export function JoinedCompetitionsPage() {
   const { account } = useApp();
   const catalog = useData();
-  const [pick, setPick] = useState('');
-  const [custom, setCustom] = useState('');
+  const [keyword, setKeyword] = useState('');
   const [award, setAward] = useState('');
   const [history, setHistory] = useState<ParticipatedCompetition[]>(() => readParticipated(account?.id));
-
-  const options = useMemo(
-    () => catalog.competitions.map((competition) => ({ value: competition.id, label: competition.name })),
-    [catalog.competitions],
-  );
 
   function save(next: ParticipatedCompetition[]) {
     setHistory(next);
@@ -38,15 +31,15 @@ export function JoinedCompetitionsPage() {
   }
 
   function addCompetition() {
-    const picked = catalog.competitions.find((competition) => competition.id === pick);
+    const name = keyword.trim();
+    if (!name) return;
+    const picked = catalog.competitions.find((competition) => competition.name === name);
     const record = picked
       ? participatedFromCompetition(picked as typeof picked & { edition?: number }, award.trim())
-      : custom.trim() ? manualParticipated(custom.trim(), award.trim()) : undefined;
-    if (!record) return;
+      : manualParticipated(name, award.trim());
     if (history.some((item) => item.id === record.id || item.name === record.name)) return;
     save([record, ...history]);
-    setPick('');
-    setCustom('');
+    setKeyword('');
     setAward('');
   }
 
@@ -68,29 +61,30 @@ export function JoinedCompetitionsPage() {
       </section>
 
       <SectionCard title={`参加过的比赛 · ${history.length} 项`}>
-        <div className="grid gap-3 border-b border-line pb-4">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <FieldSelect label="从赛事中选择" value={pick} placeholder="选择参加过的比赛"
-              options={[{ value: '', label: '选择参加过的比赛' }, ...options]} onChange={setPick} />
+        <div className="grid gap-3 border-b border-line pb-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
+          <label className="min-w-0">
+            <span className="meta-zh">比赛名称</span>
             <input
-              aria-label="自定义比赛名称"
-              className="h-10 min-w-0 border border-line bg-card px-3 text-sm"
-              placeholder="也可以直接写比赛名"
-              value={custom}
+              list="joined-competition-options"
+              aria-label="选择或填写比赛名称"
+              className="mt-1 h-10 w-full min-w-0 border border-line bg-card px-3 text-sm"
+              placeholder="搜索赛事库，或直接写比赛名"
+              value={keyword}
               maxLength={60}
-              onChange={(event) => setCustom(event.target.value)}
+              onChange={(event) => setKeyword(event.target.value)}
             />
-          </div>
-          <div className="flex items-end gap-2">
-            <label className="min-w-0 flex-1">
-              <span className="meta-zh">获奖情况</span>
-              <Input className="mt-1" value={award} maxLength={80} placeholder="如 国家级一等奖 / 省级二等奖 / 未获奖"
-                onChange={(event) => setAward(event.target.value)} />
-            </label>
-            <Button type="button" className="gap-1.5" onClick={addCompetition} disabled={!pick && !custom.trim()}>
-              <Plus aria-hidden className="size-4" />添加
-            </Button>
-          </div>
+            <datalist id="joined-competition-options">
+              {catalog.competitions.map((competition) => <option key={competition.id} value={competition.name} />)}
+            </datalist>
+          </label>
+          <label className="min-w-0">
+            <span className="meta-zh">获奖情况</span>
+            <Input className="mt-1" value={award} maxLength={80} placeholder="如 国家级一等奖 / 未获奖"
+              onChange={(event) => setAward(event.target.value)} />
+          </label>
+          <Button type="button" className="gap-1.5 self-end" onClick={addCompetition} disabled={!keyword.trim()}>
+            <Plus aria-hidden className="size-4" />添加
+          </Button>
         </div>
 
         {history.length ? (
