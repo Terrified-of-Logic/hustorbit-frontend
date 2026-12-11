@@ -30,6 +30,8 @@ function PolicyClauses({ items }: { items: PolicyClause[] }) {
   </ul>;
 }
 
+const CLAUSE_NUMBER = /^(?:[一二三四五六七八九十百]+[、，,.]\s*)+/;
+
 const SCORE_PATTERN = /(\d+(?:\.\d+)?(?:\s*[、,，和与及]\s*\d+(?:\.\d+)?)*\s*分)/g;
 
 /** 细则里的分值写在摘要正文里，这里把「N 分」单独拎出来强调。 */
@@ -44,6 +46,7 @@ function RuleSummary({ text }: { text: string }) {
 function PolicyRewards({ policy }: { policy: PolicyRecord }) {
   const [query, setQuery] = useState('');
   const rules = policy.rewardRules ?? [];
+  const cspClause = policy.clauses?.find((clause) => /CSP/i.test(clause.section ?? ''));
   const key = query.normalize('NFKC').trim().toLowerCase();
   const visible = rules.filter(({ name, code }) => `${code} ${name}`.normalize('NFKC').toLowerCase().includes(key));
   return <div className="space-y-6 text-base">
@@ -53,6 +56,15 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
     {policy.rewardNotes?.length ? <ul className="space-y-3 text-base leading-7 text-ink-2">
       {policy.rewardNotes.map((note) => <li key={note}>{note}</li>)}
     </ul> : null}
+    {cspClause ? <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 border-t border-line pt-5">
+      <span className="text-[24px] leading-8 font-medium tabular text-ink">CSP</span>
+      <div>
+        <h3 className="text-base font-medium">{(cspClause.section ?? 'CSP 成绩').replace(CLAUSE_NUMBER, '').trim()}</h3>
+        {cspClause.summary ? <RuleSummary text={cspClause.summary} /> : null}
+        {cspClause.sourceUrl ? <a className="mt-1 inline-block text-sm underline underline-offset-4"
+          href={cspClause.sourceUrl} target="_blank" rel="noreferrer">原文</a> : null}
+      </div>
+    </div> : null}
     {rules.length ? <>
       {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
@@ -96,16 +108,11 @@ export function RecommendationPage() {
     {rec.error ? <p role="alert">{rec.error} <Button size="sm" onClick={rec.reload}>重试</Button></p> : null}
     {rec.data ? <>
       {reference ? <p className="meta-zh">{rec.data.cohort} 届暂参照 {published?.cohort} 届细则，以本届正式公告为准。</p> : null}
-      <div className="workspace-split workspace-split-reverse">
-        <SectionCard title={reference ? `${published?.cohort} 届学业口径 · 历史参考` : `${rec.data.cohort} 届学业口径`} accent="academic">
-          {published ? <PolicyClauses items={published.clauses} /> : <p className="text-sm">该届学业口径待核实。可在学业页查看通用估算。</p>}
-        </SectionCard>
-        <SectionCard title="竞赛与奖励加分" accent="academic">
-          {hasRewards ? <PolicyRewards key={published.id} policy={published} /> : null}
-          {rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
-          {!hasRewards && !rec.data.items.length ? <p className="text-sm">暂无适用的认定条款，具体加分请以学院公告为准。</p> : null}
-        </SectionCard>
-      </div>
+      <SectionCard title="竞赛与奖励加分" accent="academic">
+        {hasRewards ? <PolicyRewards key={published.id} policy={published} /> : null}
+        {rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
+        {!hasRewards && !rec.data.items.length ? <p className="text-sm">暂无适用的认定条款，具体加分请以学院公告为准。</p> : null}
+      </SectionCard>
       {rec.data.historicalPolicies?.length ? <SectionCard title="往届规则" accent="academic">
         <div className="space-y-3">
           {rec.data.historicalPolicies.map((policy) => <details className="border border-line" key={policy.id}>
