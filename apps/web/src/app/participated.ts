@@ -79,6 +79,12 @@ export function participatedFromCompetition(competition: Competition & { edition
   };
 }
 
+/** 新建一条手填记录时用；其余字段由表单补。 */
 export function manualParticipated(name: string, award: string): ParticipatedCompetition {
   return { id: uid(), name, level: '自行记录', award, addedAt: new Date().toISOString() };
+}
+
+/** 手填记录也要能补全所有字段，统一导出 id 生成器。 */
+export function participatedId() {
+  return uid();
 }
