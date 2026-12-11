@@ -170,8 +170,10 @@ export function CoursesPage() {
                   <Badge variant="outline">{course.status === 'in_progress' ? '在修' : course.score === null ? '已修 · 未录成绩' : course.gradeLabel ? `${course.gradeLabel}（${course.score} 分）` : `${course.score} 分`}</Badge>
                 </div>
                 <p className="text-sm">
-                  {course.credits ? `${course.credits} 学分` : '暂无匹配学分'}
-                  {course.status === 'in_progress' && leverage[course.id] > 0 ? ` · 每提高 1 分，总加权 ${signed(leverage[course.id] / 10)}` : ''}
+                  {course.credits ? '' : '暂无匹配学分'}
+                  {course.status === 'in_progress' && leverage[course.id] > 0
+                    ? `${course.credits ? '' : ' · '}每提高 1 分，总加权 ${signed(leverage[course.id] / 10)}`
+                    : ''}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button size="sm" variant="outline" onClick={(event) => {
