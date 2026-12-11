@@ -291,10 +291,10 @@ export function CoursesPage() {
                     <span className="text-sm text-ink-2">天</span>
                   </span>
                 </div>
-                <div className="mt-2.5 h-1.5 w-full bg-paper-2" aria-hidden="true">
+                <div className="mt-4 h-1.5 w-full bg-paper-2" aria-hidden="true">
                   <span className="block h-full bg-course" style={{ width: `${Math.max(4, item.priority)}%` }} />
                 </div>
-                <p className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-ink-2">
+                <p className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-ink-2">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="tabular">{item.course.credits} 学分</span>
                     <span aria-hidden="true">·</span>
