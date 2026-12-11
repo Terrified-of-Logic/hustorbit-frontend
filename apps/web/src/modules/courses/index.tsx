@@ -164,16 +164,17 @@ export function CoursesPage() {
                 </span>
               </DisclosureSummary>
               <div className="space-y-4 border-t border-line px-4 py-4">
-                {metadata ? <p className="text-sm text-muted-foreground">{metadata}</p> : null}
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  {metadata ? <p className="text-sm text-muted-foreground">{metadata}</p> : null}
                   <Badge variant="outline">{course.categoryKnown === false ? '类别待核对' : course.category}</Badge>
                   <Badge variant="outline">{course.status === 'in_progress' ? '在修' : course.score === null ? '已修 · 未录成绩' : course.gradeLabel ? `${course.gradeLabel}（${course.score} 分）` : `${course.score} 分`}</Badge>
                 </div>
-                <p className="text-sm leading-6">
+                <p className="text-base leading-7">
                   {course.credits ? '' : '暂无匹配学分'}
-                  {course.status === 'in_progress' && leverage[course.id] > 0
-                    ? `${course.credits ? '' : ' · '}每提高 1 分，总加权 ${signed(leverage[course.id] / 10)}`
-                    : ''}
+                  {course.status === 'in_progress' && leverage[course.id] > 0 ? <>
+                    {course.credits ? '' : ' · '}每提高 <span className="text-[20px] font-medium tabular">1</span> 分，总加权{' '}
+                    <span className="text-[20px] font-medium tabular">{signed(leverage[course.id] / 10)}</span>
+                  </> : null}
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   {syncedId && connected ? (
@@ -202,8 +203,8 @@ export function CoursesPage() {
                     setGradeError('');
                     void removeManualCourse(course.id).catch((cause) => setGradeError(describeError(cause)));
                   }}>删除</Button> : null}
-                  {course.status === 'in_progress' && course.credits > 0 ? <div className="flex flex-wrap gap-2" role="group" aria-label={`${course.name}的吃力程度`}>
-                    {DIFFICULTIES.map((item) => <Button size="sm" variant="choice" aria-pressed={(course.difficulty ?? '正常') === item}
+                  {course.status === 'in_progress' && course.credits > 0 ? <div className="ml-auto flex flex-wrap gap-1.5" role="group" aria-label={`${course.name}的吃力程度`}>
+                    {DIFFICULTIES.map((item) => <Button size="sm" variant="choice" className="h-7 px-2 text-xs" aria-pressed={(course.difficulty ?? '正常') === item}
                       key={item} onClick={() => { void setDifficulty(course.id, item).catch((cause) => setGradeError(describeError(cause))); }}>{item}</Button>)}
                   </div> : null}
                 </div>
