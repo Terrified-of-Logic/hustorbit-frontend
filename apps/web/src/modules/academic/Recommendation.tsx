@@ -30,6 +30,17 @@ function PolicyClauses({ items }: { items: PolicyClause[] }) {
   </ul>;
 }
 
+const SCORE_PATTERN = /(\d+(?:\.\d+)?\s*分)/g;
+
+/** 细则里的分值写在摘要正文里，这里把「N 分」单独拎出来强调。 */
+function RuleSummary({ text }: { text: string }) {
+  return <p className="mt-1 text-sm leading-6 text-ink-2">
+    {text.split(SCORE_PATTERN).map((part, index) => index % 2 === 1
+      ? <span key={index} className="text-base font-medium" style={{ color: 'var(--competition)' }}>{part}</span>
+      : part)}
+  </p>;
+}
+
 function PolicyRewards({ policy }: { policy: PolicyRecord }) {
   const [query, setQuery] = useState('');
   const rules = policy.rewardRules ?? [];
@@ -45,9 +56,9 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
     {rules.length ? <>
       {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号" value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
-        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-4 py-3.5">
-          <span className="meta-zh mt-1">{rule.code}</span>
-          <div><h3 className="text-base font-medium">{rule.name}</h3><p className="mt-1 text-sm leading-6 text-ink-2">{rule.summary}</p></div>
+        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-4 py-4">
+          <span className="inline-flex h-7 min-w-11 items-center justify-center border border-line-strong px-1.5 text-base font-medium tabular text-ink">{rule.code}</span>
+          <div><h3 className="text-base font-medium">{rule.name}</h3><RuleSummary text={rule.summary} /></div>
         </li>)}
       </ul> : <p role="status">未找到符合条件的加分项目。</p>}
     </> : null}
