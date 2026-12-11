@@ -105,7 +105,7 @@ export function HomePage() {
   return (
     <div className="space-y-10">
       <DashboardHero
-        title={`${greeting(new Date())}，${account?.nickname ?? '同学'}！`}
+        title={`${greeting(new Date())}，${account?.nickname ?? '同学'}`}
         seed={account?.nickname}
         context={[workday.format(new Date()), ...context.split(' · ')].filter(Boolean)}
       />
