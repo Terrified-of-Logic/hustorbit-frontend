@@ -245,15 +245,16 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                     {list.map((course) => {
                       const state = courseState(byCode.get(course.code));
                       return (
-                        <li key={course.code} className="flex items-center justify-between gap-4 py-3.5">
+                        <li key={course.code} className="flex items-center justify-between gap-4 py-4">
                           <div className="min-w-0">
-                            <div className="text-base leading-6">{course.name}</div>
-                            <div className="mt-0.5 text-sm text-ink-2 tabular-nums">
-                              {course.semester ? `第 ${course.semesterList?.join('、') ||
-                                (course.semesterEnd ? `${course.semester}–${course.semesterEnd}` : course.semester)} 学期` : '学期未公布'} · {course.credits} 学分
+                            <div className="text-[20px] leading-7">{course.name}</div>
+                            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm text-ink-2 tabular-nums">
+                              <span>{course.semester ? `第 ${course.semesterList?.join('、') ||
+                                (course.semesterEnd ? `${course.semester}–${course.semesterEnd}` : course.semester)} 学期` : '学期未公布'}</span>
+                              <span className="text-base font-medium text-ink">{course.credits} 学分</span>
                             </div>
                           </div>
-                          <span className={cn('shrink-0 text-sm tabular-nums', STATE_TONE[state.tone])}>{state.label}</span>
+                          <span className={cn('shrink-0 text-base tabular-nums', STATE_TONE[state.tone])}>{state.label}</span>
                         </li>
                       );
                     })}
