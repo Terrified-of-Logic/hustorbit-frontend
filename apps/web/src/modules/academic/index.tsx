@@ -409,11 +409,15 @@ function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clause
             </dd>
           </div>
         </dl>
-        {clauses.length ? <div className="space-y-1.5 border-t border-line pt-3">
+        {clauses.length ? <div className="space-y-2 border-t border-line pt-3">
           <h3 className="text-sm font-medium">适用条款</h3>
-          <ul className="space-y-1.5 text-sm">{clauses.map((clause, index) => <li key={index}>
-            {clause.sourceUrl ? <a className="underline" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clause.section ?? '细则原文'}</a> : clause.section}
-            {clause.summary ? <p className="mt-0.5 text-xs leading-5 text-ink-2">{clause.summary}</p> : null}
+          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{clauses.map((clause, index) => <li key={index} className="border-t border-line/60 pt-2">
+            <h4 className="text-sm font-medium">
+              {clause.sourceUrl
+                ? <a className="underline underline-offset-4" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clause.section ?? '细则原文'}</a>
+                : clause.section}
+            </h4>
+            {clause.summary ? <p className="mt-1 text-xs leading-5 text-ink-2">{clause.summary}</p> : null}
           </li>)}</ul>
         </div> : null}
       </div>
