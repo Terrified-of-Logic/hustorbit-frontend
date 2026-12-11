@@ -68,9 +68,9 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
   }
 
   return (
-    <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5">
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
           <Label htmlFor={`${id}-college`}>学院 <span className="text-destructive">*</span></Label>
           <SearchSelect id={`${id}-college`} placeholder="搜索学院" value={value.college} options={colleges.map(({ name }) => name)}
             onChange={(college) => {
@@ -78,25 +78,25 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
               onChange({ ...value, college, major: nextMajors.includes(value.major) ? value.major : '' });
             }} />
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor={`${id}-major`}>专业 <span className="text-destructive">*</span></Label>
           <SearchSelect id={`${id}-major`} placeholder="搜索专业" value={value.major} options={majors}
             onChange={(major) => onChange({ ...value, major })} />
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor={`${id}-enrollment`}>入学年份 <span className="text-destructive">*</span></Label>
           <Input id={`${id}-enrollment`} type="number" min={2000} max={2100} required value={value.enrollmentYear}
             onChange={(event) => onChange({ ...value, enrollmentYear: event.target.value, targetCohort: cohortOf(event.target.value) || value.targetCohort })} />
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor={`${id}-cohort`}>目标毕业届别</Label>
           <Input id={`${id}-cohort`} readOnly value={value.targetCohort} placeholder="填入学年份后自动得出" className="bg-muted/50" />
         </div>
       </div>
 
-      <fieldset className="space-y-1.5">
+      <fieldset className="space-y-3 border-t border-line pt-5">
         <legend className="text-sm font-medium">年级 <span className="text-destructive">*</span></legend>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid gap-3 sm:grid-cols-4">
           {GRADES.map((grade) => (
             <Button key={grade} type="button" aria-pressed={value.grade === grade} variant="choice" onClick={() => onChange({ ...value, grade })}>
               {grade}
@@ -105,18 +105,21 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
         </div>
       </fieldset>
 
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium">兴趣</legend>
-        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      <fieldset className="space-y-3 border-t border-line pt-5">
+        <legend className="flex w-full items-center justify-between text-sm font-medium">
+          <span>兴趣</span>
+          <span className="meta-zh tabular">已选 {value.interests.length} / 8</span>
+        </legend>
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {INTEREST_GROUPS.map((group) => (
-            <div key={group.name} className="space-y-1">
+            <div key={group.name} className="space-y-2">
               <p className="meta-zh">{group.name}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {group.items.map((interest) => {
                   const selected = value.interests.includes(interest);
                   return (
                     <Button key={interest} type="button" size="sm" aria-pressed={selected} disabled={!selected && value.interests.length >= 8}
-                      variant="choice" className="h-7 min-h-7 max-w-full px-2 py-0.5 text-[13px] leading-5 wrap-anywhere whitespace-normal" onClick={() => onChange({ ...value, interests: selected
+                      variant="choice" className="h-8 max-w-full px-3 text-sm wrap-anywhere whitespace-normal" onClick={() => onChange({ ...value, interests: selected
                         ? value.interests.filter((item) => item !== interest) : [...value.interests, interest] })}>
                       {interest}
                     </Button>
@@ -126,9 +129,9 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
             </div>
           ))}
           {customInterests.length ? (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <p className="meta-zh">自定义</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {customInterests.map((interest) => (
                   <Button key={interest} type="button" size="sm" aria-pressed variant="choice"
                     className="h-auto min-h-8 max-w-full py-1 wrap-anywhere whitespace-normal"
@@ -140,7 +143,7 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
             </div>
           ) : null}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Input aria-label="自定义兴趣" placeholder="添加自定义兴趣" maxLength={100} value={customInterest}
             onChange={(event) => setCustomInterest(event.target.value)} onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -150,29 +153,28 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
             }} />
           <Button type="button" variant="outline" onClick={addInterest} disabled={!canAddInterest}>添加</Button>
         </div>
-        <span className="whitespace-nowrap text-xs text-ink-2">已选 {value.interests.length} / 8</span>
       </fieldset>
 
-      <details className="space-y-3 border border-line p-3">
+      <details className="space-y-4 border border-line p-4">
         <DisclosureSummary>补充偏好（选填）</DisclosureSummary>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
             <Label htmlFor={`${id}-hours`}>每周可投入小时</Label>
             <Input id={`${id}-hours`} type="number" min={0} max={60} step="any" value={value.weeklyHours}
               onChange={(event) => onChange({ ...value, weeklyHours: event.target.value })} />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor={`${id}-team`}>组队偏好</Label>
             <FieldSelect id={`${id}-team`} label="组队偏好" value={value.teamPreference} placeholder="未设置"
               onChange={(next) => onChange({ ...value, teamPreference: next })}
               options={[{ value: '', label: '未设置' }, ...TEAM_PREFERENCES.map((item) => ({ value: item, label: item }))]} />
           </div>
-          <div className="space-y-1.5 sm:col-span-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor={`${id}-improve`}>想提升的课程</Label>
             <Input id={`${id}-improve`} placeholder="用顿号分隔" value={value.improveCourses}
               onChange={(event) => onChange({ ...value, improveCourses: event.target.value })} />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor={`${id}-intent`}>推免意向</Label>
             <FieldSelect id={`${id}-intent`} label="推免意向" value={value.recommendationIntent} placeholder="未设置"
               onChange={(next) => onChange({ ...value, recommendationIntent: next })}
