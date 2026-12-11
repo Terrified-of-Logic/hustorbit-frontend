@@ -171,6 +171,17 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
     return grouped;
   }, [curriculum]);
 
+  const maxSemester = Math.max(1, ...curriculum.courses.map((course) => course.semesterList?.length
+    ? Math.max(...course.semesterList)
+    : course.semester));
+  /** 学期色阶：第 1 学期偏蓝，往后过渡到紫，最后偏红。 */
+  const semesterColor = (semester: number) => {
+    const clamped = Math.min(Math.max(semester, 1), maxSemester);
+    const t = maxSemester <= 1 ? 0 : (clamped - 1) / (maxSemester - 1);
+    const hue = 214 + t * (356 - 214);
+    return `hsl(${hue} 48% 46%)`;
+  };
+
   return (
     <SectionCard
       title="培养方案"
@@ -257,10 +268,12 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                       const state = courseState(byCode.get(course.code));
                       return (
                         <li key={course.code} className="flex items-center justify-between gap-4 px-1 py-4">
-                          <div className="min-w-0">
+                          <span aria-hidden className="w-1 shrink-0 self-stretch"
+                            style={{ backgroundColor: course.semester ? semesterColor(course.semester) : 'var(--line-strong)' }} />
+                          <div className="min-w-0 flex-1">
                             <div className="text-[20px] leading-7">{course.name}</div>
                             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm text-ink-2 tabular-nums">
-                              <span>{course.semester ? `第 ${course.semesterList?.join('、') ||
+                              <span style={course.semester ? { color: semesterColor(course.semester) } : undefined}>{course.semester ? `第 ${course.semesterList?.join('、') ||
                                 (course.semesterEnd ? `${course.semester}–${course.semesterEnd}` : course.semester)} 学期` : '学期未公布'}</span>
                               <span className="text-base font-medium text-ink">{course.credits} 学分</span>
                             </div>
