@@ -202,7 +202,7 @@ export function ChatPage() {
           </Link>
           <Link to="/app/account" className="chat-sidebar-user">
             <span className="chat-sidebar-avatar" aria-hidden>{account?.nickname?.slice(0, 1) ?? '你'}</span>
-            <span className="truncate text-sm">{account?.nickname ?? '同学'}</span>
+            <span className="min-w-0 flex-1 truncate text-sm">{account?.nickname ?? '同学'}</span>
           </Link>
         </div>
       </aside>
