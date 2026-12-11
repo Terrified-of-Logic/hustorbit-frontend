@@ -45,8 +45,14 @@ function RuleSummary({ text }: { text: string }) {
 
 function PolicyRewards({ policy }: { policy: PolicyRecord }) {
   const [query, setQuery] = useState('');
-  const rules = policy.rewardRules ?? [];
   const cspClause = policy.clauses?.find((clause) => /CSP/i.test(clause.section ?? ''));
+  // CSP 也是普通加分条目，排在 A 类前面
+  const cspEntry = cspClause ? {
+    code: 'CSP',
+    name: (cspClause.section ?? 'CSP 成绩').replace(CLAUSE_NUMBER, '').trim() || 'CSP 成绩',
+    summary: cspClause.summary ?? '',
+  } : null;
+  const rules = cspEntry ? [cspEntry, ...(policy.rewardRules ?? [])] : (policy.rewardRules ?? []);
   const key = query.normalize('NFKC').trim().toLowerCase();
   const visible = rules.filter(({ name, code }) => `${code} ${name}`.normalize('NFKC').toLowerCase().includes(key));
   return <div className="space-y-6 text-base">
@@ -59,15 +65,6 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
     {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号"
       className="h-12 border-line-strong bg-paper px-3 text-base" value={query}
       onChange={(event) => setQuery(event.target.value)} /> : null}
-    {cspClause ? <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 border-y border-line py-5">
-      <span className="text-[24px] leading-8 font-medium tabular text-ink">CSP</span>
-      <div>
-        <h3 className="text-base font-medium">{(cspClause.section ?? 'CSP 成绩').replace(CLAUSE_NUMBER, '').trim()}</h3>
-        {cspClause.summary ? <RuleSummary text={cspClause.summary} /> : null}
-        {cspClause.sourceUrl ? <a className="mt-1 inline-block text-sm underline underline-offset-4"
-          href={cspClause.sourceUrl} target="_blank" rel="noreferrer">原文</a> : null}
-      </div>
-    </div> : null}
     {rules.length ? <>
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
         {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 py-5">
@@ -89,7 +86,8 @@ export function RecommendationPage() {
   const rec = useResource<RecommendationData>(api, cohort ? `/recommendation?${new URLSearchParams({ cohort })}` : null, scope);
   const published = rec.data?.policies.find((policy) => policy.status === 'published');
   const reference = published?.cohort && published.cohort < Number(cohort);
-  const hasRewards = published && (published.rewardSource || published.rewardNotes?.length || published.rewardRules?.length);
+  const hasRewards = Boolean(published && (published.rewardSource || published.rewardNotes?.length || published.rewardRules?.length
+    || published.clauses?.some((clause) => /CSP/i.test(clause.section ?? ''))));
   return <div className="space-y-6">
     <header className="titled-subnav-header">
       <h1 className="h2 flex items-center gap-3">
