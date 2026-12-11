@@ -240,7 +240,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
                   <ul
                     tabIndex={0}
                     aria-label={`${category.name}课程清单`}
-                    className="max-h-[420px] divide-y overflow-y-auto pr-2"
+                    className="max-h-[504px] divide-y overflow-y-auto pr-2"
                   >
                     {list.map((course) => {
                       const state = courseState(byCode.get(course.code));
