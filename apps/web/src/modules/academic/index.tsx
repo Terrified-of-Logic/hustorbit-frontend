@@ -29,7 +29,7 @@ import type {
 } from '@hustorbit/rules';
 import { currentTerm, useApp, useBingyan, useProfile, useSettings } from '@/app/store';
 import { readParticipated } from '@/app/participated';
-import { EmptyState, Metric, ScoreRing, SectionCard, StateBanner } from '@/components/common';
+import { ConfirmDialog, EmptyState, Metric, ScoreRing, SectionCard, StateBanner } from '@/components/common';
 import { SubNav } from '@/components/SubNav';
 import { FieldSelect } from '@/components/FieldSelect';
 import { Button } from '@/components/ui/button';
@@ -437,6 +437,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
   const [scenarioMessage, setScenarioMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [scenarioOpen, setScenarioOpen] = useState(false);
+  const [pendingScenario, setPendingScenario] = useState<ScenarioRecord | null>(null);
   const scenarioItems = scenarios.data?.items ?? [];
   const [choiceError, setChoiceError] = useState('');
   const [choosing, setChoosing] = useState(false);
@@ -631,15 +632,9 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
                   <div className="flex shrink-0 items-center gap-2">
                     <Button size="sm" variant="outline" disabled={saving} onClick={() => loadScenario(item)}>载入</Button>
                     <Button size="sm" variant="outline" disabled={saving} onClick={() => applyScenarioToCourses(item)}>加载到课程预估</Button>
-                    <Button size="icon-sm" variant="ghost" aria-label={`删除场景 ${item.name}`} disabled={saving} onClick={async () => {
-                      setSaving(true);
-                      try {
-                        await api(`/scenarios/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
-                        if (scenarioId === item.id) resetScenario();
-                        scenarios.reload();
-                      } catch (cause) { setScenarioMessage(describeError(cause)); }
-                      finally { setSaving(false); }
-                    }}><X aria-hidden className="size-4" /></Button>
+                    <Button size="icon-sm" variant="ghost" aria-label={`删除场景 ${item.name}`} disabled={saving}
+                      className="hover:bg-destructive-soft hover:text-destructive-ink"
+                      onClick={() => setPendingScenario(item)}><X aria-hidden className="size-4" /></Button>
                   </div>
                 </li>
               ))}
@@ -655,6 +650,22 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
           {published.gradeScale ? <p className="text-sm">{published.gradeScale}</p> : null}
           {published.termCutoff ? <p className="text-sm">出分截止 {published.termCutoff}。跨越截止日的学期请补录出分日期。</p> : null}
         </SectionCard> : null}
+
+        <ConfirmDialog open={pendingScenario !== null}
+          title={`删除「${pendingScenario?.name ?? ''}」`}
+          description="删除后这份推演会移除，课堂上的预估分不受影响。"
+          busy={saving}
+          onCancel={() => setPendingScenario(null)}
+          onConfirm={async () => {
+            if (!pendingScenario) return;
+            setSaving(true);
+            try {
+              await api(`/scenarios/${encodeURIComponent(pendingScenario.id)}`, { method: 'DELETE' });
+              if (scenarioId === pendingScenario.id) resetScenario();
+              scenarios.reload();
+            } catch (cause) { setScenarioMessage(describeError(cause)); }
+            finally { setSaving(false); setPendingScenario(null); }
+          }} />
 
         <Sheet open={scenarioOpen} onOpenChange={setScenarioOpen}>
           <SheetContent side="right" className="w-full! max-w-[420px]! gap-0 p-0">

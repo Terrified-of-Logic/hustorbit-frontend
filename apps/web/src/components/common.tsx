@@ -3,6 +3,8 @@ import { animate, motion, useReducedMotion } from 'framer-motion';
 import { cn } from 'cn';
 import { AlertTriangle, ChevronDown, Info, XCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { shortDate } from '@/lib/format';
 
@@ -274,5 +276,31 @@ export function DataFreshness({ crawledAt, total }: { crawledAt: string; total: 
       <span className="meta-zh tabular">数据截至 {shortDate(crawledAt)}</span>
       <span className="meta-zh tabular">已收录 {total} 场</span>
     </div>
+  );
+}
+
+/** 破坏性操作统一走这里：一定先确认，再执行。 */
+export function ConfirmDialog({ open, title, description, confirmLabel = '删除', busy = false, onConfirm, onCancel }: {
+  open: boolean;
+  title: string;
+  description?: string;
+  confirmLabel?: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel(); }}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? <DialogDescription>{description}</DialogDescription> : null}
+        </DialogHeader>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onCancel} disabled={busy}>取消</Button>
+          <Button variant="destructive" onClick={onConfirm} disabled={busy}>{confirmLabel}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

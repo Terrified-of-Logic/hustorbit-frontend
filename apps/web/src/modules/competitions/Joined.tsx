@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { SectionCard } from '@/components/common';
+import { ConfirmDialog, SectionCard } from '@/components/common';
 import { SubNav } from '@/components/SubNav';
 import { FieldSelect } from '@/components/FieldSelect';
 import { useApp, useData } from '@/app/store';
@@ -195,6 +195,7 @@ export function JoinedCompetitionsPage() {
   const { account } = useApp();
   const [history, setHistory] = useState<ParticipatedCompetition[]>(() => readParticipated(account?.id));
   const [editor, setEditor] = useState<{ mode: 'add' } | { mode: 'edit'; id: string } | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ParticipatedCompetition | null>(null);
 
   function save(next: ParticipatedCompetition[]) {
     setHistory(next);
@@ -278,6 +279,12 @@ export function JoinedCompetitionsPage() {
           </ul> : <p className="text-base text-ink-2">还没有记录参加过的比赛</p>}
         </div>
       </SectionCard>
+
+      <ConfirmDialog open={pendingDelete !== null}
+        title={`删除「${pendingDelete?.name ?? ''}」`}
+        description="删除后这条参赛记录和对应加分都会移除，无法撤销。"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => { if (pendingDelete) save(history.filter((entry) => entry.id !== pendingDelete.id)); setPendingDelete(null); }} />
 
       <Sheet open={editor !== null} onOpenChange={(open) => { if (!open) setEditor(null); }}>
         <SheetContent side="right" className="w-full! max-w-[520px]! gap-0 p-0">
