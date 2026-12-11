@@ -281,10 +281,12 @@ function WhatIfCard({
   model,
   target,
   onExpected,
+  onSaveCurrent,
 }: {
   model: AcademicModel;
   target: number;
   onExpected: (id: string, value: number) => void;
+  onSaveCurrent: () => void;
 }) {
   const { weighted, adjustable, uncounted, projected, required, expected } = model;
   const gap = projected.weighted === null ? null : projected.weighted - target;
@@ -318,7 +320,8 @@ function WhatIfCard({
   }
 
   return (
-    <SectionCard title="加权推演" accent="academic">
+    <SectionCard title="加权推演" accent="academic"
+      actions={<Button size="sm" onClick={onSaveCurrent}>保存当前推演</Button>}>
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Metric
@@ -616,7 +619,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
           <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" accent="academic" className="h-full" contentClassName="flex flex-1 flex-col"
             titleStyle={{ fontSize: 24, lineHeight: '32px' }}
             description={scenarioItems.length ? `共 ${scenarioItems.length} 个` : undefined}
-            actions={<Button size="sm" onClick={() => { setScenarioId(''); setScenarioName(''); setScenarioMessage(''); setScenarioOpen(true); }}>保存当前推演</Button>}>
+>
             {scenarioMessage ? <p role="status" className="mb-2 text-sm">{scenarioMessage}</p> : null}
             {scenarios.error ? <p role="alert" className="mb-2 text-sm">{scenarios.error} <Button size="sm" onClick={scenarios.reload}>重试</Button></p> : null}
             {scenarioItems.length ? <ul className="divide-y divide-line-strong">
@@ -640,10 +643,12 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               ))}
             </ul> : <div className="grid min-h-32 flex-1 place-items-center"><p className="text-base text-ink-2">尚无已保存的推演</p></div>}
           </SectionCard></div>
-          <WhatIfCard model={model} target={target} onExpected={(id, value) => {
-            const course = model.adjustable.find((item) => item.id === id);
-            if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
-          }} />
+          <WhatIfCard model={model} target={target}
+            onSaveCurrent={() => { setScenarioId(''); setScenarioName(''); setScenarioMessage(''); setScenarioOpen(true); }}
+            onExpected={(id, value) => {
+              const course = model.adjustable.find((item) => item.id === id);
+              if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
+            }} />
         </div>
 
         {published?.termCutoff || published?.gradeScale ? <SectionCard title="口径细节">
