@@ -342,9 +342,9 @@ function WhatIfCard({
             const value = expected[course.id] ?? estimateScore(course);
             return (
               <li key={course.id} className="grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-4 gap-y-3 py-3.5 sm:grid-cols-[minmax(8rem,1fr)_minmax(5rem,0.8fr)_4rem]">
-                <div className="min-w-0 text-sm">
-                  <p className="font-medium wrap-anywhere">{course.name}</p>
-                  <p className="meta-zh">{course.credits} 学分</p>
+                <div className="min-w-0">
+                  <p className="text-base leading-6 font-medium wrap-anywhere">{course.name}</p>
+                  <p className="mt-0.5 text-sm text-ink-2">{course.credits} 学分</p>
                 </div>
                 <Slider className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1"
                   min={0}
