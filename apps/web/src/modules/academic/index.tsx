@@ -169,6 +169,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
     <SectionCard
       title="培养方案"
       description={`${curriculum.collegeName} · ${curriculum.major} · ${curriculum.version}`}
+      descriptionClassName="mb-2"
       accent="academic"
       actions={curriculum.sourceUrl ? <a href={curriculum.sourceUrl} target="_blank" rel="noreferrer" className="text-sm underline">方案原文</a> : undefined}
     >
@@ -195,7 +196,7 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
           </dl>
         </div>
 
-        <div className="pb-3 space-y-4">
+        <div className="space-y-6 pt-3 pb-3">
           {progress.categories.map((item) => (
             <div key={item.category} className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

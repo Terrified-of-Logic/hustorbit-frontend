@@ -123,6 +123,7 @@ export function SectionCard({
   titleClassName,
   titleStyle,
   description,
+  descriptionClassName,
   actions,
   children,
   className,
@@ -133,6 +134,7 @@ export function SectionCard({
   titleClassName?: string;
   titleStyle?: CSSProperties;
   description?: string;
+  descriptionClassName?: string;
   actions?: ReactNode;
   /** 传了就画一个小形状，颜色和形状都跟着模块走。 */
   accent?: Accent;
@@ -147,7 +149,7 @@ export function SectionCard({
           {accent ? <AccentGlyph accent={accent} /> : null}
           {title}
         </CardTitle>
-        {description ? <CardDescription className="body-text text-ink-2">{description}</CardDescription> : null}
+        {description ? <CardDescription className={cn('body-text text-ink-2', descriptionClassName)}>{description}</CardDescription> : null}
         {actions ? <CardAction>{actions}</CardAction> : null}
       </CardHeader>
       <CardContent className={contentClassName}>{children}</CardContent>
