@@ -60,7 +60,7 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title="参加过的比赛">
+      <SectionCard title="参加过的比赛" titleClassName="text-[18px]">
         <div className="grid gap-3 border-b border-line pb-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
           <label className="min-w-0">
             <span className="meta-zh">比赛名称</span>
@@ -92,7 +92,7 @@ export function JoinedCompetitionsPage() {
             {history.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                 <div className="min-w-0">
-                  <p className="truncate text-base leading-6 font-medium">{item.name}</p>
+                  <p className="truncate text-[18px] leading-[26px] font-medium">{item.name}</p>
                   <p className="meta-zh mt-1">{metaOf(item)}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
