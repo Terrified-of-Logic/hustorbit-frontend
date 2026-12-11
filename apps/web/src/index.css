@@ -1000,8 +1000,8 @@ html.chat-locked body {
 
 .chat-workspace {
   display: grid;
-  gap: 24px;
-  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 0;
+  grid-template-columns: 260px minmax(0, 1fr);
   align-items: stretch;
   height: 100%;
   min-height: 0;
@@ -1040,9 +1040,9 @@ html.chat-locked body {
 
 .chat-sidebar-footer {
   display: grid;
-  gap: 12px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -1052,8 +1052,8 @@ html.chat-locked body {
   height: 44px;
   justify-content: center;
   gap: 8px;
-  border-radius: 999px;
-  background: #fffcf5;
+  border-radius: 12px;
+  background: var(--card);
 }
 
 .chat-sidebar-section {
@@ -1063,6 +1063,7 @@ html.chat-locked body {
 }
 
 .chat-sidebar-label {
+  padding: 10px 10px 4px;
   color: var(--ink-3);
   font-size: 12px;
   line-height: 20px;
@@ -1070,18 +1071,23 @@ html.chat-locked body {
 
 .chat-sidebar-item {
   overflow: hidden;
-  padding: 9px 12px;
-  border: 1px solid transparent;
+  padding: 8px 10px;
+  border-radius: 8px;
   color: var(--ink-2);
   font-size: 14px;
   line-height: 22px;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: background-color 160ms ease;
 }
 
-.chat-sidebar-item-active {
-  border-color: var(--line);
-  background: var(--paper-2);
+.chat-sidebar-item:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.chat-sidebar-item-active,
+.chat-sidebar-item-active:hover {
+  background: color-mix(in srgb, var(--competition) 9%, var(--card));
   color: var(--ink);
 }
 
@@ -1090,7 +1096,8 @@ html.chat-locked body {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -1154,6 +1161,7 @@ html.chat-locked body {
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
+  padding-left: 24px;
 }
 
 .chat-panel-page {
@@ -1353,4 +1361,35 @@ html.chat-locked body {
 
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+
+/* 星伴页滚动条：参考对话产品，6px 圆角浅灰，不抢视线 */
+.chat-sidebar,
+.chat-transcript {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
+}
+
+.chat-sidebar::-webkit-scrollbar,
+.chat-transcript::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chat-sidebar::-webkit-scrollbar-track,
+.chat-transcript::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-sidebar::-webkit-scrollbar-thumb,
+.chat-transcript::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.chat-sidebar::-webkit-scrollbar-thumb:hover,
+.chat-transcript::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
 }
