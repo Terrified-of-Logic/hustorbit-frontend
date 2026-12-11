@@ -652,7 +652,7 @@ input[type='checkbox']:focus-visible {
 .dashboard-shortcut svg { width: 15px; height: 15px; }
 
 .dashboard-hero-copy {
-  transform: translate(5px, 20px);
+  transform: translateY(20px);
 }
 
 .dashboard-hero h1 {
