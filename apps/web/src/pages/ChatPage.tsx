@@ -26,17 +26,16 @@ export function ChatPage() {
           <Link to="/app/home" className="inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline">
             <ArrowLeft aria-hidden className="size-4" />返回工作台
           </Link>
-          <div className="chat-sidebar-user">
+          <Link to="/app/account" className="chat-sidebar-user">
             <span className="chat-sidebar-avatar" aria-hidden>{account?.nickname?.slice(0, 1) ?? '你'}</span>
             <span className="truncate text-sm">{account?.nickname ?? '同学'}</span>
-          </div>
+          </Link>
         </div>
       </aside>
 
       <section className="chat-main" aria-label="星伴对话">
         <div className="chat-page-topbar">
           <h1 className="min-w-0 truncate text-base font-medium">{title}</h1>
-          <span className="meta-zh shrink-0">星伴</span>
         </div>
         <ChatPanel className="chat-panel-page" page />
       </section>

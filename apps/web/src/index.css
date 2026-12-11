@@ -978,10 +978,10 @@ html.landing-scroll::-webkit-scrollbar {
 
 .chat-workspace {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   grid-template-columns: 232px minmax(0, 1fr);
-  align-items: start;
-  min-height: calc(100dvh - 190px);
+  align-items: stretch;
+  min-height: calc(100dvh - 150px);
 }
 
 .chat-sidebar {
@@ -991,6 +991,10 @@ html.landing-scroll::-webkit-scrollbar {
   border: 1px solid color-mix(in srgb, var(--line) 64%, var(--paper));
   background: #fffcf5;
   padding: 14px;
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  height: calc(100dvh - 32px);
 }
 
 .chat-sidebar-current {
@@ -1063,6 +1067,13 @@ html.landing-scroll::-webkit-scrollbar {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  padding: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.chat-sidebar-user:hover {
+  background: var(--paper-2);
 }
 
 .chat-sidebar-avatar {
@@ -1115,14 +1126,17 @@ html.landing-scroll::-webkit-scrollbar {
 
 .chat-main {
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  height: calc(100dvh - 150px);
 }
 
 .chat-panel-page {
-  height: calc(100dvh - 240px);
-  min-height: 460px;
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }
 
 /* 全宽摆开之后，正文与输入区收在一条可读宽度里，两侧留白 */
