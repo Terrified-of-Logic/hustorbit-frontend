@@ -69,3 +69,7 @@ venv/
 # ---- 其他本地资料 ----
 docs/material/
 AGENTS.md
+
+# ---- 本地登录调试页（含 JWT，绝不入库） ----
+apps/web/.tmp-login*.html
+apps/web/.tmp-logout.html
