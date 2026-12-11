@@ -103,7 +103,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="当前加权"
-          value={<span className="text-[40px] leading-none tabular-nums">{score(weighted.weighted, model.precision)}</span>}
+          value={<span className="text-[48px] leading-none tabular-nums">{score(weighted.weighted, model.precision)}</span>}
         />
         <Metric
           label="目标加权（未换算）"
@@ -136,10 +136,14 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
             : `目标 ${target.toFixed(1)} × 0.9 = ${composite.weightedPart.toFixed(2)}，竞赛加分 ${composite.bonus}`}
         />
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-ink-2">
-          <span className="tabular">计入 {weighted.countedCourses} 门 · {weighted.countedCredits} 学分</span>
-          <span>竞赛加分合计 <span className="text-base font-medium tabular text-ink">{bonus}</span> 分</span>
-          <Link to="/app/competitions/joined" className="underline underline-offset-4">在我参加的比赛里维护</Link>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-ink-2">
+          <Link to="/app/courses" className="underline-offset-4 hover:underline">
+            计入 <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCourses}</span> 门 ·{' '}
+            <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCredits}</span> 学分
+          </Link>
+          <Link to="/app/competitions/joined" className="underline-offset-4 hover:underline">
+            竞赛加分合计 <span className="text-[20px] leading-none font-medium tabular text-ink">{bonus}</span> 分
+          </Link>
         </div>
       </CardContent>
     </Card>
