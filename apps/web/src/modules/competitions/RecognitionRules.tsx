@@ -20,14 +20,14 @@ export function RecognitionRules({ items, names = false }: { items: Recognition[
     ].filter(Boolean);
     const detail = Boolean(rule.conditions?.length || rule.mutuallyExclusiveWith?.length || rule.clause?.quote || rule.clause?.sourceUrl);
     const expanded = open === key;
-    return <li key={key} className="py-2 text-sm">
+    return <li key={key} className="py-3.5 text-base">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {names ? <strong>{rule.competitionName}</strong> : null}
+        {names ? <strong className="text-base font-medium">{rule.competitionName}</strong> : null}
         <Badge variant="outline">{statuses[rule.status]}</Badge>
         {rule.historical ? <span className="meta-zh">{rule.cohort} 届历史参考</span>
           : names ? null : <span>{rule.cohort} 届</span>}
         {rule.awardLevel ? <span>{rule.awardLevel}</span> : null}
-        {facts.length ? <span className="text-muted-foreground">{facts.join(' · ')}</span> : null}
+        {facts.length ? <span className="text-sm text-ink-2">{facts.join(' · ')}</span> : null}
         {detail ? <Button type="button" size="sm" variant="ghost" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : key)}
           className="ml-auto">
           {expanded ? '收起' : '条件与来源'}
