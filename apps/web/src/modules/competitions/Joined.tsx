@@ -239,14 +239,14 @@ export function JoinedCompetitionsPage() {
         <PlanSection />
       </section>
 
-      <SectionCard title="参加过的比赛" titleStyle={{ fontSize: 20, lineHeight: '28px' }}
+      <SectionCard title="参加过的比赛" accent="competition"
         description={history.length ? `共 ${history.length} 项` : undefined}
         actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
           <Plus aria-hidden className="size-4" />添加比赛
         </Button>
       }>
-        <div className={history.length ? 'min-h-[60vh]' : 'grid min-h-[60vh] place-items-center'}>
+        <div className={history.length ? 'min-h-[70vh]' : 'grid min-h-[70vh] place-items-center'}>
           {history.length ? <ul className="divide-y divide-line-strong">
             {history.map((item, index) => (
               <li key={item.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 py-5 first:pt-1">

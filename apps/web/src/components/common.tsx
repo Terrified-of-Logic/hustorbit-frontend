@@ -143,7 +143,7 @@ export function SectionCard({
   return (
     <Card className={className} style={accent ? { borderTop: `2px solid ${ACCENT_VAR[accent]}` } : undefined}>
       <CardHeader>
-        <CardTitle style={titleStyle} className={cn('h3 flex items-center gap-2', titleClassName)}>
+        <CardTitle style={{ fontSize: 20, lineHeight: '28px', ...titleStyle }} className={cn('h3 flex items-center gap-2', titleClassName)}>
           {accent ? <AccentGlyph accent={accent} /> : null}
           {title}
         </CardTitle>

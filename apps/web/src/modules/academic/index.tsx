@@ -619,7 +619,6 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
         <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 
           <div id="scenarios" className="scroll-mt-18"><SectionCard title="保存的推演" accent="academic" className="h-full" contentClassName="flex flex-1 flex-col"
-            titleStyle={{ fontSize: 20, lineHeight: '28px' }}
             description={scenarioItems.length ? `共 ${scenarioItems.length} 个` : undefined}
 >
             {scenarioMessage ? <p role="status" className="mb-2 text-sm">{scenarioMessage}</p> : null}
