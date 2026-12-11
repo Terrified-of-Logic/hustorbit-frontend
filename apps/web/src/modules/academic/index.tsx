@@ -568,17 +568,13 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
         {choiceError ? <p role="alert" className="text-sm text-destructive-ink">{choiceError}</p> : null}
       </section> : null}
 
-      {view === 'curriculum' ? <div id="curriculum" className="grid scroll-mt-24 items-start gap-4 lg:grid-cols-2">
+      {view === 'curriculum' ? <div id="curriculum" className="scroll-mt-24">
         {details.data ? <CurriculumCard model={model} /> :
           <SectionCard title="培养方案">
             {catalog.choices.loading || details.loading ? <p role="status">正在读取培养方案…</p> :
               <p className="text-sm">{catalog.choices.error ?? details.error ??
                 (catalog.items.length > 1 ? '选择班型后查看课程和学分进度' : `暂无${record ? ` ${record.enrollmentYear} 级${record.major}` : ''}已发布方案`)}</p>}
           </SectionCard>}
-        <WhatIfCard model={model} target={target} onExpected={(id, value) => {
-          const course = model.adjustable.find((item) => item.id === id);
-          if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
-        }} />
       </div> : null}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -602,6 +598,10 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
             </SectionCard> : null}
         </div> : null}
         {view === 'analysis' ? <div className="min-w-0 space-y-4">
+          <WhatIfCard model={model} target={target} onExpected={(id, value) => {
+            const course = model.adjustable.find((item) => item.id === id);
+            if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
+          }} />
           <div id="scenarios" className="scroll-mt-18"><SectionCard title="推演场景">
             <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void saveScenario(); }}>
               <Input aria-label="场景名称" className="min-w-32 flex-1" maxLength={50} required value={scenarioName}

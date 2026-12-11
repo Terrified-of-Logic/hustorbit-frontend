@@ -92,7 +92,6 @@ export function CompetitionsPage() {
       items.map((item) => presentCompetition(competitionFromAPI(item), today, rankingFromAPI(item))));
   }, [account, list.data, extraGroups, catalog.competitions, today]);
   const crawledAt = ranked.reduce((date, item) => item.competition.crawledAt > date ? item.competition.crawledAt : date, '');
-  const openTotal = ranked.filter(isOpen).length;
   const keyword = query.trim().toLowerCase();
   const knownLevels = new Set(['国际级', '国家级', '省级', '校级']);
   const visible = ranked.filter(({ competition }) => {
@@ -176,7 +175,7 @@ export function CompetitionsPage() {
             <Button variant="choice" aria-pressed={sort === 'time'} onClick={() => setSort('time')}>时间排序</Button>
           </div>
         </div>
-        {loading || error || !crawledAt ? null : <DataFreshness crawledAt={crawledAt} total={ranked.length} open={openTotal} />}
+        {loading || error || !crawledAt ? null : <DataFreshness crawledAt={crawledAt} total={ranked.length} />}
       </div>
 
       {loading ? <ListSkeleton /> : null}

@@ -268,12 +268,11 @@ export function StateBanner({
 }
 
 /** 数据截至日期和收录量，任何展示竞赛数据的页面都要带上。 */
-export function DataFreshness({ crawledAt, total, open }: { crawledAt: string; total: number; open?: number }) {
+export function DataFreshness({ crawledAt, total }: { crawledAt: string; total: number }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="meta-zh tabular">数据截至 {shortDate(crawledAt)}</span>
       <span className="meta-zh tabular">已收录 {total} 场</span>
-      {open === undefined ? null : <span className="meta-zh tabular">{open} 场可报名</span>}
     </div>
   );
 }
