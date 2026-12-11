@@ -440,6 +440,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
 
   const bonusItems = useMemo(() => readParticipated(account?.id).map((item) => ({ name: item.name, bonus: item.bonus })),
     [account?.id]);
+  const hasElectiveRules = Boolean(details.data && ((details.data.electiveGroups?.length ?? 0) > 0 || (details.data.substitutions?.length ?? 0) > 0));
   const matched = useMemo(() => matchCurriculum(courses, curriculum, assigned, modules), [courses, curriculum, assigned, modules]);
   const model = useMemo<AcademicModel>(() => {
     const matchedForProgress = curriculumRecords(matched, curriculum);
@@ -583,18 +584,9 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               <p className="text-sm">{catalog.choices.error ?? details.error ??
                 (catalog.items.length > 1 ? '选择班型后查看课程和学分进度' : `暂无${record ? ` ${record.enrollmentYear} 级${record.major}` : ''}已发布方案`)}</p>}
           </SectionCard>}
-        {details.data ? <div className="grid items-start gap-4 lg:grid-cols-2">
-          <div className="min-w-0 space-y-4">
-          <SectionCard title="学分门槛与实践" accent="academic">
-            <p className="text-base">课内已修 {model.progress.earned} / {details.data.creditRequirements?.totalMinCredits ?? details.data.creditRequirements?.inClassMinCredits ?? model.progress.required} 学分</p>
-            {details.data.modules.filter((module) => module.id.includes('practice') || module.name.includes('实践')).map((module) => {
-              const records = curriculumRecords(matched, curriculum).filter((course) => course.moduleId === module.id);
-              return <p key={module.id} className="mt-2 text-sm"> · 已修 {records.filter((course) => (course.score ?? 0) >= 60).reduce((sum, course) => sum + course.credits, 0)} / {module.requiredCredits} 学分</p>;
-            })}
-          </SectionCard>
+        {details.data ? <div className={cn('grid items-start gap-4', hasElectiveRules ? 'lg:grid-cols-2' : '')}>
           <ExtracurricularCredits />
-          </div>
-          {(details.data.electiveGroups?.length || details.data.substitutions?.length || details.data.additionalRequirements?.length) ?
+          {hasElectiveRules ?
             <SectionCard title="选修与替代要求" accent="academic">
               <ul className="space-y-3 text-base">
                 {(details.data.electiveGroups ?? []).map((group) => <ElectiveRequirement key={group.id} group={group} byCode={model.byCode} />)}
