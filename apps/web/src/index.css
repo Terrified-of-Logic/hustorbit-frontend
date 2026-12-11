@@ -655,6 +655,13 @@ input[type='checkbox']:focus-visible {
   transform: translateY(20px);
 }
 
+.dashboard-hero-eyebrow {
+  margin-bottom: 10px;
+  color: color-mix(in srgb, var(--night-ink) 62%, transparent);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
 .dashboard-hero h1 {
   font-size: clamp(30px, 4.2vw, 56px);
   font-weight: 540;

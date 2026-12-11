@@ -33,7 +33,7 @@ function greeting(now: Date) {
   if (hour < 18) return '下午好';
   return '晚上好';
 }
-const workday = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Shanghai' });
+const workday = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Shanghai' });
 
 function AcademicProgress({ progress, loading, courses }: { progress: HomeData['progress']; loading: boolean; courses: CourseRecord[] }) {
   const { target, profileRecord } = useApp();
@@ -112,9 +112,10 @@ export function HomePage() {
   return (
     <div className="space-y-10">
       <DashboardHero
+        eyebrow={workday.format(new Date())}
         title={`${greeting(new Date())}，${account?.nickname ?? '同学'}`}
         seed={account?.nickname}
-        context={[workday.format(new Date()), ...context.split(' · ')].filter(Boolean)}
+        context={context.split(' · ').filter(Boolean)}
       />
 
       {home.error ? <StateBanner kind="error" title="工作台读取失败" description={home.error}
