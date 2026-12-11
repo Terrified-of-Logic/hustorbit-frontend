@@ -745,6 +745,7 @@ input[type='checkbox']:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  padding: 12px 20px 8px;
 }
 
 @media (min-width: 860px) {
