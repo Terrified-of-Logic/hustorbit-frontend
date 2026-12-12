@@ -122,8 +122,7 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
     className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4 first:pt-1 last:pb-1 focus:bg-course-soft">
     <div className="min-w-0 flex-[1_1_13rem] space-y-1">
       <div className="flex items-baseline justify-between gap-2">{title}
-        {course.score == null && !course.gradeLabel ? <span className="shrink-0 text-sm font-medium text-warning-ink">未录成绩</span>
-          : <span className="shrink-0 text-xl font-medium tabular">{course.gradeLabel || `${course.score} 分`}</span>}
+        {course.score != null || course.gradeLabel ? <span className="shrink-0 text-xl font-medium tabular">{course.gradeLabel || `${course.score} 分`}</span> : null}
       </div>
       <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-2">{credits}<span>{category}</span>
         {course.assumed ? <span>培养方案推断</span> : null}{course.retake ? <span>重修</span> : null}
