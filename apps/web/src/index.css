@@ -443,6 +443,13 @@ input[type='checkbox']:focus-visible {
 .score-control-fields { display: grid; gap: 4px; align-items: center; }
 .score-control input[type=number] { appearance: textfield; }
 .score-control input::-webkit-inner-spin-button { appearance: none; }
+.score-track {
+  display: block;
+  min-width: 0;
+  touch-action: none;
+  user-select: none;
+}
+
 .score-range {
   min-width: 0;
   width: 100%;
