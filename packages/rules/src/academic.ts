@@ -62,7 +62,7 @@ export function weightedScore(courses: CourseRecord[], policy: AdmissionPolicy):
   return { weighted: result.weighted, countedCredits: result.credits, countedCourses: items.length };
 }
 
-/** 推演：用在修课程的预期分、已修课程的重考分替换后重算。expected 的键是课程 id。 */
+/** 推演：用在修课程的预期分替换后重算。expected 的键是课程 id。 */
 export function whatIf(
   courses: CourseRecord[],
   expected: Record<string, number>,
@@ -71,8 +71,6 @@ export function whatIf(
   const items = countedCourses(courses, policy)
     .flatMap((course): Scored[] => {
       if (course.status === 'completed') {
-        const value = expected[course.id];
-        if (value !== undefined) return [{ score: value, credits: course.credits }];
         const done = scored(course);
         return done ? [done] : [];
       }
