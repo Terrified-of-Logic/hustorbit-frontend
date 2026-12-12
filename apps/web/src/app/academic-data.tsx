@@ -101,7 +101,8 @@ function useAcademicCatalogValue() {
       college: profileRecord.college, major: profileRecord.major, enrollmentYear: String(profileRecord.enrollmentYear),
     })}` : null, curriculumScope);
   const items = choices.data?.items ?? [];
-  const selected = items.find((item) => item.selected) ?? (items.length === 1 ? items[0] : undefined);
+  // 没显式选过班型时默认用第一套方案，不逼用户先选。
+  const selected = items.find((item) => item.selected) ?? items[0];
   const details = useResource<CurriculumDetails>(api, selected ? `/curricula/${encodeURIComponent(selected.id)}` : null, scope);
   const policyScope = JSON.stringify([scope, profileRecord?.college, profileRecord?.targetCohort]);
   const policies = useResource<{ items: PolicyRecord[] }>(api, profileRecord
@@ -313,10 +314,14 @@ export function matchCurriculum(
     };
   });
   if (!semester) return records;
+  // 冰岩已经同步出在修课程时，在修以同步结果为准，不再按培养方案推断；
+  // 推断只补早学期的已修课程。
+  const syncedInProgress = courses.some((course) => course.status === 'in_progress' && course.source === 'bingyan');
   // 早学期课按已修、当前学期课按在修补上，已有同名/同代码记录的不重复加。
   const knownCodes = new Set(records.map((course) => course.code).filter(Boolean));
   const knownNames = new Set(records.map((course) => normalizedName(course.name)));
   for (const course of inferredCurriculumCourses(curriculum, semester)) {
+    if (syncedInProgress && course.status === 'in_progress') continue;
     if ((course.code && knownCodes.has(course.code)) || knownNames.has(normalizedName(course.name))) continue;
     records.push(course);
   }
