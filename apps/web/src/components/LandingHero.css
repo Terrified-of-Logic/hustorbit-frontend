@@ -176,7 +176,7 @@
   width: fit-content;
   align-items: center;
   gap: 12px;
-  margin: 32px 0 0;
+  margin: 0;
   padding: 16px 24px;
   background: var(--ink);
   color: #0b0908;
@@ -289,7 +289,6 @@
 
   .trail-hero .lede .cta {
     gap: 16px;
-    margin-top: 56px;
     padding: 20px 24px;
     font-size: 20px;
   }
@@ -488,6 +487,5 @@
     width: fit-content;
     padding: 20px 28px;
     font-size: 20px;
-    margin-top: 0;
   }
 }
