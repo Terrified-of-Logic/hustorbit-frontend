@@ -37,6 +37,7 @@ export interface Profile {
 
 export interface Competition {
   recognized?: boolean;
+  recognitionReference?: boolean;
   id: string;
   name: string;
   level: CompetitionLevel;
@@ -103,6 +104,8 @@ export interface CourseRecord {
   gradeId?: string;
   retake?: boolean;
   categoryKnown?: boolean;
+  extracurricular?: boolean;
+  creditCandidate?: number;
   creditStatus?: 'missing' | 'candidate' | 'confirmed';
   creditSource?: string;
   evaluationUrl?: string;
@@ -136,4 +139,5 @@ export interface Curriculum {
   crawledAt: string;
   categories: { name: CourseCategory; requiredCredits: number }[];
   courses: CurriculumCourse[];
+  extracurricularCourses?: { name: string; credits: number }[];
 }

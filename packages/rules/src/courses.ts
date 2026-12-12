@@ -31,7 +31,7 @@ export const DEFAULT_EXPECTED = 85;
 export const CONSERVATIVE_ESTIMATE = DEFAULT_EXPECTED;
 
 export function countedCourses(courses: CourseRecord[], policy: AdmissionPolicy): CourseRecord[] {
-  return courses.filter((course) => course.credits > 0 &&
+  return courses.filter((course) => !course.extracurricular && course.credits > 0 &&
     (course.categoryKnown === false ? policy.weighted.includedCategories.length === 4 : policy.weighted.includedCategories.includes(course.category)));
 }
 

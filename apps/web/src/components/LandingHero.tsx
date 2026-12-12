@@ -70,10 +70,7 @@ export function LandingHero() {
 
           <div className="mid">
             <div className="lede">
-              <h1>
-                Hustorbit
-                <span className="lede-cn">把课程、学业、比赛放在同一个轨道上</span>
-              </h1>
+              <h1>Hustorbit</h1>
 
               <div className="lede-body">
                 <Link className="cta" to="/auth" onClick={start}>
@@ -84,15 +81,15 @@ export function LandingHero() {
 
               <div className="bottom">
                 <div>
-                  <b>01 · 课程</b>
+                  <b>课程</b>
                   <span className="k">哪门拉动加权</span>
                 </div>
                 <div>
-                  <b>02 · 学业</b>
+                  <b>学业</b>
                   <span className="k">离目标差多少</span>
                 </div>
                 <div>
-                  <b>03 · 比赛</b>
+                  <b>比赛</b>
                   <span className="k">有哪些适合你</span>
                 </div>
               </div>

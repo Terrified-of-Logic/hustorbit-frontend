@@ -349,6 +349,7 @@ export function useBingyan() {
         id: `${item.id}:${term ?? ''}:${status}`, syncedId: item.id, name: cleanCourseName(item.name), code: '',
         credits: item.credits.status === 'confirmed' ? item.credits.value ?? 0 : 0,
         creditStatus: item.credits.status, creditSource: item.credits.source,
+        creditCandidate: item.credits.status === 'candidate' && item.credits.source === 'catalog' ? item.credits.value ?? undefined : undefined,
         category: match ?? '任选', categoryKnown: Boolean(match), categorySource: match ? 'bingyan' : undefined, term, semester: termSemester(term, profileRecord?.enrollmentYear),
         status, score: null, instructor: item.teacher, source: 'bingyan',
       };
@@ -409,6 +410,12 @@ export function useBingyan() {
     connect: (key: string) => app.connectBingyan(key), disconnect: () => app.connectBingyan(),
     bindingPending: app.bindingPending, addManualCourse: app.addManualCourse, saveGrade: app.saveGrade,
     removeManualCourse: app.removeManualCourse, setDifficulty: app.setDifficulty, setExpectedScore: app.setExpectedScore,
+    async confirmCatalogCredits(courseId: string, value: number) {
+      await app.api(`/courses/${encodeURIComponent(courseId)}/credits/confirm`, {
+        method: 'POST', body: { source: 'catalog', value },
+      });
+      feed.reload();
+    },
     feed, grades, draftCourses, terms: app.terms, termId: app.termId, setTermId: app.setTermId,
   };
 }

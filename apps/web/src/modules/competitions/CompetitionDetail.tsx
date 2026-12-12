@@ -52,19 +52,20 @@ export function CompetitionDetail({ item, open, inPlan, onClose, onCloseAutoFocu
             {personalization && item.fit !== null ? <section className="space-y-2">
               <h3 className="text-sm font-medium">适合度 {item.fit} 分</h3>
               {item.reason ? <p className="text-sm text-ink-2">{item.reason}</p> : null}
-              {item.unknowns.length > 0 ? <details className="space-y-1">
-                <DisclosureSummary>待核实 {item.unknowns.length} 项</DisclosureSummary>
-                <ul className="space-y-1 text-sm text-muted-foreground">
-                  {item.unknowns.map((unknown) => <li key={unknown}>· {unknown}</li>)}
-                </ul>
-              </details> : null}
             </section> : null}
+
+            {item.unknowns.length > 0 ? <details className="space-y-1">
+              <DisclosureSummary>赛事信息待核实</DisclosureSummary>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {item.unknowns.map((unknown) => <li key={unknown}>{unknown}</li>)}
+              </ul>
+            </details> : null}
 
             {/* 学生最需要核实的是学院认定，放在描述之前；之前在 Sheet 最底部，中间隔三四屏。 */}
             {record ? <section className="space-y-2 text-sm">
               <h3 className="font-medium">学院认定 · {record.targetCohort} 届</h3>
               {recognitions.loading ? <p role="status">正在查询…</p> : recognitions.error ? <p role="alert">{recognitions.error} <Button size="sm" variant="outline" onClick={recognitions.reload}>重试</Button></p> :
-                recognitions.data?.items.length ? <RecognitionRules items={recognitions.data.items} /> : <p className="text-muted-foreground">当前学院与届别的赛事认定待核实</p>}
+                recognitions.data?.items.length ? <RecognitionRules items={recognitions.data.items} /> : <p className="text-muted-foreground">暂无适用于该专业和届别的公开认定条目</p>}
             </section> : null}
 
             {detail.loading ? <p role="status">正在读取详情…</p> : null}

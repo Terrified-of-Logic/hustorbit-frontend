@@ -2,10 +2,11 @@ import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 
 import { cn } from 'cn';
 import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
-import { PRESET_QUESTIONS, answerPreset } from '@hustorbit/rules';
+import { PRESET_QUESTIONS } from '@hustorbit/rules';
 import { useAgentChat } from '@/app/agent-chat';
 import { useCandidates } from '@/app/ai-candidates';
 import { useAgentContext } from '@/app/chat-context';
+import { useApp } from '@/app/store';
 import { PlanDraftCard, ScenarioDraftCard } from './AgentDrafts';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
@@ -21,14 +22,20 @@ function isWebLink(value: string) {
 
 export function ChatPanel({ modal = false, onExpand, page = false, className }: { modal?: boolean; onExpand?: (trigger: HTMLButtonElement) => void; page?: boolean; className?: string }) {
   const { items } = useCandidates();
+  const { consent, personalization, profileRecord } = useApp();
+  const incompleteProfile = !profileRecord || !profileRecord.interests.length || profileRecord.weeklyHours == null
+    || !profileRecord.teamPreference || profileRecord.recommendationIntent == null || profileRecord.target == null
+    || !profileRecord.improveCourses.length;
+  const guideProfile = personalization && consent?.shareProfile && consent.extractProfile && incompleteProfile;
   const { preset, academic } = useAgentContext();
   const { messages, input, setInput, pending, error, retry, restored, canSend,
-    submit, clear, send, showPreset, startNew, stop } = useAgentChat();
+    submit, clear, send, startNew, stop } = useAgentChat();
   const transcript = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const headingID = useId();
-  const prompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
+  const starterPrompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
+  const prompts = guideProfile ? [{ question: '帮我补全画像', id: undefined }, ...starterPrompts] : starterPrompts;
   const attachMenu = <DropdownMenu>
     <DropdownMenuTrigger asChild>
       <Button type="button" variant="ghost" size="icon-sm" aria-label="添加附件">
@@ -78,9 +85,9 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
             <div className="space-y-3 py-1">
               <p className="text-base font-medium">今天想聊什么？</p>
               <div className="flex flex-wrap gap-2">
-                {prompts.map(({ id, question }) => (
+                {prompts.map(({ question }) => (
                   <Button key={question} variant="outline" size="sm" className="h-auto justify-start px-2 py-1.5 text-left text-sm whitespace-normal"
-                    disabled={!canSend} onClick={() => id && preset ? showPreset(question, answerPreset(id, preset)) : setInput(question)}>
+                    disabled={!canSend} onClick={() => { setInput(question); composer.current?.focus(); }}>
                     {question}
                   </Button>
                 ))}

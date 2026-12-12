@@ -94,12 +94,13 @@ type Editor = CourseRecord | 'new' | 'past';
 export function CoursesPage() {
   const { target } = useSettings();
   const { today } = useData();
-  const { status, keyMasked, updatedAt, courses, connect, disconnect, bindingPending, removeManualCourse, setExpectedScore, grades, draftCourses } = useBingyan();
+  const { status, keyMasked, updatedAt, courses, connect, disconnect, bindingPending, removeManualCourse, setExpectedScore, grades, draftCourses, confirmCatalogCredits } = useBingyan();
   const { record } = useProfile();
   const { choices, details, items, selected, policy, curriculum, published, assigned, modules } = useAcademicCatalog();
   const [key, setKey] = useState('');
   const [error, setError] = useState('');
   const [gradeError, setGradeError] = useState('');
+  const [confirmingCredit, setConfirmingCredit] = useState<string>();
   const [editor, setEditor] = useState<Editor>();
   const [resource, setResource] = useState<{ id: string; name: string; mode: 'evaluation' | 'materials' }>();
   const displayCourses = useMemo(
@@ -112,7 +113,7 @@ export function CoursesPage() {
   const inProgress = displayCourses.filter((course) => course.status === 'in_progress');
   const completed = displayCourses.filter((course) => course.status === 'completed');
   const connected = status === 'connected';
-  const unresolved = inProgress.filter((course) => course.source === 'bingyan' && !course.credits).length;
+  const unresolved = inProgress.filter((course) => course.source === 'bingyan' && !course.credits && course.creditCandidate === undefined).length;
 
   const sheetTrigger = useRef<HTMLButtonElement>(null);
 
@@ -130,6 +131,19 @@ export function CoursesPage() {
       setKey('');
       setResource(undefined);
     } catch (cause) { setError(describeError(cause)); }
+  }
+
+  async function confirmReference(course: CourseRecord) {
+    if (!course.syncedId || course.creditCandidate === undefined) return;
+    setConfirmingCredit(course.id);
+    setGradeError('');
+    try {
+      await confirmCatalogCredits(course.syncedId, course.creditCandidate);
+    } catch (cause) {
+      setGradeError(describeError(cause));
+    } finally {
+      setConfirmingCredit(undefined);
+    }
   }
 
   return <div className="space-y-6">
@@ -154,6 +168,9 @@ export function CoursesPage() {
                 : !items.length ? ' · 暂无适用培养方案' : !selected ? ' · 选择班型后自动匹配' : ''}</span>
             {!selected && !choices.loading ? <Link to="/app/academic" className="shrink-0 font-medium underline underline-offset-4">查看培养方案</Link> : null}
           </div> : null}
+          {inProgress.some((course) => !course.credits && course.creditCandidate !== undefined) ? (
+            <p className="mb-2 text-sm text-muted-foreground">有课程可核对冰岩参考学分，展开课程后确认。</p>
+          ) : null}
           {inProgress.length ? <ul className="space-y-3">{inProgress.map((course) => {
             const { syncedId } = course;
             const metadata = [course.instructor, course.term, course.code].filter(Boolean).join(' · ');
@@ -172,7 +189,7 @@ export function CoursesPage() {
                 <div className="space-y-4 border-t border-line px-4 py-4">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     {metadata ? <p className="text-sm text-muted-foreground">{metadata}</p> : null}
-                    <Badge variant="outline">{course.categoryKnown === false ? '类别待核对' : course.category}</Badge>
+                    <Badge variant="outline">{course.extracurricular ? '课外必修' : course.categoryKnown === false ? '类别待核对' : course.category}</Badge>
                     <Badge variant="outline">{course.status === 'in_progress' ? '在修' : course.score === null ? '已修 · 未录成绩' : course.gradeLabel ? `${course.gradeLabel}（${course.score} 分）` : `${course.score} 分`}</Badge>
                   </div>
                   {course.examAt ? (() => {
@@ -183,13 +200,17 @@ export function CoursesPage() {
                     </p>;
                   })() : null}
                   <p className="text-base leading-7">
-                    {course.credits ? '' : '暂无匹配学分'}
+                    {course.credits ? '' : course.creditCandidate !== undefined ? `冰岩参考 ${course.creditCandidate} 学分 · 待确认` : '暂无匹配学分'}
                     {course.status === 'in_progress' && leverage[course.id] > 0 ? <>
                       {course.credits ? '' : ' · '}每提高 <span className="text-[20px] font-medium tabular">1</span> 分，总加权{' '}
                       <span className="text-[20px] font-medium tabular">{signed(leverage[course.id] / 10)}</span>
                     </> : null}
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
+                    {!course.credits && course.creditCandidate !== undefined ? (
+                      <Button type="button" size="sm" variant="outline" disabled={confirmingCredit !== undefined}
+                        onClick={() => void confirmReference(course)}>确认 {course.creditCandidate} 学分</Button>
+                    ) : null}
                     {syncedId && connected ? (
                       <Button onClick={(event) => {
                         sheetTrigger.current = event.currentTarget;
@@ -242,7 +263,13 @@ export function CoursesPage() {
                   <p className="meta-zh mt-1">{[course.instructor, course.term, course.code].filter(Boolean).join(' · ')}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  <span className="meta-zh tabular">{course.credits ? `${course.credits} 学分` : '学分待核对'}</span>
+                  {course.extracurricular ? <Badge variant="outline">课外必修</Badge> : null}
+                  <span className="meta-zh tabular">{course.credits ? `${course.credits} 学分`
+                    : course.creditCandidate !== undefined ? `冰岩参考 ${course.creditCandidate} 学分` : '学分待核对'}</span>
+                  {!course.credits && course.creditCandidate !== undefined ? (
+                    <Button type="button" size="sm" variant="outline" disabled={confirmingCredit !== undefined}
+                      onClick={() => void confirmReference(course)}>确认学分</Button>
+                  ) : null}
                   <span className="text-[20px] leading-none font-medium tabular">{course.gradeLabel ?? (course.score ?? '—')}</span>
                   <Button size="sm" variant="ghost" onClick={(event) => {
                     sheetTrigger.current = event.currentTarget;
@@ -260,7 +287,7 @@ export function CoursesPage() {
       </div>
       <div className="min-w-0 space-y-4">
         {connected ? <SectionCard title="冰岩连接" accent="course"><div className="flex flex-wrap items-center gap-2 text-sm">
-          <Badge>冰岩已连接</Badge>
+          <Badge>已连接</Badge>
           <span className="text-muted-foreground">{keyMasked} · 绑定于 {dateTime(updatedAt)}</span>
           <Button size="sm" variant="outline" disabled={bindingPending} onClick={() => void changeBinding()}>断开连接</Button>
           {error ? <p role="alert" className="text-destructive">{error}</p> : null}

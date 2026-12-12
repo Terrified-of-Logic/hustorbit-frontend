@@ -5,6 +5,7 @@ export interface PublishedCompetition {
   name: string;
   edition: number;
   recognized?: boolean;
+  recognitionReference?: boolean;
   status: 'open' | 'upcoming' | 'unannounced' | 'closed';
   level: CompetitionLevel;
   category: string;
@@ -69,6 +70,7 @@ export interface Recognition {
   score?: number;
   cap?: number;
   historical: boolean;
+  reference?: boolean;
   clause?: { sourceUrl?: string; section?: string; page?: number; quote?: string };
 }
 

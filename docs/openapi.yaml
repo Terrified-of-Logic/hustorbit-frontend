@@ -444,13 +444,17 @@ paths:
     get:
       tags: [competitions]
       summary: 竞赛列表，按状态分组
-      description: 后端做字段筛选和状态分组；资格判定、排序、推荐理由由调用方用 packages/rules 计算。
+      description: 按报名状态分组。设有培养归属时，默认展示与专业和推免届别匹配的加分赛事。开启个性化时由服务端提供资格、适合度和理由。
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [open, upcoming, unannounced, closed] } }
         - { name: direction, in: query, schema: { type: string } }
         - { name: grade, in: query, schema: { type: string } }
         - { name: level, in: query, schema: { type: string } }
         - { name: teamMode, in: query, schema: { type: string } }
+        - name: view
+          in: query
+          description: recognized 仅展示加分赛事，all 可浏览完整目录。显式的 recognition 筛选默认查询完整目录。
+          schema: { type: string, enum: [recognized, all] }
         - { name: recognition, in: query, schema: { type: string } }
         - { name: q, in: query, schema: { type: string } }
         - { name: cursor, in: query, schema: { type: string } }
@@ -1190,6 +1194,12 @@ components:
         name: { type: string }
         edition: { type: integer }
         status: { type: string, enum: [open, upcoming, unannounced, closed] }
+        recognized: { type: boolean }
+        recognitionReference: { type: boolean, description: 目前仅有适用的往届规则可供参考 }
+        eligible: { type: boolean }
+        fit: { type: integer, minimum: 0, maximum: 100 }
+        reason: { type: string }
+        unknowns: { type: array, items: { type: string }, description: 尚未核实的赛事字段 }
         entryUrl: { type: string, format: uri }
         level: { type: string, enum: [国家级, 省级, 校级] }
         category: { type: string }
@@ -1290,6 +1300,7 @@ components:
             quote: { type: string }
         publishedYear: { type: integer }
         historical: { type: boolean }
+        reference: { type: boolean, description: 该往届条款在当前届别的参考范围内 }
     PlanNode:
       type: object
       required: [id, kind, label, changed]

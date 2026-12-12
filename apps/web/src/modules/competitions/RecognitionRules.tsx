@@ -24,7 +24,8 @@ export function RecognitionRules({ items, names = false }: { items: Recognition[
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {names ? <strong className="text-base font-medium">{rule.competitionName}</strong> : null}
         <Badge variant="outline">{statuses[rule.status]}</Badge>
-        {rule.historical ? <span className="meta-zh">{rule.cohort} 届历史参考</span>
+        {rule.reference ? <span className="meta-zh">参考 {rule.cohort} 届细则</span>
+          : rule.historical ? <span className="meta-zh">{rule.cohort} 届历史参考</span>
           : names ? null : <span>{rule.cohort} 届</span>}
         {rule.awardLevel ? <span>{rule.awardLevel}</span> : null}
         {facts.length ? <span className="text-sm text-ink-2">{facts.join(' · ')}</span> : null}

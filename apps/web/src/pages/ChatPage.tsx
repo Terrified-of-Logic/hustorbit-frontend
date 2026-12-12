@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useCallback, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, MessageSquarePlus, MoreHorizontal, Pencil, Pin, Share2, Trash2 } from 'lucide-react';
 import { useAgentChat } from '@/app/agent-chat';
+import { describeError } from '@/app/api';
 import { useResource } from '@/app/resources';
 import { useApp } from '@/app/store';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -58,25 +59,18 @@ function groupOf(session: ChatSession, now: Date) {
 }
 
 export function ChatPage() {
-  const { startNew, messages } = useAgentChat();
+  const { startNew, sessionDeleted, sessionId, savedRevision } = useAgentChat();
   const { api, account } = useApp();
   const navigate = useNavigate();
-  const location = useLocation();
-  const currentSessionId = new URLSearchParams(location.search).get('session');
-  const sessions = useResource<{ items: ChatSession[] }>(api, '/ai/sessions', account?.id);
+  const sessions = useResource<{ items: ChatSession[] }>(api,
+    account ? '/ai/sessions' : null, `${account?.id}:${savedRevision}`);
   const [prefs, setPrefs] = useState<ChatPrefs>(() => readPrefs(account?.id));
   const [renaming, setRenaming] = useState<ChatSession | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [deleting, setDeleting] = useState<ChatSession | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // 对话有新消息时刷新历史列表
-  const messageCount = useRef(messages.length);
-  useEffect(() => {
-    if (messageCount.current === messages.length) return;
-    messageCount.current = messages.length;
-    sessions.reload();
-  }, [messages.length, sessions]);
+  const [deleteError, setDeleteError] = useState('');
 
   const updatePrefs = useCallback((next: ChatPrefs) => {
     setPrefs(next);
@@ -103,14 +97,10 @@ export function ChatPage() {
   }, [sessions.data, prefs.pinned]);
 
   function openSession(id: string) {
-    if (id === currentSessionId) return;
+    if (id === sessionId) return;
     navigate(`/app/chat?session=${encodeURIComponent(id)}`);
   }
 
-  function newChat() {
-    startNew();
-    navigate('/app/chat');
-  }
 
   function togglePin(session: ChatSession) {
     const pinned = prefs.pinned.includes(session.sessionId);
@@ -131,14 +121,16 @@ export function ChatPage() {
   async function confirmDelete() {
     if (!deleting) return;
     setBusy(true);
+    setDeleteError('');
     try {
       await api(`/ai/sessions/${encodeURIComponent(deleting.sessionId)}`, { method: 'DELETE' });
       const remaining = { pinned: prefs.pinned.filter((id) => id !== deleting.sessionId), titles: { ...prefs.titles } };
       delete remaining.titles[deleting.sessionId];
       updatePrefs(remaining);
-      sessions.reload();
-      if (deleting.sessionId === currentSessionId) newChat();
+      sessionDeleted(deleting.sessionId);
       setDeleting(null);
+    } catch (cause) {
+      setDeleteError(describeError(cause));
     } finally {
       setBusy(false);
     }
@@ -147,12 +139,14 @@ export function ChatPage() {
   return (
     <div className="chat-workspace">
       <aside className="chat-sidebar" aria-label="星伴会话">
-        <Button variant="outline" className="chat-new-chat" onClick={newChat}>
+        <Button variant="outline" className="chat-new-chat" onClick={startNew}>
           <MessageSquarePlus aria-hidden className="size-4" />开启新对话
         </Button>
 
         {sessions.loading ? <p className="chat-sidebar-label">正在读取对话…</p> : null}
-        {sessions.error ? <p className="chat-sidebar-label text-destructive">{sessions.error}</p> : null}
+        {sessions.error ? <p role="alert" className="chat-sidebar-label text-destructive">
+          {sessions.error} <Button size="sm" variant="outline" onClick={sessions.reload}>重试</Button>
+        </p> : null}
         {sessions.data && !sessions.data.items.length ? <p className="chat-sidebar-label">还没有历史对话</p> : null}
 
         {groups.map(([label, items]) => (
@@ -160,7 +154,7 @@ export function ChatPage() {
             <p className="chat-sidebar-label">{label}</p>
             {items.map((session) => {
               const title = titleOf(session);
-              const active = session.sessionId === currentSessionId;
+              const active = session.sessionId === sessionId;
               return (
                 <div className={active ? 'chat-sidebar-row is-active' : 'chat-sidebar-row'} key={session.sessionId}>
                   <button type="button" className="chat-sidebar-item" title={title} onClick={() => openSession(session.sessionId)}>
@@ -185,7 +179,7 @@ export function ChatPage() {
                         <span className="ml-auto text-xs text-ink-2">暂未开放</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" className="gap-2" onSelect={() => setDeleting(session)}>
+                      <DropdownMenuItem variant="destructive" className="gap-2" onSelect={() => { setDeleteError(''); setDeleting(session); }}>
                         <Trash2 aria-hidden className="size-4" />删除
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -229,7 +223,7 @@ export function ChatPage() {
 
       <ConfirmDialog open={deleting !== null}
         title={`删除「${deleting ? titleOf(deleting) : ''}」`}
-        description="删除后这段对话无法恢复。"
+        description={deleteError || "删除后这段对话无法恢复。"}
         busy={busy}
         onCancel={() => setDeleting(null)}
         onConfirm={() => void confirmDelete()} />

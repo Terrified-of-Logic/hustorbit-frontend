@@ -152,16 +152,6 @@
   letter-spacing: 0.05em;
 }
 
-.trail-hero .lede h1 .lede-cn {
-  display: block;
-  margin-top: 16px;
-  font-size: 20px;
-  line-height: 1.4;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: rgba(232, 226, 214, 0.72);
-}
-
 .trail-hero .lede-body {
   position: relative;
   margin-top: 40px;
@@ -279,11 +269,6 @@
 
   .trail-hero .lede h1 {
     font-size: 108px;
-  }
-
-  .trail-hero .lede h1 .lede-cn {
-    margin-top: 24px;
-    font-size: 30px;
   }
 
   .trail-hero .lede-body {

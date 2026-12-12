@@ -103,8 +103,10 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
       <CardContent>
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
-          label="当前加权"
+          label="已录入成绩加权"
           value={<span className="text-[48px] leading-none tabular-nums">{score(weighted.weighted, model.precision)}</span>}
+          hint={weighted.weighted === null ? '暂无可计入的成绩'
+            : `计入 ${weighted.countedCourses} 门 · ${weighted.countedCredits} 学分`}
         />
         <Metric
           label="目标加权（未换算）"
@@ -125,10 +127,10 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
           hint="滑块用于本次推演，正式目标在账号页保存"
         />
         <Metric
-          label="与目标的差距"
+          label="已录入成绩与目标的差距"
           value={gap === null ? '—' : signed(gap)}
           tone={gap === null ? 'default' : gap >= 0 ? 'positive' : 'negative'}
-          hint={gap === null ? '有了已出分课程才能算' : gap > 0 ? '已超过目标' : gap === 0 ? '正好达标' : `还差 ${Math.abs(gap).toFixed(2)} 分`}
+          hint={gap === null ? '录入成绩后计算' : undefined}
         />
         <Metric
           label="目标推免综合"
@@ -139,8 +141,7 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-ink-2">
           <Link to="/app/courses" className="underline-offset-4 hover:underline">
-            计入 <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCourses}</span> 门，一共{' '}
-            <span className="text-[20px] leading-none font-medium tabular text-ink">{weighted.countedCredits}</span> 学分
+            查看课程成绩
           </Link>
           <Link to="/app/competitions/joined" className="underline-offset-4 hover:underline">
             竞赛加分合计 <span className="text-[20px] leading-none font-medium tabular" style={{ color: 'var(--competition)' }}>{bonus}</span> 分

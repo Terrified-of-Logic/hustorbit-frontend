@@ -36,7 +36,7 @@ export interface CurriculumDetails extends CurriculumChoice {
     courses: { code: string; name: string; credits: number; semester: number; semesterEnd?: number; semesterList?: number[]; crossListed?: boolean; nature?: string }[];
   }[];
   practice?: { name: string; code?: string; courseKey?: string; credits: number }[];
-  extracurricular?: { requiredCredits: number; electiveMinCredits: number };
+  extracurricular?: { requiredCredits: number; electiveMinCredits: number; requiredCourses?: { name: string; credits: number }[] };
   creditRequirements?: { totalMinCredits?: number; inClassMinCredits?: number };
 
   electiveGroups: ElectiveGroup[];
@@ -140,6 +140,7 @@ function useAcademicCatalogValue() {
       version: data?.version ?? '', crawledAt: data?.verifiedAt ?? '', sourceUrl: data?.sourceUrl ?? '',
       categories: [...requirements].map(([name, requiredCredits]) => ({ name, requiredCredits })),
       courses: [...courses.values()],
+      extracurricularCourses: data?.extracurricular?.requiredCourses,
     };
   }, [details.data, profile?.college, profileRecord?.college, profileRecord?.major]);
   async function select(id: string) {
@@ -203,11 +204,31 @@ function withoutBrackets(value: string) {
   return value.replace(/[（(][^）)]*[）)]/g, '');
 }
 
+const SPORTS_OPTION = /^(?:网球|篮球|足球|排球|乒乓球|羽毛球|游泳|武术|健美操|定向|体育舞蹈)(?:[<(])?[一二三四](?:[>)])?(?:\(a类\))?$/;
+
+function matchTimetableCourse(record: CourseRecord, curriculum: Curriculum) {
+  if (record.source !== 'bingyan' || record.semester < 1) return;
+  const name = normalizedName(record.name);
+  const title = name === '工训' ? /^工程训练\(/ : SPORTS_OPTION.test(name) ? /^大学体育\(/ : undefined;
+  if (!title) return;
+  const matching = curriculum.courses.filter((course) =>
+    title.test(normalizedName(course.name)) &&
+    (course.semesterList?.length ? course.semesterList.includes(record.semester)
+      : course.semester > 0 && record.semester >= course.semester && record.semester <= (course.semesterEnd ?? course.semester)));
+  return matching.length === 1 ? matching[0] : undefined;
+}
+
 export function matchCurriculum(
   courses: CourseRecord[], curriculum: Curriculum, assigned?: Map<string, string>, modules?: Map<string, CourseCategory>,
 ): CourseRecord[] {
   return courses.map((record) => {
-    const matched = findCurriculumCourse(curriculum, record.name, record.code);
+    const matched = findCurriculumCourse(curriculum, record.name, record.code) ?? matchTimetableCourse(record, curriculum);
+    const extracurricular = matched ? undefined : curriculum.extracurricularCourses?.find((course) =>
+      course.credits > 0 && normalizedName(course.name) === normalizedName(record.name));
+    if (extracurricular) {
+      return { ...record, extracurricular: true, credits: extracurricular.credits, category: '必修',
+        categoryKnown: true, categorySource: 'curriculum', creditSource: 'curriculum', creditStatus: 'confirmed' };
+    }
     const confirmation = assigned?.get(courseMembershipID(record));
     const moduleCategory = confirmation ? modules?.get(confirmation) : undefined;
     const useCredits = Boolean(matched && matched.credits > 0);

@@ -19,9 +19,8 @@ interface Props {
 }
 
 export function CompetitionCard({ item, inPlan, muted = false, personalized, canSave, saving, onToggle, onOpen }: Props) {
-  const { competition, fit, status, eligible, reason, unknowns } = item;
+  const { competition, fit, status, eligible, reason } = item;
   const meta = [competition.category, competition.organizer].filter(Boolean).join(' · ');
-  const shownUnknowns = unknowns.slice(0, 2);
   return (
     <Card
       size="sm"
@@ -35,6 +34,7 @@ export function CompetitionCard({ item, inPlan, muted = false, personalized, can
         <CardTitle className="text-[20px] leading-snug group-data-[size=sm]/card:text-[20px]">{competition.name}</CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Badge variant={levelVariant(competition.level)}>{competition.level}</Badge>
+          {competition.recognized ? <Badge variant="outline">{competition.recognitionReference ? '往届加分参考' : '加分细则列明'}</Badge> : null}
           {meta ? <span className="min-w-0 wrap-anywhere">{meta}</span> : null}
         </CardDescription>
         {personalized && fit !== null ? <CardAction>
@@ -48,11 +48,7 @@ export function CompetitionCard({ item, inPlan, muted = false, personalized, can
             {eligible === false ? <Badge variant="outline">你不能报</Badge> : null}
           </div>
           {personalized && reason ? <p className="text-sm text-ink-2">{reason}</p> : null}
-          {personalized && shownUnknowns.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              待核实：{shownUnknowns.join('、')}{unknowns.length > shownUnknowns.length ? ` 等 ${unknowns.length} 项` : ''}
-            </p>
-          ) : null}
+
         </div>
         <div className="flex flex-wrap justify-end gap-2 border-t border-line/45 pt-2 @min-[32rem]/competition:border-0 @min-[32rem]/competition:pt-0">
           <Button variant="outline" size="sm" onClick={(event) => onOpen(event.currentTarget)}>
