@@ -172,14 +172,14 @@ export function HomePage() {
               fill="var(--home)" />
           </svg>}
           action={<DashboardLink to="/app/academic">加权分析</DashboardLink>}>
-          {composite ? <p className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-[clamp(24px,2.5vw,36px)] leading-none tabular-nums">
-            <span>{score(weighted.weighted, precision)}</span>
-            <span className="text-ink-2">× 0.9</span>
-            <span className="text-ink-2">+</span>
-            <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
-            <span className="text-ink-2">=</span>
-            <span className="text-[clamp(30px,3vw,44px)] font-semibold">{composite.total.toFixed(2)}</span>
-          </p> : <p className="text-sm text-ink-2">录入成绩后可查看</p>}
+          {composite ? <div className="text-center">
+            <p className="text-[clamp(30px,3vw,44px)] leading-none font-semibold tabular-nums">{composite.total.toFixed(2)}</p>
+            <p className="mt-2 text-sm text-ink-2 tabular-nums">
+              加权 {score(weighted.weighted, precision)} × 0.9
+              <span className="mx-2 text-line-strong">+</span>
+              竞赛加分 <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
+            </p>
+          </div> : <p className="text-sm text-ink-2">录入成绩后可查看</p>}
         </DashboardPanel>
 
         <div className="dashboard-squares" aria-label="工作台概览" role="group">
@@ -222,7 +222,7 @@ export function HomePage() {
           <div className="max-[860px]:hidden"><AcademicProgress progress={home.data?.progress} loading={home.loading && !home.data} courses={courses} /></div>
           <details className="dashboard-panel px-4 min-[860px]:hidden">
             <summary className="disclosure-summary">推免综合成绩估算</summary>
-            <p className="pb-4 text-sm tabular-nums">{composite ? `当前加权 ${score(weighted.weighted, precision)} × 0.9 + 竞赛加分 ${composite.bonus} = ${composite.total.toFixed(2)}` : '录入成绩后可查看'}
+            <p className="pb-4 text-sm tabular-nums">{composite ? `综合 ${composite.total.toFixed(2)} · 加权 ${score(weighted.weighted, precision)} × 0.9 + 竞赛加分 ${composite.bonus}` : '录入成绩后可查看'}
               <Link className="block py-3 text-brand-deep underline" to="/app/recommendation">核对学院认定口径</Link>
             </p>
           </details>

@@ -85,8 +85,6 @@ interface AcademicModel {
   byCode: Map<string, CourseRecord>;
   /** 在修且计入加权的课程，推演滑块只给它们 */
   adjustable: CourseRecord[];
-  /** 已出分且计入加权的课程，推演里可以调分看重考影响 */
-  graded: CourseRecord[];
   counted: CourseRecord[];
   /** 在修但不计入加权的课程 */
   uncounted: CourseRecord[];
@@ -143,8 +141,6 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
           className="max-sm:col-span-2 max-sm:border-t max-sm:border-line max-sm:pt-3"
           label="目标推免综合"
           value={composite === null ? '—' : composite.total.toFixed(2)}
-          hint={composite === null ? '设定目标加权后计算'
-            : `目标 ${target.toFixed(1)} × 0.9 = ${composite.weightedPart.toFixed(2)}，竞赛加分 ${composite.bonus}`}
         />
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-ink-2">
@@ -316,11 +312,11 @@ function WhatIfCard({
   onExpected: (id: string, value: number) => void;
   onSaveCurrent: () => void;
 }) {
-  const { weighted, adjustable, graded, uncounted, projected, required, expected } = model;
+  const { weighted, adjustable, uncounted, projected, required, expected } = model;
   const gap = projected.weighted === null ? null : projected.weighted - target;
   const inProgressCount = adjustable.length + uncounted.length;
 
-  if (inProgressCount === 0 && graded.length === 0) {
+  if (inProgressCount === 0) {
     return (
       <SectionCard title="加权推演" accent="academic">
         <EmptyState
@@ -336,7 +332,7 @@ function WhatIfCard({
     );
   }
 
-  if (adjustable.length === 0 && graded.length === 0) {
+  if (adjustable.length === 0) {
     return (
       <SectionCard title="加权推演" accent="academic">
         <EmptyState
@@ -365,82 +361,25 @@ function WhatIfCard({
           />
         </div>
 
-        {graded.length ? <div className="space-y-2">
-          <div>
-            <h3 className="text-base font-medium">已修课程</h3>
-            <p className="mt-0.5 text-sm text-ink-2">已出分的课程默认计入加权，拖动分数可以看重考或不同成绩的影响</p>
-          </div>
-          <ul className="divide-y border-y border-line/55">
-            {graded.map((course) => {
-              const value = expected[course.id] ?? course.score as number;
-              return (
-                <li key={course.id} className="grid grid-cols-1 items-center gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(8rem,1fr)_minmax(16rem,1.2fr)]">
-                  <div className="min-w-0">
-                    <p className="text-base leading-6 font-medium wrap-anywhere">{course.name}</p>
-                    <p className="mt-0.5 text-sm text-ink-2">{course.credits} 学分</p>
-                  </div>
-                  <ScoreControl label={`${course.name} 成绩`} value={value} onChange={(next) => onExpected(course.id, next)} />
-                </li>
-              );
-            })}
-          </ul>
-        </div> : null}
-
-        {adjustable.length ? <div className="space-y-2">
-          <div>
-            <h3 className="text-base font-medium">本学期在修</h3>
-          </div>
-          <ul className="divide-y border-y border-line/55">
-            {adjustable.map((course) => {
-              const value = expected[course.id] ?? estimateScore(course);
-              return (
-                <li key={course.id} className="grid grid-cols-1 items-center gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(8rem,1fr)_minmax(16rem,1.2fr)]">
-                  <div className="min-w-0">
-                    <p className="text-base leading-6 font-medium wrap-anywhere">{course.name}</p>
-                    <p className="mt-0.5 text-sm text-ink-2">{course.credits} 学分</p>
-                  </div>
-                  <ScoreControl label={`${course.name} 预期分`} value={value} onChange={(next) => onExpected(course.id, next)} />
-                </li>
-              );
-            })}
-          </ul>
-        </div> : null}
+        <ul className="mt-2 divide-y border-y border-line/55">
+          {adjustable.map((course) => {
+            const value = expected[course.id] ?? estimateScore(course);
+            return (
+              <li key={course.id} className="grid grid-cols-1 items-center gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(8rem,1fr)_minmax(16rem,1.2fr)]">
+                <div className="min-w-0">
+                  <p className="text-base leading-6 font-medium wrap-anywhere">{course.name}</p>
+                  <p className="mt-0.5 text-sm text-ink-2">{course.credits} 学分</p>
+                </div>
+                <ScoreControl label={`${course.name} 预期分`} value={value} onChange={(next) => onExpected(course.id, next)} />
+              </li>
+            );
+          })}
+        </ul>
 
         <div className="space-y-2">
-          {adjustable.length ? <p className="text-sm">{requiredText(required, target)}</p> : null}
+          <p className="text-sm">{requiredText(required, target)}</p>
           {uncounted.length ? <p className="meta-zh">{uncounted.length} 门在修课不在当前加权范围</p> : null}
         </div>
-      </div>
-    </SectionCard>
-  );
-}
-
-const CLAUSE_NUMBER = /^(?:[一二三四五六七八九十百]+[、，,.]\s*)+/;
-
-/** 细则条款自带「三、」「五、六，」这类编号，展示时去掉。 */
-function clauseTitle(section: string) {
-  return section.replace(CLAUSE_NUMBER, '').trim() || section;
-}
-
-function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clauses: { section?: string; summary?: string; sourceUrl?: string }[] }) {
-  const { policy } = model;
-  return (
-    <SectionCard
-      title="加权分析"
-      description={policy.year ? `${policy.collegeName} ${policy.year} 届推免细则` : "通用估算"}
-      accent="academic"
-    >
-      <div>
-        {clauses.length ? <div>
-          <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{clauses.map((clause, index) => <li key={index} className="border-t border-line/60 pt-2">
-            <h4 className="text-base font-medium">
-              {clause.sourceUrl
-                ? <a className="underline underline-offset-4" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clauseTitle(clause.section ?? '细则原文')}</a>
-                : clauseTitle(clause.section ?? '')}
-            </h4>
-            {clause.summary ? <p className="mt-1 text-sm leading-6 text-ink-2">{clause.summary}</p> : null}
-          </li>)}</ul>
-        </div> : <p className="text-base text-ink-2">暂无适用条款</p>}
       </div>
     </SectionCard>
   );
@@ -465,7 +404,7 @@ function ElectiveRequirement({ group, byCode }: { group: ElectiveGroup; byCode: 
 
 function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; view?: 'analysis' | 'curriculum' }) {
   const { courses, status, feed, grades, setExpectedScore } = useBingyan();
-  const { account, api, planningRevision } = useApp();
+  const { account, api, localData, planningRevision } = useApp();
   const { record } = useProfile();
   const { target: profileTarget } = useSettings();
   const catalog = useAcademicCatalog();
@@ -497,13 +436,13 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
   const model = useMemo<AcademicModel>(() => {
     const matchedForProgress = curriculumRecords(matched, curriculum);
     const counted = policyRecords(matched, published, record?.enrollmentYear);
-    const admitted = countedCourses(counted, policy);
-    const adjustable = admitted.filter((course) => course.status === 'in_progress');
-    const graded = admitted.filter((course) => course.status === 'completed' && course.score !== null);
-    const adjustableIds = new Set([...adjustable, ...graded].map((course) => course.id));
+    // 推演按类别取在修课程：培养方案里能匹配上、但不在本届细则模块范围内的课也能调预期分。
+    const adjustable = countedCourses(matched.filter((course) => course.status === 'in_progress'), policy);
+    const adjustableIds = new Set(adjustable.map((course) => course.id));
+    const countedIds = new Set(counted.map((course) => course.id));
+    const projectionBasis = [...counted, ...adjustable.filter((course) => !countedIds.has(course.id))];
     const values = Object.fromEntries(
-      [...graded, ...adjustable].map((course) => [course.id,
-        expected[scenarioCourseID(course)] ?? (course.status === 'completed' ? course.score as number : estimateScore(course))] as const),
+      adjustable.map((course) => [course.id, expected[scenarioCourseID(course)] ?? localData.expected[course.id] ?? estimateScore(course)] as const),
     );
     const byCode = new Map(matchedForProgress.map((course) => [course.code, course]));
     return {
@@ -513,19 +452,19 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       suggested: curriculum.courses.filter((course) => !byCode.has(course.code) && (course.semesterList?.length
         ? course.semesterList.includes(semester)
         : course.semester > 0 && semester >= course.semester && semester <= (course.semesterEnd ?? course.semester))),
-      adjustable, graded,
+      adjustable,
       uncounted: matched.filter((course) => course.status === 'in_progress' && !adjustableIds.has(course.id)),
-      projected: whatIf(counted, values, policy),
+      projected: whatIf(projectionBasis, values, policy),
       required: requiredAverage(counted, target, policy),
       expected: values,
     };
-  }, [profile, record, matched, target, expected, curriculum, policy, published, precision, semester]);
+  }, [profile, record, matched, target, expected, localData, curriculum, policy, published, precision, semester]);
 
   async function saveScenario(targetId?: string) {
     setSaving(true);
     setScenarioMessage('');
     try {
-      const scenariosExpected = Object.fromEntries([...model.graded, ...model.adjustable]
+      const scenariosExpected = Object.fromEntries(model.adjustable
         .map((course) => [scenarioCourseID(course), model.expected[course.id]]));
       const id = targetId ?? scenarioId;
       const item = await api<ScenarioRecord>(id ? `/scenarios/${encodeURIComponent(id)}` : '/scenarios', {
@@ -551,9 +490,8 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
     setScenarioId(item.id);
     setScenarioName(item.name);
     setExpected(item.expected);
-    const scenarioCourses = [...model.graded, ...model.adjustable];
-    const changed = item.courseIds.some((id) => !scenarioCourses.some((course) => course.id === id || scenarioCourseID(course) === id));
-    const added = scenarioCourses.some((course) => !Object.hasOwn(item.expected, scenarioCourseID(course)));
+    const changed = item.courseIds.some((id) => !model.adjustable.some((course) => course.id === id || scenarioCourseID(course) === id));
+    const added = model.adjustable.some((course) => !Object.hasOwn(item.expected, scenarioCourseID(course)));
     setScenarioMessage(changed || (item.policyId || 'general') !== (published?.id ?? 'general')
       ? '课程或口径已变动，请查看当前推演'
       : added ? '原场景未设置的课程已使用默认预测分。' : '');
@@ -683,12 +621,10 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
           <WhatIfCard model={model} target={target}
             onSaveCurrent={() => { setScenarioId(''); setScenarioName(''); setScenarioMessage(''); setScenarioOpen(true); }}
             onExpected={(id, value) => {
-              const course = [...model.graded, ...model.adjustable].find((item) => item.id === id);
+              const course = model.adjustable.find((item) => item.id === id);
               if (course) setExpected((current) => ({ ...current, [scenarioCourseID(course)]: value }));
             }} />
         </div>
-
-        <WeightedAnalysisCard model={model} clauses={published?.clauses ?? []} />
 
         {published?.termCutoff || published?.gradeScale ? <SectionCard title="口径细节">
           {published.gradeScale ? <p className="text-sm">{published.gradeScale}</p> : null}

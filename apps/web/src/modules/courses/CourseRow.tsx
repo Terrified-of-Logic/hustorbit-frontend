@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { signed } from '@/lib/format';
 import { semesterLabel } from './CourseEditor';
-import { CREDIT_SOURCES } from './CourseResources';
 
 export const RESOURCE_LABEL = { evaluation: '课程评价', materials: '1037wiki 资料' } as const;
 export type Resource = { id: string; name: string; mode: keyof typeof RESOURCE_LABEL };
@@ -19,6 +18,7 @@ export type Resource = { id: string; name: string; mode: keyof typeof RESOURCE_L
 interface Actions {
   status: Binding['status'];
   removeManualCourse: (id: string) => Promise<void>;
+  dismissCourse: (id: string) => Promise<void>;
   confirmCatalogCredits: (id: string, credits: number) => Promise<void>;
   setExpectedScore: (id: string, value: number) => void;
   edit: (course: CourseRecord, trigger: HTMLButtonElement) => void;
@@ -33,7 +33,7 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
   const [error, setError] = useState('');
   const { syncedId, name } = course;
   const resources = syncedId && !syncedId.startsWith('manual-') && actions.status === 'connected';
-  const removable = course.source === 'manual' && !course.assumed;
+  const removable = true;
   const current = course.status === 'in_progress';
   const removeLabel = current ? '删除课程' : '删除成绩';
   const { personalization, consent } = useApp();
@@ -47,7 +47,8 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
     setBusy(true);
     setError('');
     try {
-      await actions.removeManualCourse(course.gradeId ?? course.id);
+      if (course.source === 'manual') await actions.removeManualCourse(course.gradeId ?? course.id);
+      else await actions.dismissCourse(course.id);
       setConfirm(false);
       actions.onDeleted(course);
     } catch (cause) { setError(describeError(cause)); }
@@ -88,8 +89,10 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
       </DropdownMenuContent>
     </DropdownMenu> : null}
     {confirm ? <ConfirmDialog open busy={busy} title={`${removeLabel} · ${name}？`}
-      description={(current ? '这门手动添加的在修课程将从课程列表、复习规划和加权推演中移除。'
-        : '将删除这条成绩并重新计算学分进度和加权。冰岩同步或培养方案推断的课程可能再次显示为未录成绩。')
+      description={(course.source === 'manual'
+        ? (current ? '这门手动添加的在修课程将从课程列表、复习规划和加权推演中移除。'
+          : '将删除这条成绩并重新计算学分进度和加权。冰岩同步或培养方案推断的课程可能再次显示为未录成绩。')
+        : '这门课将从课程列表、复习规划和加权推演中移除；冰岩同步的原始数据不受影响。')
         + '此操作不可撤销。' + (error ? `删除失败：${error}` : '')}
       confirmLabel={busy ? '删除中…' : error ? '重试删除' : removeLabel} onCancel={() => { if (!busy) setConfirm(false); }} onConfirm={() => void remove()} /> : null}
   </div>;
@@ -120,6 +123,7 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
   course: CourseRecord; actions: Actions; today: string; review?: ReviewItem; leverage?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const { localData } = useApp();
   const metadata = [course.instructor, semesterLabel(course.term), course.code].filter(Boolean).join(' · ');
   const category = course.extracurricular ? '课外必修' : course.categoryKnown === false ? '类别待核对' : course.category;
   const credits = course.credits > 0 ? <span className="shrink-0 font-medium whitespace-nowrap tabular">{course.credits} 学分</span>
@@ -167,11 +171,13 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
           <div className="space-y-1">
             <div className="flex flex-wrap items-baseline justify-between gap-1"><span className="text-base font-medium">预估分</span>
               <span className="meta-zh">仅保存在本机</span></div>
-            <ScoreControl label={`${course.name}的预估分`} value={course.expectedScore ?? DEFAULT_EXPECTED} integer
+            <ScoreControl label={`${course.name}的预估分`} value={localData.expected[course.id] ?? course.expectedScore ?? DEFAULT_EXPECTED} integer
               onChange={(value) => actions.setExpectedScore(course.id, value)} />
           </div>
-          {leverage > 0 ? <p className="text-sm text-ink-2">每提高 1 分，预计总加权 <span className="font-medium tabular">{signed(leverage / 10)}</span></p> : null}
-          {course.creditSource && CREDIT_SOURCES[course.creditSource] ? <p className="meta-zh">学分来源：{CREDIT_SOURCES[course.creditSource]}</p> : null}
+          {leverage > 0 ? <p className="text-sm text-ink-2">每提高
+            <span className="mx-1 text-base font-semibold tabular-nums text-ink">1</span>分，预计总加权
+            <span className="ml-1.5 text-base font-semibold tabular-nums" style={{ color: 'var(--academic)' }}>{signed(leverage / 10)}</span>
+          </p> : null}
         </> : course.creditCandidate !== undefined ? <ConfirmCredits course={course} actions={actions} />
           : <p className="text-sm text-ink-2">暂无匹配学分，录入成绩时可填写。</p>}
             <CourseActions course={course} actions={actions} />

@@ -349,6 +349,8 @@ function termDate(startDate: string | undefined, week: number, weekday: number) 
 export function useBingyan() {
   const app = useApp();
   const { feed, grades, profileRecord, localData, draftCourses, preferences } = app;
+  const dismissals = useResource<{ keys: string[] }>(app.api, app.account ? '/course-dismissals' : null, app.account?.id);
+  const dismissed = useMemo(() => new Set(dismissals.data?.keys ?? []), [dismissals.data]);
   const syncedCourses = useMemo(() => {
     const data = feed.data;
     if (!data) return [];
@@ -410,18 +412,25 @@ export function useBingyan() {
       semester: termSemester(course.term, profileRecord?.enrollmentYear),
     }));
     const old = localData.manualCourses.filter((course) => !drafts.some(({ id }) => id === course.id));
-    return [...synced, ...confirmed, ...drafts, ...old].map((course) => ({
-      ...course,
-      difficulty: preferences.data?.difficulty[course.id] ?? localData.difficulty[course.id] ?? course.difficulty,
-      expectedScore: localData.expected[course.id] ?? course.expectedScore,
-    }));
-  }, [grades.data, syncedCourses, localData, draftCourses.data, preferences.data, profileRecord?.enrollmentYear]);
+    return [...synced, ...confirmed, ...drafts, ...old]
+      .filter((course) => !dismissed.has(course.id))
+      .map((course) => ({
+        ...course,
+        difficulty: preferences.data?.difficulty[course.id] ?? localData.difficulty[course.id] ?? course.difficulty,
+        expectedScore: localData.expected[course.id] ?? course.expectedScore,
+      }));
+  }, [grades.data, syncedCourses, localData, draftCourses.data, preferences.data, profileRecord?.enrollmentYear, dismissed]);
   return {
     status: app.binding?.status ?? 'disconnected', keyMasked: app.binding?.keyMasked, updatedAt: app.binding?.updatedAt,
     bingyanCourses: syncedCourses, manualCourses: courses.filter((course) => course.source === 'manual'), courses,
     connect: (key: string) => app.connectBingyan(key), disconnect: () => app.connectBingyan(),
     bindingPending: app.bindingPending, addManualCourse: app.addManualCourse, saveGrade: app.saveGrade,
     removeManualCourse: app.removeManualCourse, setDifficulty: app.setDifficulty, setExpectedScore: app.setExpectedScore,
+    expectedScores: localData.expected,
+    async dismissCourse(courseId: string) {
+      await app.api('/course-dismissals', { method: 'POST', body: { key: courseId } });
+      dismissals.reload();
+    },
     async confirmCatalogCredits(courseId: string, value: number) {
       await app.api(`/courses/${encodeURIComponent(courseId)}/credits/confirm`, {
         method: 'POST', body: { source: 'catalog', value },

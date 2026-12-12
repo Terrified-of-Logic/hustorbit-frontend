@@ -92,11 +92,12 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
   const { target } = useSettings();
   const { today } = useData();
   const { record } = useProfile();
-  const { status, courses, feed, grades, draftCourses, removeManualCourse, setExpectedScore, confirmCatalogCredits } = useBingyan();
+  const { status, courses, feed, grades, draftCourses, removeManualCourse, dismissCourse, setExpectedScore, expectedScores, confirmCatalogCredits } = useBingyan();
   const { choices, details, items, selected, policy, curriculum, published, assigned, modules, policies, general, memberships, precision } = useAcademicCatalog();
   const enrollmentYear = record?.enrollmentYear;
   const { inProgress, completed, leverage, review, reviewById, weighted } = useMemo(() => {
-    const matched = matchCurriculum(courses, curriculum, assigned, modules, semesterOfEnrollment(enrollmentYear));
+    const matched = matchCurriculum(courses, curriculum, assigned, modules, semesterOfEnrollment(enrollmentYear))
+      .map((course) => ({ ...course, expectedScore: expectedScores[course.id] ?? course.expectedScore }));
     const eligible = policyRecords(matched, published, enrollmentYear);
     const review = reviewPriority(eligible, policy, { target });
     const display = matched.sort((a, b) => b.credits - a.credits);
@@ -107,7 +108,7 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
       reviewById: new Map(review.map((item) => [item.course.id, item])),
       weighted: weightedScore(eligible, policy).weighted,
     };
-  }, [courses, curriculum, assigned, modules, enrollmentYear, published, policy, target]);
+  }, [courses, curriculum, assigned, modules, enrollmentYear, published, policy, target, expectedScores]);
   const unresolved = inProgress.filter((course) => course.source === 'bingyan' && !course.credits && course.creditCandidate === undefined).length;
   const connected = status === 'connected';
   const loading = feed.loading || draftCourses.loading || grades.loading || choices.loading || details.loading;
@@ -218,7 +219,7 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
   }
 
   const actions = {
-    status, removeManualCourse, setExpectedScore, confirmCatalogCredits, edit,
+    status, removeManualCourse, dismissCourse, setExpectedScore, confirmCatalogCredits, edit,
     showResource(value: Resource, trigger: HTMLButtonElement) {
       sheetTrigger.current = trigger;
       setResource(value);
@@ -242,7 +243,7 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
     const list = current || !query ? all : all.filter((course) =>
       `${course.name} ${course.code} ${course.category}`.normalize('NFKC').toLowerCase().includes(query));
     return <section id={`courses-${kind}`}>
-      <SectionCard title={`${current ? '在修' : '已修'}课程 · ${list.length} 门`} accent="course"
+      <SectionCard title={`${current ? '在修' : '已修'}课程　${list.length} 门`} accent="course"
         actions={<Button size="sm" onClick={(event) => edit(kind, event.currentTarget)}>
           <span className="lg:hidden">添加课程</span><span className="hidden lg:inline">{current ? '添加课程' : '添加已修课程'}</span>
         </Button>}>

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RecognitionRules, clauseNumber } from '@/modules/competitions/RecognitionRules';
+import { WeightedAnalysisCard } from './WeightedAnalysis';
 
 interface RecommendationData {
   college: string;
@@ -166,6 +167,9 @@ export function RecommendationPage() {
     {rec.error ? <p role="alert">{rec.error} <Button size="sm" onClick={rec.reload}>重试</Button></p> : null}
     {rec.data ? <>
       {reference ? <p className="meta-zh">{rec.data.cohort} 届暂参照 {published?.cohort} 届细则，以本届正式公告为准。</p> : null}
+      {published ? <WeightedAnalysisCard
+        subtitle={`${published.college ?? rec.data.college} ${published.cohort ?? rec.data.cohort} 届推免细则`}
+        clauses={published.clauses ?? []} /> : null}
       <SectionCard title="竞赛与奖励加分" accent="academic" headerClassName="mb-2"
         actions={published?.rewardSource?.sourceUrl ? <a
           className="max-w-[20rem] text-right text-sm font-medium leading-5 text-ink-2 underline-offset-4 hover:underline"
