@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "biomod",
+  "edition_id": "biomod-catalog",
+  "name": "国际纳米生物分子设计大赛（BIOMOD）",
+  "edition": "BIOMOD 2026",
+  "level": "international",
+  "team_mode": "team",
+  "category": "生命科学",
+  "description": "国际大学生生物分子设计竞赛。2026 年 Jamboree 在蒙特雷科技大学克雷塔罗校区举办，并提供线上参与形式。",
+  "eligibility": "面向本科生队伍，先完成团队注册，再按赛事安排提交项目相关信息与办理参会注册。",
+  "topics": [
+    "生命科学"
+  ],
+  "aliases": [
+    "BIOMOD"
+  ],
+  "organizers": [
+    "BIOMOD 组委会"
+  ],
+  "tracks": [],
+  "sources": [
+    {
+      "id": "schedule-2026",
+      "title": "BIOMOD 2026 Team Registration and Schedule",
+      "publisher": "BIOMOD",
+      "url": "https://biomod.net/2026/04/15/biomod-2026-schedule.html",
+      "published_on": "2026-04-15"
+    },
+    {
+      "id": "eligibility",
+      "title": "BIOMOD Engineering Design Team",
+      "publisher": "University of British Columbia Engineering",
+      "url": "https://engineering.ubc.ca/engineering-design-teams/biomod"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "team-registration",
+      "stage": "团队注册",
+      "scope": "international",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "schedule-2026",
+      "opens_at": "2026-04-15",
+      "closes_at": "2026-06-01",
+      "deadline_note": "场地容量可能影响截止日期，按组委会更新。",
+      "registration_url": "https://molbot.org/ja/event-categories/biomod-event/18-biomod-2026-team"
+    },
+    {
+      "id": "jamboree",
+      "stage": "Jamboree 项目展示",
+      "scope": "international",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "schedule-2026",
+      "kind": "event",
+      "opens_at": "2026-11-20",
+      "closes_at": "2026-11-22"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "aero-2027-c20",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "核对附件 C 类所列奖级、计分条件及是否与同组项目合计。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · C20"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-c19",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「国际纳米生物分子设计大赛（BIOMOD）」。",
+        "核对附表该项目的奖项等级、语种及同届取最高奖项条件。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · C19"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-c19",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「国际纳米生物分子设计大赛（BIOMOD）」。",
+        "按该项奖级、成员排名及同项目取最高分规则审核，C 类上限 2 分。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · C19"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-c20",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按附件对应 C 类的奖项、个人或团体及同类取高规则核算。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · C20"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "civil-2027-1-56",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 56"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ],
+  "event_start": "2026-11-20",
+  "event_end": "2026-11-22"
+}

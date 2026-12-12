@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "huazhong-math-modeling",
+  "edition_id": "huazhong-math-modeling-catalog",
+  "name": "“华中杯”大学生数学建模挑战赛",
+  "edition": "2026 年（第 18 届）",
+  "level": "provincial",
+  "team_mode": "team",
+  "category": "数学与建模",
+  "description": "线上组队进行数学建模、求解与论文撰写。华中科技大学为本届协办高校之一。",
+  "eligibility": "参赛队按本科生组、专科生组选报，不同组选手按公告要求处理。同一选手限参加一队。",
+  "topics": [
+    "数学与建模"
+  ],
+  "aliases": [
+    "华中杯数模"
+  ],
+  "organizers": [
+    "湖北省工业与应用数学学会"
+  ],
+  "tracks": [
+    {
+      "id": "undergraduate",
+      "name": "本科生组"
+    },
+    {
+      "id": "vocational",
+      "name": "专科生组"
+    }
+  ],
+  "sources": [
+    {
+      "id": "first-circular",
+      "title": "第十八届“华中杯”大学生数学建模挑战赛竞赛通知（第一轮）",
+      "publisher": "湖北省工业与应用数学学会",
+      "url": "https://www.cmathc.org.cn/mcm/tz/405.html"
+    },
+    {
+      "id": "result-2026",
+      "title": "第十八届“华中杯”大学生数学建模挑战赛成绩公布",
+      "publisher": "竞赛组织委员会",
+      "url": "https://www.cmathc.org.cn/mcm/hjmd/534.html"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "registration",
+      "stage": "线上报名",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "first-circular",
+      "opens_at": "2026-03-10T12:00:00+08:00",
+      "closes_at": "2026-04-23T12:00:00+08:00",
+      "registration_url": "http://hzbmmc.com"
+    },
+    {
+      "id": "contest",
+      "stage": "线上建模与提交作品",
+      "scope": "national",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "first-circular",
+      "kind": "event",
+      "opens_at": "2026-04-23T18:00:00+08:00",
+      "closes_at": "2026-04-26T20:00:00+08:00"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "economics-2027-c58",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「“华中杯”数学建模挑战赛」。",
+        "按该项奖级、成员排名及同项目取最高分规则审核，C 类上限 2 分。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · C58"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "civil-2027-1-99",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 99"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ],
+  "event_start": "2026-04-23",
+  "event_end": "2026-04-26"
+}

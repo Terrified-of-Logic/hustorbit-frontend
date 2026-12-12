@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "cncee",
+  "edition_id": "cncee-2027",
+  "name": "全国大学生能源经济学术创意大赛",
+  "edition": "第十三届（2026—2027 年）",
+  "edition_year": 2027,
+  "level": "national",
+  "team_mode": "either",
+  "category": "经管与能源",
+  "tracks": [
+    {
+      "id": "undergraduate",
+      "name": "本科生组"
+    },
+    {
+      "id": "graduate",
+      "name": "研究生组"
+    }
+  ],
+  "description": "围绕能源经济、绿色低碳发展等问题开展研究或完成应用作品。全国统一先报名，再提交作品。",
+  "eligibility": "全日制在读本科生、硕士生、博士生可参加。全体成员均为本科生的项目报本科生组，含研究生的项目报研究生组；境外高校学生须依托国内高校报名。每个项目 1 至 4 人。",
+  "aliases": [
+    "能源经济大赛",
+    "CNCEE"
+  ],
+  "organizers": [
+    "中国优选法统筹法与经济数学研究会"
+  ],
+  "topics": [
+    "能源经济",
+    "绿色低碳",
+    "经济研究"
+  ],
+  "sources": [
+    {
+      "id": "official",
+      "title": "关于举办第十三届全国大学生能源经济学术创意大赛的通知（第1号）",
+      "publisher": "全国大学生能源经济学术创意大赛组委会",
+      "url": "https://energy.qibebt.ac.cn/eneco/contribution/index.html#/newsDetail?id=982d8290-d469-11f1-9175-7b297bcc3d39"
+    },
+    {
+      "id": "university-schedule",
+      "title": "第十三届能源经济大赛报名与赛程",
+      "publisher": "北京化工大学经济管理学院",
+      "url": "https://sem.buct.edu.cn/2026/1201/c10347a224915/page.htm",
+      "published_on": "2026-12-01"
+    },
+    {
+      "id": "eligibility",
+      "title": "第十三届能源经济大赛参赛通知",
+      "publisher": "东华大学教务处",
+      "url": "https://jw.dhu.edu.cn/2026/1103/c22080a384086/page.htm",
+      "published_on": "2026-11-03"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    }
+  ],
+  "windows": [
+    {
+      "id": "registration",
+      "stage": "全国系统报名",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "opens_at": "2026-11-17",
+      "closes_at": "2026-12-16",
+      "registration_url": "https://energy.qibebt.ac.cn/eneco/contribution/index.html#/index",
+      "source_id": "university-schedule"
+    },
+    {
+      "id": "submission",
+      "stage": "已报名项目提交作品",
+      "scope": "national",
+      "entry": false,
+      "verification": "verified",
+      "kind": "submission",
+      "opens_at": "2027-02-22",
+      "closes_at": "2027-03-13",
+      "source_id": "university-schedule"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "foreign-2027-b72",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生能源经济学术创意大赛」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B72"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b73",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生能源经济学术创意大赛」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B73"
+      },
+      "publishedYear": 2026
+    }
+  ],
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ]
+}

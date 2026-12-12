@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "red-dot",
+  "edition_id": "red-dot-catalog",
+  "name": "红点设计大赛",
+  "edition": "Red Dot Award: Design Concept 2027",
+  "level": "international",
+  "team_mode": "unknown",
+  "category": "设计与艺术",
+  "description": "红点设计概念奖例行征集概念设计。学生及青年设计师可按 Next Gen 类别申报；本条赛程适用于设计概念奖。",
+  "eligibility": "Next Gen 面向学生及未满 30 岁的独立设计师，项目的全部设计人员须符合主办方年龄要求。Professional 类按其规则。",
+  "topics": [
+    "设计与艺术"
+  ],
+  "aliases": [
+    "红点奖",
+    "Red Dot",
+    "Red Dot Design Concept"
+  ],
+  "organizers": [
+    "Red Dot"
+  ],
+  "tracks": [
+    {
+      "id": "professional",
+      "name": "Professional"
+    },
+    {
+      "id": "next-gen",
+      "name": "Next Gen"
+    }
+  ],
+  "sources": [
+    {
+      "id": "participation-2027",
+      "title": "Red Dot Award: Design Concept 2027 participation rules",
+      "publisher": "Red Dot",
+      "url": "https://www.red-dot.org/design-concept/participate"
+    },
+    {
+      "id": "early-bird-2027",
+      "title": "Red Dot Award: Design Concept 2027 submissions",
+      "publisher": "Red Dot",
+      "url": "https://www.red-dot.org/design-concept"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "dates-2027",
+      "title": "Red Dot Award: Design Concept 2027 dates and fees",
+      "publisher": "Red Dot",
+      "url": "https://www.red-dot.org/design-concept/dates-fees"
+    }
+  ],
+  "windows": [
+    {
+      "id": "early-bird",
+      "stage": "早鸟作品提交",
+      "scope": "international",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "early-bird-2027",
+      "kind": "submission",
+      "opens_at": "2026-12-01",
+      "closes_at": "2027-01-20",
+      "registration_url": "https://www.red-dot.org/design-concept/participate"
+    },
+    {
+      "id": "standard",
+      "stage": "常规作品提交",
+      "scope": "international",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "dates-2027",
+      "kind": "submission",
+      "opens_at": "2027-01-21",
+      "closes_at": "2027-03-17",
+      "registration_url": "https://www.red-dot.org/design-concept/participate"
+    },
+    {
+      "id": "late",
+      "stage": "延后作品提交",
+      "scope": "international",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "dates-2027",
+      "kind": "submission",
+      "opens_at": "2027-03-18",
+      "closes_at": "2027-04-28",
+      "registration_url": "https://www.red-dot.org/design-concept/participate"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "aero-2027-c27",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "核对附件 C 类所列奖级、计分条件及是否与同组项目合计。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · C27"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-c25",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「红点（Reddot）设计大赛（国际级）」。",
+        "核对附表该项目的奖项等级、语种及同届取最高奖项条件。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · C25"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-c26",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「红点（Reddot）设计大赛（国际级）」。",
+        "按该项奖级、成员排名及同项目取最高分规则审核，C 类上限 2 分。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · C26"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-c28",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按附件对应 C 类的奖项、个人或团体及同类取高规则核算。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · C28"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "civil-2027-1-63",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 63"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    },
+    {
+      "id": "civil-2027-2-50",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按水利工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 2 · 50"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "水利水电工程"
+      ]
+    }
+  ],
+  "edition_year": 2027
+}

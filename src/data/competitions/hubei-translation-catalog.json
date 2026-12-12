@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "hubei-translation",
+  "edition_id": "hubei-translation-catalog",
+  "name": "湖北省翻译大赛",
+  "edition": "2026 年（第 33 届）",
+  "level": "provincial",
+  "team_mode": "individual",
+  "category": "外国语言与文化",
+  "description": "省级个人翻译比赛，包含英语笔译、英语口译及非通用语种组。部分组别先初赛后决赛。",
+  "eligibility": "华科英语及其他专业的在读本科生分别按专业英语 A 组、非专业英语 A 组等条件参赛。日语、法语、俄语按非通用语种组的专业和学籍条件执行。",
+  "topics": [
+    "外国语言与文化"
+  ],
+  "aliases": [],
+  "organizers": [
+    "湖北省翻译工作者协会",
+    "湖北省外事翻译中心"
+  ],
+  "tracks": [
+    {
+      "id": "translation",
+      "name": "英语笔译"
+    },
+    {
+      "id": "interpreting",
+      "name": "英语口译"
+    },
+    {
+      "id": "other-languages",
+      "name": "非通用语种组"
+    }
+  ],
+  "sources": [
+    {
+      "id": "notice-2026",
+      "title": "第三十三届湖北省翻译大赛通知",
+      "publisher": "武汉学院外国语学院",
+      "url": "https://wy.whxy.edu.cn/info/1015/9806.htm"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "registration",
+      "stage": "湖北赛区个人报名",
+      "scope": "provincial",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "opens_at": "2026-09-20",
+      "closes_at": "2026-11-20",
+      "registration_url": "https://wy.whxy.edu.cn/info/1015/9806.htm"
+    },
+    {
+      "id": "english-interpreting-final",
+      "stage": "英语口译决赛",
+      "scope": "provincial",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "kind": "event",
+      "track_id": "interpreting",
+      "opens_at": "2026-12-26",
+      "closes_at": "2026-12-26"
+    },
+    {
+      "id": "english-translation-final",
+      "stage": "英语笔译 A 组及 B 组决赛",
+      "scope": "provincial",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "kind": "event",
+      "track_id": "translation",
+      "opens_at": "2026-12-27",
+      "closes_at": "2026-12-27"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "civil-2027-1-114",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 114"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    },
+    {
+      "id": "civil-2027-2-75",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按水利工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 2 · 75"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "水利水电工程"
+      ]
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ],
+  "event_start": "2026-11-28",
+  "event_end": "2026-12-27"
+}

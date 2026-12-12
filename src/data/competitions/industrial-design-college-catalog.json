@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "industrial-design-college",
+  "edition_id": "industrial-design-college-catalog",
+  "name": "全国大学生工业设计大赛",
+  "edition": "2026 年（第 8 届）",
+  "level": "national",
+  "team_mode": "team",
+  "category": "设计与艺术",
+  "description": "围绕工业设计、产品设计及相关方向提交作品，先经分赛区评选，再进入全国总赛区复评和终评。",
+  "eligibility": "普通高校全日制在读本科生、研究生及高职高专学生可报名。鼓励跨专业组队，报名表由学校盖章并汇总。",
+  "topics": [
+    "设计与艺术"
+  ],
+  "aliases": [],
+  "organizers": [
+    "全国工业设计一流专业建设协同创新平台",
+    "广东省本科高校工业设计专业教学指导委员会"
+  ],
+  "tracks": [],
+  "sources": [
+    {
+      "id": "notice-2026",
+      "title": "2026 年第八届全国大学生工业设计大赛报名通知",
+      "publisher": "中国民用航空飞行学院教务处",
+      "url": "https://www.cafuc.edu.cn/jwcx/info/1021/1774.htm",
+      "published_on": "2026-05-28"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    }
+  ],
+  "windows": [
+    {
+      "id": "registration",
+      "stage": "官网报名及作品提交",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "kind": "submission",
+      "opens_at": "2026-05-26",
+      "closes_at": "2026-06-30",
+      "registration_url": "https://www.cuidc.net/"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "foreign-2027-b62",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生工业设计大赛」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B62"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b63",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生工业设计大赛」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B63"
+      },
+      "publishedYear": 2026
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ]
+}

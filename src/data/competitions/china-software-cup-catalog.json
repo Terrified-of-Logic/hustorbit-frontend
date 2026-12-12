@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "china-software-cup",
+  "edition_id": "china-software-cup-catalog",
+  "name": "“中国软件杯”大学生软件设计大赛",
+  "edition": "2026 年（第 15 届）",
+  "level": "national",
+  "team_mode": "team",
+  "category": "计算机与信息技术",
+  "description": "依据组委会发布的赛题开发软件作品。已核实第十五届 A 组和信息技术应用创新专项的高校组织通知。",
+  "eligibility": "已核实赛项接受在赛程期间具备全日制学籍的本科生和研究生组队。各组细则及华科参赛流程以当届章程和校内通知为准。",
+  "topics": [
+    "计算机与信息技术"
+  ],
+  "aliases": [
+    "中国软件杯"
+  ],
+  "organizers": [
+    "“中国软件杯”大学生软件设计大赛组委会"
+  ],
+  "tracks": [
+    {
+      "id": "a",
+      "name": "A 组"
+    },
+    {
+      "id": "it-innovation",
+      "name": "信息技术应用创新专项"
+    }
+  ],
+  "sources": [
+    {
+      "id": "university-notice",
+      "title": "第十五届“中国软件杯”大学生软件设计大赛校赛通知",
+      "publisher": "成都信息工程大学",
+      "url": "https://www.cuit.edu.cn/info/1006/16577.htm"
+    },
+    {
+      "id": "cs-rules-2027",
+      "title": "2027 届推荐免试攻读硕士研究生工作方案及加分细则",
+      "publisher": "华中科技大学计算机科学与技术学院",
+      "url": "https://cs.hust.edu.cn/info/1438/6139.htm"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [],
+  "recognitions": [
+    {
+      "id": "cs-2027-b5",
+      "college": "计算机科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国一、二、三等奖依次为 4、2、1 分，省级一、二等奖依次为 0.8、0.5 分。",
+        "其他学校队伍名义参赛的奖励不计入。最终计分以计算机学院审核为准。"
+      ],
+      "clause": {
+        "sourceId": "cs-rules-2027",
+        "section": "计算机学院奖励加分表 · B5"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "aero-2027-b34",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国团体一等奖或金奖前 3 位计 2 分、其余成员 1.5 分，团体二、三等奖计 1.5、1 分。个人奖一、二、三等奖计 2、1.5、1 分。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · B34"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-b40",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「“中国软件杯”大学生软件设计大赛」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B40"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b39",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「“中国软件杯”大学生软件设计大赛」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B39"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-b34",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "集体奖仅纳入全国一等奖或金奖排名前 3 位，个人奖限全国一等奖或金奖。具体分值按附件 1 与团队办法核定。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · B34"
+      },
+      "publishedYear": 2026
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "hubei-physics-experiment-innovation",
+  "edition_id": "hubei-physics-experiment-innovation-catalog",
+  "name": "湖北省大学生物理实验创新设计竞赛",
+  "edition": "2026 年（第 12 届）",
+  "level": "provincial",
+  "team_mode": "team",
+  "category": "物理与力学",
+  "description": "湖北省高校学生通过实验设计、制作或讲课展示物理实验能力。学校负责报名组织和资格审查。",
+  "eligibility": "参赛对象为湖北省高校 2026 年秋季学期在籍的全日制普通本专科生。作品及历史获奖限制按当届通知。",
+  "topics": [
+    "物理与力学"
+  ],
+  "aliases": [],
+  "organizers": [
+    "湖北省大学生物理实验创新设计竞赛组委会"
+  ],
+  "tracks": [],
+  "sources": [
+    {
+      "id": "first-circular",
+      "title": "第十二届湖北省大学生物理实验创新设计竞赛第一轮通知",
+      "publisher": "湖北省大学生物理实验创新设计竞赛组委会（江汉大学转载）",
+      "url": "https://jwzx.jhun.edu.cn/_upload/article/files/7e/a9/21777a99497ca438a70903cb1c6f/eb9d3be2-067b-444d-9ea7-90dd66695f0a.pdf"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "final-report",
+      "title": "第十二届湖北省大学生物理实验创新设计竞赛决赛报道",
+      "publisher": "武汉晴川学院实验室管理中心",
+      "url": "https://lab.qcuwh.edu.cn/info/1049/2022.htm"
+    }
+  ],
+  "windows": [
+    {
+      "id": "final",
+      "stage": "湖北省赛决赛",
+      "scope": "provincial",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "final-report",
+      "kind": "event",
+      "opens_at": "2026-08-24",
+      "closes_at": "2026-08-26"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "aero-2027-c48",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "核对附件 C 类所列奖级、计分条件及是否与同组项目合计。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · C48"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-c60",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「湖北省大学生物理实验创新设计竞赛」。",
+        "核对附表该项目的奖项等级、语种及同届取最高奖项条件。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · C60"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-c49",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「湖北省大学生物理实验创新设计竞赛」。",
+        "按该项奖级、成员排名及同项目取最高分规则审核，C 类上限 2 分。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · C49"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-c49",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按附件对应 C 类的奖项、个人或团体及同类取高规则核算。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · C49"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "civil-2027-1-103",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 103"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    },
+    {
+      "id": "civil-2027-2-69",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按水利工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 2 · 69"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "水利水电工程"
+      ]
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ],
+  "event_start": "2026-08-24",
+  "event_end": "2026-08-26"
+}

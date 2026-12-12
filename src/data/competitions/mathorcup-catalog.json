@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "mathorcup",
+  "edition_id": "mathorcup-catalog",
+  "name": "MathorCup 数学应用挑战赛",
+  "edition": "2026 年（第 16 届）",
+  "level": "national",
+  "team_mode": "team",
+  "category": "数学与建模",
+  "description": "面向高校学生的数学应用与建模竞赛，参赛队根据赛题提交建模论文。",
+  "eligibility": "全日制高校在校学生可组队参加，按队内最高学籍选择本科生、专科生或研究生组。",
+  "topics": [
+    "数学与建模"
+  ],
+  "aliases": [
+    "MathorCup",
+    "MathorCup 高校数学建模挑战赛"
+  ],
+  "organizers": [
+    "中国优选法统筹法与经济数学研究会"
+  ],
+  "tracks": [
+    {
+      "id": "undergraduate",
+      "name": "本科生组"
+    },
+    {
+      "id": "vocational",
+      "name": "专科生组"
+    },
+    {
+      "id": "graduate",
+      "name": "研究生组"
+    }
+  ],
+  "sources": [
+    {
+      "id": "university-notice",
+      "title": "2026 年第十六届 MathorCup 数学应用挑战赛报名通知",
+      "publisher": "许昌学院数理学院",
+      "url": "https://shuxue.xcu.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbnewsid=12486&wbtreeid=1087"
+    },
+    {
+      "id": "official-platform",
+      "title": "2026 年第十六届 MathorCup 数学应用挑战赛",
+      "publisher": "MathorCup 数学应用挑战赛组委会（赛氪）",
+      "url": "https://sta.saikr.com/mathorcup2026"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "contest",
+      "stage": "线上竞赛",
+      "scope": "national",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "university-notice",
+      "kind": "event",
+      "opens_at": "2026-04-17T08:00:00+08:00",
+      "closes_at": "2026-04-21T09:00:00+08:00"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "civil-2027-1-72",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 72"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    },
+    {
+      "id": "civil-2027-2-33",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按水利工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 2 · 33"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "水利水电工程"
+      ]
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ],
+  "event_start": "2026-04-17",
+  "event_end": "2026-04-21"
+}

@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "lanqiao-cup",
+  "edition_id": "lanqiao-cup-2027",
+  "name": "蓝桥杯全国大学生软件和信息技术大赛",
+  "edition": "第十八届（2026—2027 年）",
+  "edition_year": 2027,
+  "level": "national",
+  "team_mode": "either",
+  "category": "计算机与信息技术",
+  "tracks": [
+    {
+      "id": "technical",
+      "name": "软件、电子、人工智能与鸿蒙应用开发"
+    },
+    {
+      "id": "design",
+      "name": "视觉艺术设计与数字科技创新"
+    },
+    {
+      "id": "visual-ip",
+      "name": "赛事主视觉与 IP 文创设计"
+    },
+    {
+      "id": "ai-application",
+      "name": "“人工智能+”多学科创新应用"
+    }
+  ],
+  "description": "覆盖组委会报名说明已公布时间的技术、设计和专项赛项，各赛项的报名窗口分别记录。",
+  "eligibility": "在校大学生按赛项及组别要求报名。部分赛项个人参赛，部分赛项允许组队。",
+  "aliases": [
+    "蓝桥杯",
+    "Lanqiao Cup"
+  ],
+  "organizers": [
+    "蓝桥杯大赛组委会"
+  ],
+  "topics": [
+    "程序设计",
+    "电子设计",
+    "人工智能",
+    "数字设计"
+  ],
+  "sources": [
+    {
+      "id": "official",
+      "title": "第十八届蓝桥杯报名费及报名时间说明",
+      "publisher": "蓝桥杯大赛组委会",
+      "url": "https://x-static.lanqiao.cn/upload/202611/courseimg/1e554b54-a50b-449c-a984-809dcad24f80.pdf"
+    },
+    {
+      "id": "university-notice",
+      "title": "第十八届蓝桥杯参赛通知",
+      "publisher": "上海海事大学教务处",
+      "url": "https://jwc.shmtu.edu.cn/2026/1127/c8546a334252/page.htm",
+      "published_on": "2026-11-27"
+    },
+    {
+      "id": "cs-rules-2027",
+      "title": "2027 届推荐免试攻读硕士研究生工作方案及加分细则",
+      "publisher": "华中科技大学计算机科学与技术学院",
+      "url": "https://cs.hust.edu.cn/info/1438/6139.htm"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "technical-registration",
+      "stage": "技术赛项省赛或全国选拔赛报名",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "track_id": "technical",
+      "opens_at": "2026-10-08T10:00:00+08:00",
+      "closes_at": "2026-12-18T14:00:00+08:00",
+      "registration_url": "https://dasai.lanqiao.cn/",
+      "source_id": "official"
+    },
+    {
+      "id": "design-registration",
+      "stage": "设计赛项报名与投稿",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "track_id": "design",
+      "opens_at": "2026-10-08T10:00:00+08:00",
+      "closes_at": "2027-04-26T14:00:00+08:00",
+      "registration_url": "https://dasai.lanqiao.cn/",
+      "source_id": "official"
+    },
+    {
+      "id": "visual-ip-registration",
+      "stage": "大赛主视觉与 IP 文创设计报名与投稿",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "track_id": "visual-ip",
+      "opens_at": "2026-09-08T14:00:00+08:00",
+      "closes_at": "2026-11-30T14:00:00+08:00",
+      "registration_url": "https://dasai.lanqiao.cn/",
+      "source_id": "official"
+    },
+    {
+      "id": "ai-application-registration",
+      "stage": "“人工智能+”应用赛项报名与投稿",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "track_id": "ai-application",
+      "opens_at": "2026-11-20T10:00:00+08:00",
+      "closes_at": "2027-04-26T14:00:00+08:00",
+      "registration_url": "https://dasai.lanqiao.cn/",
+      "source_id": "official"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "cs-2027-b3",
+      "college": "计算机科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国一、二、三等奖依次为 4、2、1 分，省级一、二等奖依次为 0.8、0.5 分。可累计不同赛道的分数，软件赛内部不同赛道之间只计一项。",
+        "其他学校队伍名义参赛的奖励不计入。最终计分以计算机学院审核为准。"
+      ],
+      "clause": {
+        "sourceId": "cs-rules-2027",
+        "section": "计算机学院奖励加分表 · B3"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "aero-2027-b32",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国团体一等奖或金奖前 3 位计 2 分、其余成员 1.5 分，团体二、三等奖计 1.5、1 分。个人奖一、二、三等奖计 2、1.5、1 分。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · B32"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-b28",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「蓝桥杯全国软件和信息技术专业人才大赛」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B28"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b27",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「蓝桥杯全国软件和信息技术专业人才大赛」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B27"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-b32",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "集体奖仅纳入全国一等奖或金奖排名前 3 位，个人奖限全国一等奖或金奖。具体分值按附件 1 与团队办法核定。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · B32"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "civil-2027-1-35",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 35"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    },
+    {
+      "id": "civil-2027-2-13",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按水利工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 2 · 13"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "水利水电工程"
+      ]
+    }
+  ],
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ]
+}

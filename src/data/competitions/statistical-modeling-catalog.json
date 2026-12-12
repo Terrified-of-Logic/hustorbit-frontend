@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "statistical-modeling",
+  "edition_id": "statistical-modeling-catalog",
+  "name": "全国大学生统计建模大赛",
+  "edition": "2026 年（第 12 届）",
+  "level": "national",
+  "team_mode": "team",
+  "category": "数学与建模",
+  "description": "各组围绕年度主题自拟题目、提交统计建模论文，经校内选拔推荐、省赛及全国评审。",
+  "eligibility": "全日制在校本科生及研究生均可参加，专业不限。本科组与研究生组分别组队；每队同校 3 人，配 1 名指导老师。",
+  "topics": [
+    "数学与建模"
+  ],
+  "aliases": [
+    "统计建模大赛",
+    "统模"
+  ],
+  "organizers": [
+    "中国统计教育学会"
+  ],
+  "tracks": [
+    {
+      "id": "undergraduate",
+      "name": "本科生组"
+    },
+    {
+      "id": "graduate",
+      "name": "研究生组"
+    }
+  ],
+  "sources": [
+    {
+      "id": "notice-2026",
+      "title": "关于举办 2026 年（第十二届）全国大学生统计建模大赛的通知",
+      "publisher": "中国统计教育学会",
+      "url": "https://www.cmathc.org.cn/tjjmds/news/412.html"
+    },
+    {
+      "id": "cs-rules-2027",
+      "title": "2027 届推荐免试攻读硕士研究生工作方案及加分细则",
+      "publisher": "华中科技大学计算机科学与技术学院",
+      "url": "https://cs.hust.edu.cn/info/1438/6139.htm"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "civil-rules-2027",
+      "title": "2027 届土木与水利工程学院推免奖励细则",
+      "publisher": "华中科技大学土木与水利工程学院",
+      "url": "https://civil.hust.edu.cn/info/1323/18364.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "hust-results",
+      "title": "华科在第十二届全国大学生统计建模大赛的成绩",
+      "publisher": "华中科技大学国家精密重力测量科学中心",
+      "url": "https://ngl.hust.edu.cn/info/1561/7280.htm"
+    }
+  ],
+  "windows": [
+    {
+      "id": "campus-selection",
+      "stage": "学校选拔与推荐",
+      "scope": "campus",
+      "entry": true,
+      "verification": "unconfirmed",
+      "source_id": "notice-2026",
+      "deadline_note": "全国通知要求学校于 5 月 17 日前推荐，各校报名截止可早于推荐截止。"
+    },
+    {
+      "id": "provincial-nomination",
+      "stage": "学校推荐队伍填报省赛资料",
+      "scope": "provincial",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "kind": "submission",
+      "closes_at": "2026-05-17",
+      "registration_url": "https://tjjmds.ai-learning.net/"
+    },
+    {
+      "id": "national-final",
+      "stage": "全国总决赛",
+      "scope": "national",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "hust-results",
+      "kind": "event",
+      "opens_at": "2026-08-17",
+      "closes_at": "2026-08-19"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "cs-2027-b41",
+      "college": "计算机科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国一、二、三等奖依次为 4、2、1 分，省级一、二等奖依次为 0.8、0.5 分。",
+        "其他学校队伍名义参赛的奖励不计入。最终计分以计算机学院审核为准。"
+      ],
+      "clause": {
+        "sourceId": "cs-rules-2027",
+        "section": "计算机学院奖励加分表 · B41"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-b71",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生统计建模大赛」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B71"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b72",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生统计建模大赛」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B72"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "civil-2027-1-75",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按土木工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 1 · 75"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "土木工程"
+      ]
+    },
+    {
+      "id": "civil-2027-2-36",
+      "college": "土木与水利工程学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "按水利工程学科附录中的赛事档位、奖级和同项目取高规则审核。"
+      ],
+      "clause": {
+        "sourceId": "civil-rules-2027",
+        "section": "土木与水利工程学院附件 3 附录 2 · 36"
+      },
+      "publishedYear": 2026,
+      "majors": [
+        "水利水电工程"
+      ]
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ],
+  "event_start": "2026-08-17",
+  "event_end": "2026-08-19",
+  "awards": [
+    {
+      "name": "全国总决赛研究生组二等奖",
+      "source_id": "hust-results",
+      "track_id": "graduate"
+    }
+  ]
+}

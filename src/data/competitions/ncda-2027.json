@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "ncda",
+  "edition_id": "ncda-2027",
+  "name": "未来设计师·全国高校数字艺术设计大赛",
+  "edition": "第十五届（2027 年）",
+  "edition_year": 2027,
+  "level": "national",
+  "team_mode": "unknown",
+  "category": "设计与艺术",
+  "tracks": [
+    {
+      "id": "open-topic",
+      "name": "非命题赛道"
+    }
+  ],
+  "description": "本条覆盖非命题赛道的两个学生作品征集单元。各专项主题另有各自公告。",
+  "eligibility": "普通高校在读本专科生、研究生和在华留学生可参赛。由院系统一组织注册，学生绑定单位 ID 创作并提交作品。",
+  "aliases": [
+    "未来设计师",
+    "NCDA",
+    "全国高校数字艺术设计大赛"
+  ],
+  "organizers": [
+    "未来设计师·NCDA 大赛组委会"
+  ],
+  "topics": [
+    "数字艺术",
+    "视觉传达",
+    "设计"
+  ],
+  "sources": [
+    {
+      "id": "rules",
+      "title": "第十五届 NCDA 竞赛办法",
+      "publisher": "未来设计师·NCDA 大赛组委会",
+      "url": "https://ncda.org.cn/dsjs/dssz/"
+    },
+    {
+      "id": "submission-guide",
+      "title": "第十五届 NCDA 参赛流程与上传节点",
+      "publisher": "未来设计师·NCDA 大赛组委会",
+      "url": "https://www.ncda.org.cn/dsjs/tjgg/"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "first-unit-entry",
+      "stage": "非命题第一单元学生投稿",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "track_id": "open-topic",
+      "kind": "submission",
+      "closes_at": "2027-05-06T00:00:00+08:00",
+      "deadline_note": "参赛流程写为 5 月 5 日 24 点。学生先向所属院系获取参赛 ID。",
+      "registration_url": "https://www.fd.show/",
+      "source_id": "submission-guide"
+    },
+    {
+      "id": "second-unit-entry",
+      "stage": "非命题第二单元学生投稿",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "track_id": "open-topic",
+      "kind": "submission",
+      "closes_at": "2027-06-21T00:00:00+08:00",
+      "deadline_note": "参赛流程写为 6 月 20 日 24 点。学生先向所属院系获取参赛 ID。",
+      "registration_url": "https://www.fd.show/",
+      "source_id": "submission-guide"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "aero-2027-b36",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国团体一等奖或金奖前 3 位计 2 分、其余成员 1.5 分，团体二、三等奖计 1.5、1 分。个人奖一、二、三等奖计 2、1.5、1 分。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · B36"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-b35",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「未来设计师全国高校数字艺术设计大赛（含未来设计师·国际创新设计大赛）」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B35"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b34",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「未来设计师全国高校数字艺术设计大赛（含未来设计师·国际创新设计大赛）」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B34"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-b36",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "集体奖仅纳入全国一等奖或金奖排名前 3 位，个人奖限全国一等奖或金奖。具体分值按附件 1 与团队办法核定。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · B36"
+      },
+      "publishedYear": 2026
+    }
+  ],
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ]
+}

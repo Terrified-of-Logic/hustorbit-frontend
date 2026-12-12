@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "publication_status": "published",
+  "verified_on": "2026-12-12",
+  "competition_id": "chemical-design",
+  "edition_id": "chemical-design-catalog",
+  "name": "全国大学生化工设计竞赛",
+  "edition": "2026 年（第 20 届）",
+  "level": "national",
+  "team_mode": "team",
+  "category": "化学与化工",
+  "description": "各队按年度任务书完成化工工程设计作品，经赛区预赛和决赛选拔，国赛由宁夏大学承办。",
+  "eligibility": "全日制在校本科生参加，每队由同校 5 名学生组成，可跨学科组队，每人只可参加 1 支队伍。",
+  "topics": [
+    "化学与化工"
+  ],
+  "aliases": [
+    "全国大学生化工设计竞赛",
+    "天正设计杯"
+  ],
+  "organizers": [
+    "中国化工学会",
+    "中国化工教育协会"
+  ],
+  "tracks": [],
+  "sources": [
+    {
+      "id": "notice-2026",
+      "title": "2026 年“天正设计杯”第二十届全国大学生化工设计竞赛通知",
+      "publisher": "全国大学生化工设计竞赛组委会",
+      "url": "https://iche.zju.edu.cn/a/sstz/1656.html"
+    },
+    {
+      "id": "aero-rules-2027",
+      "title": "2027 届推免奖励项目加分标准",
+      "publisher": "华中科技大学航空航天学院",
+      "url": "https://ae.hust.edu.cn/info/1079/4206.htm",
+      "published_on": "2026-09-07"
+    },
+    {
+      "id": "foreign-rules-2027",
+      "title": "外国语学院 2027 届推免奖励加分项目汇总表",
+      "publisher": "华中科技大学外国语学院",
+      "url": "https://sfl.hust.edu.cn/info/1028/8352.htm",
+      "published_on": "2026-09-13"
+    },
+    {
+      "id": "economics-rules-2027",
+      "title": "经济学院 2027 届奖励加分明细表",
+      "publisher": "华中科技大学经济学院",
+      "url": "https://eco.hust.edu.cn/info/1004/13335.htm",
+      "published_on": "2026-09-08"
+    },
+    {
+      "id": "life-rules-2027",
+      "title": "生命科学与技术学院本科生免试攻读研究生奖励加分细则",
+      "publisher": "华中科技大学生命科学与技术学院",
+      "url": "https://life.hust.edu.cn/info/1849/12636.htm",
+      "published_on": "2026-09-13"
+    }
+  ],
+  "windows": [
+    {
+      "id": "national-registration",
+      "stage": "团队系统报名",
+      "scope": "national",
+      "entry": true,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "opens_at": "2026-03-01",
+      "closes_at": "2026-03-31",
+      "registration_url": "https://iche.zju.edu.cn/"
+    },
+    {
+      "id": "first-submission",
+      "stage": "预赛作品提交",
+      "scope": "national",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "kind": "submission",
+      "closes_at": "2026-07-15",
+      "deadline_note": "公告使用 7 月 15 日前，具体提交以该届指南为准。"
+    },
+    {
+      "id": "roster-confirmation",
+      "stage": "确认队员和指导老师",
+      "scope": "national",
+      "entry": false,
+      "verification": "verified",
+      "source_id": "notice-2026",
+      "kind": "submission",
+      "opens_at": "2026-07-01",
+      "closes_at": "2026-07-31"
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "aero-2027-b22",
+      "college": "航空航天学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "全国团体一等奖或金奖前 3 位计 2 分、其余成员 1.5 分，团体二、三等奖计 1.5、1 分。个人奖一、二、三等奖计 2、1.5、1 分。"
+      ],
+      "clause": {
+        "sourceId": "aero-rules-2027",
+        "section": "航空航天学院附件 1 · B22"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "foreign-2027-b18",
+      "college": "外国语学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生化工设计竞赛」。",
+        "核对表中对应赛项、奖级、队内排名及合并计分说明。"
+      ],
+      "clause": {
+        "sourceId": "foreign-rules-2027",
+        "section": "外国语学院附件 3 · B18"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "economics-2027-b17",
+      "college": "经济学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "原表列名为「全国大学生化工设计竞赛」。",
+        "附件 B 类核对全国一等奖或金奖与成员条件。其他奖级、名次同时查 C 类第 1 项。"
+      ],
+      "clause": {
+        "sourceId": "economics-rules-2027",
+        "section": "经济学院附件 3 · B17"
+      },
+      "publishedYear": 2026
+    },
+    {
+      "id": "life-2027-b22",
+      "college": "生命科学与技术学院",
+      "cohort": 2027,
+      "status": "listed",
+      "conditions": [
+        "集体奖仅纳入全国一等奖或金奖排名前 3 位，个人奖限全国一等奖或金奖。具体分值按附件 1 与团队办法核定。"
+      ],
+      "clause": {
+        "sourceId": "life-rules-2027",
+        "section": "生命科学与技术学院奖励细则附件 1 · B22"
+      },
+      "publishedYear": 2026
+    }
+  ],
+  "edition_year": 2026,
+  "eligible_grades": [
+    "大一",
+    "大二",
+    "大三",
+    "大四"
+  ]
+}
