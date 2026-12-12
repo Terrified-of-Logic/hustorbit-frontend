@@ -10,7 +10,7 @@ const statuses = { listed: '规则列明', applicable: '满足条件可申请', 
 const CLAUSE_NUMBER = /^(?:[A-Za-z]{1,2}\d{1,3}|\d{1,3})(?:-\d{1,3}){0,2}$/;
 
 /** 从「计算机学院奖励加分表 · B14-1」里取「·」后的编号；不是编号就不显示，不猜。 */
-function clauseNumber(section?: string): string | null {
+export function clauseNumber(section?: string): string | null {
   if (!section) return null;
   const parts = section.normalize('NFKC').split(/[·•‧∙・]/);
   if (parts.length < 2) return null;

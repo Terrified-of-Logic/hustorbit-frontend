@@ -1,14 +1,16 @@
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type { PolicyClause, PolicyRecord } from '@/app/academic-data';
 import type { Recognition } from '@/app/competition-data';
 import { useResource } from '@/app/resources';
 import { useApp, useProfile } from '@/app/store';
 import { DisclosureSummary, SectionCard } from '@/components/common';
 import { SubNav } from '@/components/SubNav';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RecognitionRules } from '@/modules/competitions/RecognitionRules';
+import { RecognitionRules, clauseNumber } from '@/modules/competitions/RecognitionRules';
 
 interface RecommendationData {
   college: string;
@@ -43,8 +45,22 @@ function RuleSummary({ text }: { text: string }) {
   </p>;
 }
 
-function PolicyRewards({ policy, showSource = true }: { policy: PolicyRecord; showSource?: boolean }) {
+const STATUS_LABELS: Record<string, string> = {
+  listed: '规则列明',
+  applicable: '满足条件可申请',
+  excluded: '规则明确排除',
+  unverified: '待核实',
+};
+
+interface MergedRule { code: string; name: string; summary: string; item?: Recognition }
+
+/**
+ * 细则条目和按赛事聚合的认定结果合成一张表：编号对得上的并成一行，
+ * 编号对不上的赛事追加在末尾，避免同一页出现两种样式的两份清单。
+ */
+function PolicyRewards({ policy, items = [], showSource = true }: { policy: PolicyRecord; items?: Recognition[]; showSource?: boolean }) {
   const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
   const cspClause = policy.clauses?.find((clause) => /CSP/i.test(clause.section ?? ''));
   // CSP 也是普通加分条目，排在 A 类前面
   const cspEntry = cspClause ? {
@@ -53,22 +69,66 @@ function PolicyRewards({ policy, showSource = true }: { policy: PolicyRecord; sh
     summary: cspClause.summary ?? '',
   } : null;
   const rules = cspEntry ? [cspEntry, ...(policy.rewardRules ?? [])] : (policy.rewardRules ?? []);
+
+  const itemsByCode = new Map<string, Recognition>();
+  for (const item of items) {
+    const code = clauseNumber(item.clause?.section);
+    if (code && !itemsByCode.has(code)) itemsByCode.set(code, item);
+  }
+  const ruleCodes = new Set(rules.map(({ code }) => code));
+  const merged: MergedRule[] = rules.map((rule) => ({ ...rule, item: itemsByCode.get(rule.code) }));
+  for (const item of items) {
+    const code = clauseNumber(item.clause?.section);
+    if (code && ruleCodes.has(code)) continue;
+    merged.push({ code: code ?? '', name: item.competitionName, summary: item.clause?.quote ?? '', item });
+  }
+
   const key = query.normalize('NFKC').trim().toLowerCase();
-  const visible = rules.filter(({ name, code }) => `${code} ${name}`.normalize('NFKC').toLowerCase().includes(key));
+  const visible = merged.filter(({ name, code }) => `${code} ${name}`.normalize('NFKC').toLowerCase().includes(key));
+
   return <div className="space-y-6 text-base">
     {showSource && policy.rewardSource?.sourceUrl ? <a className="text-base font-medium underline underline-offset-4" href={policy.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
       {policy.rewardSource.section ?? '奖励加分细则'}
     </a> : null}
-    {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号"
+    {merged.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号"
       className="h-12 border-line-strong bg-paper px-3 text-base" value={query}
       onChange={(event) => setQuery(event.target.value)} /> : null}
-    {rules.length ? <>
+    {merged.length ? <>
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
         {/* 编号列按 B14-1 这类较长编号留宽，避免窄屏下和赛事名互相挤压 */}
-        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-2 py-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-5 sm:py-5">
-          <span className="wrap-anywhere text-base leading-6 font-medium tabular text-ink sm:text-[20px] sm:leading-7">{rule.code}</span>
-          <div><h3 className="text-base font-medium">{rule.name}</h3><RuleSummary text={rule.summary} /></div>
-        </li>)}
+        {visible.map((rule) => {
+          const item = rule.item;
+          const expanded = open === rule.code;
+          const detail = Boolean(item && (item.conditions?.length || item.mutuallyExclusiveWith?.length
+            || item.clause?.quote || item.clause?.sourceUrl));
+          return <li key={rule.code || rule.name} className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-2 py-3 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-5 sm:py-5">
+            <span className="wrap-anywhere text-base leading-6 font-medium tabular text-ink sm:text-[20px] sm:leading-7">{rule.code}</span>
+            <div>
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium">
+                {rule.name}
+                {item ? <Badge variant="outline">{STATUS_LABELS[item.status] ?? item.status}</Badge> : null}
+                {item?.reference ? <span className="meta-zh">参考 {item.cohort} 届细则</span>
+                  : item?.historical ? <span className="meta-zh">{item.cohort} 届历史参考</span> : null}
+              </h3>
+              {rule.summary ? <RuleSummary text={rule.summary} /> : null}
+              {item && detail ? <>
+                <Button type="button" size="sm" variant="ghost" className="-ml-3" aria-expanded={expanded}
+                  onClick={() => setOpen(expanded ? null : rule.code)}>
+                  {expanded ? '收起' : '条件与来源'}
+                  <ChevronDown aria-hidden className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                </Button>
+                {expanded ? <div className="mt-1 space-y-2">
+                  {item.conditions?.length ? <ul className="list-disc space-y-1 pl-4">{item.conditions.map((condition) => <li key={condition}>{condition}</li>)}</ul> : null}
+                  {item.mutuallyExclusiveWith?.length ? <p className="text-muted-foreground">互斥条款：{item.mutuallyExclusiveWith.join('、')}</p> : null}
+                  {item.clause?.quote ? <blockquote className="border-l-2 border-line-strong pl-3 text-ink-2">{item.clause.quote}</blockquote> : null}
+                  {item.clause?.sourceUrl ? <a className="inline-block underline underline-offset-4" href={item.clause.sourceUrl} target="_blank" rel="noreferrer">
+                    {item.clause.section || '查看规则条款'}{item.clause.page ? ` · 第 ${item.clause.page} 页` : ''}
+                  </a> : null}
+                </div> : null}
+              </> : null}
+            </div>
+          </li>;
+        })}
       </ul> : <p role="status">未找到符合条件的加分项目。</p>}
     </> : null}
   </div>;
@@ -112,8 +172,8 @@ export function RecommendationPage() {
           href={published.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
           {published.rewardSource.section ?? '奖励加分细则'}
         </a> : undefined}>
-        {hasRewards && published ? <PolicyRewards key={published.id} policy={published} showSource={false} /> : null}
-        {rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
+        {hasRewards && published ? <PolicyRewards key={published.id} policy={published} items={rec.data.items} showSource={false} /> : null}
+        {!hasRewards && rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
         {!hasRewards && !rec.data.items.length ? <p className="text-sm">暂无适用的认定条款，具体加分请以学院公告为准。</p> : null}
       </SectionCard>
       {rec.data.historicalPolicies?.length ? <SectionCard title="往届规则" accent="academic">
