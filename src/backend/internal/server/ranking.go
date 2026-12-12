@@ -79,6 +79,7 @@ func (r ranking) apply(edition competition.Edition, item *competitionItem, recog
 func rankingStudent(profile store.Profile, grade string, hours *float64) recommend.Student {
 	return recommend.Student{
 		Grade:               grade,
+		Major:               profile.Major,
 		Interests:           profile.Interests,
 		WeeklyHours:         hours,
 		TeamPreference:      profile.TeamPreference,
@@ -91,6 +92,7 @@ func rankingStudent(profile store.Profile, grade string, hours *float64) recomme
 func rankingCompetition(edition competition.Edition, item competitionItem, recognition string, now time.Time) recommend.Competition {
 	return recommend.Competition{
 		Topics:         edition.Topics,
+		Category:       edition.Category,
 		EligibleGrades: edition.EligibleGrades,
 		TeamMode:       edition.TeamMode,
 		PrepWeeks:      edition.PrepWeeks,
