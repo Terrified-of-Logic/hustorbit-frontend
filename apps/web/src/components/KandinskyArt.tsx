@@ -41,32 +41,60 @@ import { useEffect, useRef } from 'react';
  */
 export function KandinskyArt({ className, magnetic = false }: { className?: string; magnetic?: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const dotRefs = useRef<Array<SVGGElement | null>>([]);
 
-  // 整幅插画当作一个整体：光标左右移动时，画面绕中心顺时针 / 逆时针转，最多 ±7.5°。
-  // 只做旋转，不做单球位移；指针离开后回到 0°。
+  // 登录页插画交互：整幅绕白色圆盘中心左右旋转（最多 ±5°），
+  // 同时保留实心圆球磁吸（最大实心圆的 4R 内朝光标偏，最多 0.5R）。
   useEffect(() => {
     if (!magnetic) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const svg = svgRef.current;
     if (!svg) return;
 
-    const MAX_ANGLE = 7.5;
-    let target = 0;
-    let current = 0;
+    const MAX_ANGLE = 5;
+    const reach = Math.max(...DOTS.map((dot) => dot.r)) * 4;
+    const offsets = DOTS.map(() => ({ x: 0, y: 0 }));
+    const dotTargets = DOTS.map(() => ({ x: 0, y: 0 }));
+    let angleTarget = 0;
+    let angleCurrent = 0;
+    let pointer: { x: number; y: number } | null = null;
     let frame = 0;
     let running = false;
 
+    const toSvg = (event: PointerEvent) => {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const local = point.matrixTransform(ctm.inverse());
+      return { x: local.x, y: local.y };
+    };
+
     const tick = () => {
-      current += (target - current) * 0.12;
-      if (Math.abs(target - current) < 0.01) {
-        current = target;
+      let moving = false;
+
+      angleCurrent += (angleTarget - angleCurrent) * 0.12;
+      if (Math.abs(angleTarget - angleCurrent) < 0.01) angleCurrent = angleTarget;
+      else moving = true;
+      svg.style.transform = angleCurrent === 0 ? '' : `rotate(${angleCurrent.toFixed(2)}deg)`;
+
+      for (let index = 0; index < DOTS.length; index += 1) {
+        const current = offsets[index];
+        const target = dotTargets[index];
+        current.x += (target.x - current.x) * 0.18;
+        current.y += (target.y - current.y) * 0.18;
+        if (Math.abs(target.x - current.x) < 0.05 && Math.abs(target.y - current.y) < 0.05) {
+          current.x = target.x;
+          current.y = target.y;
+        } else {
+          moving = true;
+        }
+        dotRefs.current[index]?.setAttribute('transform', `translate(${current.x.toFixed(2)} ${current.y.toFixed(2)})`);
       }
-      svg.style.transform = current === 0 ? '' : `rotate(${current.toFixed(2)}deg)`;
-      if (current !== target) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        running = false;
-      }
+
+      if (moving) frame = requestAnimationFrame(tick);
+      else running = false;
     };
 
     const start = () => {
@@ -75,18 +103,40 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
       frame = requestAnimationFrame(tick);
     };
 
+    const recomputeDots = () => {
+      for (let index = 0; index < DOTS.length; index += 1) {
+        const dot = DOTS[index];
+        const target = dotTargets[index];
+        target.x = 0;
+        target.y = 0;
+        if (!pointer) continue;
+        const dx = pointer.x - dot.x;
+        const dy = pointer.y - dot.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance >= reach || distance === 0) continue;
+        const strength = 1 - distance / reach;
+        const maxOffset = dot.r * 0.5;
+        target.x = (dx / distance) * maxOffset * strength;
+        target.y = (dy / distance) * maxOffset * strength;
+      }
+    };
+
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
+      pointer = toSvg(event);
       const box = svg.getBoundingClientRect();
-      if (!box.width) return;
-      // 以画面中心为原点，横向偏移归一到 [-1, 1]，超出画面按边缘计
-      const offset = ((event.clientX - (box.left + box.width / 2)) / (box.width / 2));
-      target = Math.max(-1, Math.min(1, offset)) * MAX_ANGLE;
+      if (box.width) {
+        const ratio = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
+        angleTarget = Math.max(-1, Math.min(1, ratio)) * MAX_ANGLE;
+      }
+      recomputeDots();
       start();
     };
 
     const onLeave = () => {
-      target = 0;
+      pointer = null;
+      angleTarget = 0;
+      recomputeDots();
       start();
     };
 
@@ -99,11 +149,13 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
       document.removeEventListener('pointerleave', onLeave);
       cancelAnimationFrame(frame);
       svg.style.transform = '';
+      for (const node of dotRefs.current) node?.removeAttribute('transform');
     };
   }, [magnetic]);
 
   return (
-    <svg ref={svgRef} viewBox="0 0 760 760" aria-hidden="true" className={className}>
+    <svg ref={svgRef} viewBox="0 0 760 760" aria-hidden="true" className={className}
+      style={{ transformOrigin: '59.2105% 47.3684%' }}>
       {/* 圆盘外的钴蓝弧 */}
       <circle
         cx="450"
@@ -144,7 +196,9 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
       <line x1="270" y1="250" x2="654" y2="494" stroke="var(--ink)" strokeWidth="2" opacity="0.7" />
 
       {DOTS.map((dot, index) => (
-        <circle key={index} cx={dot.x} cy={dot.y} r={dot.r} fill={dot.color} opacity={dot.opacity ?? 0.95} />
+        <g key={index} ref={(node) => { dotRefs.current[index] = node; }}>
+          <circle cx={dot.x} cy={dot.y} r={dot.r} fill={dot.color} opacity={dot.opacity ?? 0.95} />
+        </g>
       ))}
 
       {/* 透视棋盘格：上窄下宽，向圆盘右上角收，像一块斜放的地面 */}
