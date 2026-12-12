@@ -116,9 +116,9 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* 纸面：主纸是暖奶油，次级纸用《Composition VIII》的灰绿白做冷暖对照 */
-  --paper: #ebebeb;
+  --paper: #edece9;
   --paper-2: #dcddc8;
-  --card: #f5f5f5;
+  --card: #f6f6f5;
   --ink: #2a201c;
   /* 次级文字压在 --paper-2 上也要过 4.5:1：#6a5d51 只有 4.62，12px 中文偏灰。 */
   --ink-2: #5f5347;
@@ -129,9 +129,9 @@
   --card-border: #8f8068;
 
   /* 环境底：取自《Several Circles》画布背景的奶油，比原冷白暖、比纯土黄收敛 */
-  --canvas-top: #f2f2f2;
-  --canvas-mid: #ebebeb;
-  --canvas-bottom: #e2e2e2;
+  --canvas-top: #f3f2f0;
+  --canvas-mid: #edece9;
+  --canvas-bottom: #e4e2df;
   --canvas-warm: #d8c2a033;
   --canvas-rose: #be9ba230;
   --canvas-line: #665a4a1f;
@@ -1319,6 +1319,9 @@ html.chat-locked body {
   gap: 8px;
 }
 
+/* 左侧没有提示时，按钮组也贴右；有「编辑后发送为新消息」时提示在左、按钮在右 */
+.chat-composer-actions > div:last-child { margin-left: auto; }
+
 .chat-round {
   border-radius: 0;
 }
@@ -1529,6 +1532,7 @@ html.chat-locked body {
 }
 
 .dashboard-metric-square {
+  /* 三个概览块是正方形 */
   aspect-ratio: 1;
   padding-inline: 10px;
 }
@@ -1619,10 +1623,10 @@ html.chat-locked body {
 .dashboard-row { overflow-wrap: anywhere; }
 @container (width >= 420px) and (width < 820px) {
   .dashboard-metric-square {
-    aspect-ratio: auto;
+    aspect-ratio: 1;
     display: flex;
     flex-direction: column;
-    min-height: 112px;
+    min-height: 0;
     gap: 16px;
   }
   .dashboard-metric-square > div:last-child { transform: none; }
