@@ -36,20 +36,6 @@ export function BrandPanel({ logoTo, magnetic = false }: { logoTo?: string; magn
           <br />
           个性化分析平台
         </h2>
-        <p className="body-text text-ink-2">从一份画像推出你的课程、学业、比赛</p>
-        <ul className="grid gap-2 border-t border-line-strong pt-4">
-          {[
-            { label: '课程', note: '哪门拉动加权', color: 'var(--course)' },
-            { label: '学业', note: '离目标差多少', color: 'var(--academic)' },
-            { label: '比赛', note: '还能报哪些', color: 'var(--competition)' },
-          ].map((item) => (
-            <li key={item.label} className="flex items-center gap-3">
-              <span aria-hidden className="size-2" style={{ backgroundColor: item.color }} />
-              <span className="text-[14px] leading-[24px] font-medium">{item.label}</span>
-              <span className="meta-zh">{item.note}</span>
-            </li>
-          ))}
-        </ul>
       </motion.div>
       {/* 占位：原来这里有一行脚注，删字后保留高度，避免整块内容被 justify-between 推到底部 */}
       <div aria-hidden className="meta-zh relative z-10">&nbsp;</div>
