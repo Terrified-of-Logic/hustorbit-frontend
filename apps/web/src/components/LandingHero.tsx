@@ -70,7 +70,7 @@ export function LandingHero() {
 
           <div className="mid">
             <div className="lede">
-              <h1>Hustorbit</h1>
+              <h1><span className="wordmark-h">H</span>ustorbit</h1>
 
               <div className="lede-body">
                 <div className="lede-actions">

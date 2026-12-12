@@ -152,6 +152,12 @@
   letter-spacing: 0.03em;
 }
 
+/* 首字母 H 略微放大，和后面拉开一点节奏，但保持同一基线 */
+.trail-hero .lede h1 .wordmark-h {
+  font-size: 1.08em;
+  line-height: 1;
+}
+
 .trail-hero .lede-body {
   position: relative;
   margin-top: 40px;
