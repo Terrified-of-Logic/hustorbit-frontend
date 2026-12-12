@@ -149,7 +149,7 @@
   font-size: 40px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
 }
 
 /* 首字母 H 略微放大，和后面拉开一点节奏，但保持同一基线 */
