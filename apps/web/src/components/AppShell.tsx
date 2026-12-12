@@ -165,10 +165,10 @@ export function AppShell() {
                 reduce 下从终态开始，不播动画。 */}
             <motion.div
               key={location.pathname}
-              style={{ willChange: 'transform, opacity' }}
-              initial={reduce ? false : { opacity: 0, x: direction * 32 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform' }}
+              initial={reduce ? false : { x: direction * 28 }}
+              animate={{ x: 0 }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             >
               <Outlet context={{ openChat } satisfies WorkspaceOutlet} />
             </motion.div>
