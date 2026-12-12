@@ -85,6 +85,16 @@ export function CourseEditor({ target, feedback, onClose, onSaved, restoreFocus 
   const dirty = (Object.keys(initial) as (keyof Draft)[]).some((field) => draft[field] !== initial[field]);
   const terms = useMemo(() => semesterOptions(now, initial.term, year), [now, initial.term, year]);
   const matched = useMemo(() => findCurriculumCourse(curriculum, name, code.trim()), [curriculum, name, code]);
+  // 添加课程时，输入课程名就从培养方案里给候选，选中后自动带出代码、学分和类别。
+  const [nameFocused, setNameFocused] = useState(false);
+  const candidates = useMemo(() => {
+    const query = name.normalize('NFKC').replace(/\s/g, '').toLowerCase();
+    if (query.length < 1) return [];
+    return curriculum.courses
+      .filter((item) => `${item.name} ${item.code}`.normalize('NFKC').replace(/\s/g, '').toLowerCase().includes(query))
+      .sort((a, b) => (a.semester || 99) - (b.semester || 99) || a.name.localeCompare(b.name, 'zh'))
+      .slice(0, 8);
+  }, [curriculum.courses, name]);
   const original = course !== undefined && name === course.name && code === course.code;
   const planCredits = matched?.credits || (original && course.creditSource === 'curriculum' ? course.credits : undefined);
   const source = original && course.creditSource ? CREDIT_SOURCES[course.creditSource] : undefined;
@@ -156,9 +166,27 @@ export function CourseEditor({ target, feedback, onClose, onSaved, restoreFocus 
     finally { setBusy(false); }
   }
 
-  const nameField = <Label className="flex flex-col items-start" htmlFor="course-name">课程名
-    <Input id="course-name" required maxLength={50} value={name} onChange={(event) => update({ name: event.target.value })} />
-  </Label>;
+  const nameField = (withCandidates: boolean) => <div className="space-y-1">
+    <Label className="flex flex-col items-start" htmlFor="course-name">课程名
+      <Input id="course-name" required maxLength={50} value={name} autoComplete="off"
+        onFocus={() => setNameFocused(true)} onBlur={() => window.setTimeout(() => setNameFocused(false), 120)}
+        onChange={(event) => { update({ name: event.target.value }); setNameFocused(true); }} />
+    </Label>
+    {withCandidates && nameFocused && candidates.length ? <ul aria-label="培养方案课程候选"
+      className="max-h-56 divide-y divide-line overflow-y-auto border border-line bg-card">
+      {candidates.map((item) => <li key={item.code || item.name}>
+        <button type="button" className="flex w-full items-baseline justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-course-soft"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            update({ name: item.name, code: item.code, credits: String(item.credits), category: item.category });
+            setNameFocused(false);
+          }}>
+          <span className="min-w-0 wrap-anywhere">{item.name}</span>
+          <span className="meta-zh shrink-0">{item.semester ? `第 ${item.semester} 学期 · ` : ''}{item.credits} 学分 · {item.category}</span>
+        </button>
+      </li>)}
+    </ul> : null}
+  </div>;
 
   return <Sheet open onOpenChange={(open) => { if (!open) close(); }}>
     <SheetContent side="right" className="w-full! max-w-[480px]! gap-0 p-0" onCloseAutoFocus={restoreFocus}
@@ -184,7 +212,7 @@ export function CourseEditor({ target, feedback, onClose, onSaved, restoreFocus 
                 onChange={() => update({ completed: Boolean(index) })} />{label}
             </Label>)}
           </fieldset> : null}
-          {!course ? nameField : null}
+          {!course ? nameField(true) : null}
           {completed ? <div className="grid min-w-0 gap-3 sm:grid-cols-2">
             <Label htmlFor="course-score" className="flex flex-col items-start">成绩（百分制）
               <Input id="course-score" required={!gradeLabel} disabled={Boolean(gradeLabel)} type="number" inputMode="decimal"
@@ -197,7 +225,7 @@ export function CourseEditor({ target, feedback, onClose, onSaved, restoreFocus 
                 options={[{ value: '', label: '填写百分制' }, ...gradeLabels.map((label) => ({ value: label, label }))]} />
             </div> : null}
           </div> : null}
-          {course ? nameField : null}
+          {course ? nameField(false) : null}
           <div className="grid min-w-0 grid-cols-2 gap-3">
             <Label htmlFor="course-credits" className="flex min-w-0 flex-col items-start">学分
               <Input id="course-credits" type="number" inputMode="decimal" min={0.01} max={60} step="any" required
