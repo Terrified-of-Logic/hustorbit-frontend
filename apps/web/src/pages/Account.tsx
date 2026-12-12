@@ -8,8 +8,8 @@ import { useApp, useBingyan, useProfile, useSettings } from '@/app/store';
 import { DisclosureSummary, PageHeader, SectionCard } from '@/components/common';
 import { FieldSelect } from '@/components/FieldSelect';
 import { ProfileAISummary, ProfileExtractionSettings } from '@/components/ProfileExtractionSettings';
-import { ProfileFields, profileDraft, profileDraftComplete, toProfile, type ProfileDraft } from '@/components/ProfileFields';
-import { Badge } from '@/components/ui/badge';
+import { ProfileFields, gradeOf, profileDraft, profileDraftComplete, toProfile, type ProfileDraft } from '@/components/ProfileFields';
+import { BingyanStatus } from '@/components/BingyanStatus';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,13 +17,6 @@ import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PersonalData } from './PersonalData';
-import { dateTime } from '@/lib/format';
-
-const STATUS_TEXT = {
-  disconnected: '未连接',
-  connected: '已连接',
-  expired: 'Key 已失效',
-} as const;
 
 const REVERT_FIELDS = {
   interests: '兴趣',
@@ -42,7 +35,7 @@ export function AccountPage() {
   const { account, api, logout, consent, setAIConsent, revertPreference, personalization, setPersonalization } = useApp();
   const { record, busy, saveProfile } = useProfile();
   const { target } = useSettings();
-  const { status, keyMasked, updatedAt, connect, disconnect, bindingPending } = useBingyan();
+  const { status, keyMasked, connect, disconnect, bindingPending } = useBingyan();
   const navigate = useNavigate();
   const { hash } = useLocation();
 
@@ -98,7 +91,7 @@ export function AccountPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                   <div><dt className="meta-zh">昵称</dt><dd>{account?.nickname}</dd></div>
-                  <div><dt className="meta-zh">年级与届别</dt><dd>{record?.grade} · {record?.targetCohort} 届</dd></div>
+                  <div><dt className="meta-zh">年级与届别</dt><dd>{draft ? gradeOf(draft.enrollmentYear) || '—' : record?.grade} · {(draft ? draft.targetCohort : record?.targetCohort) || '—'} 届</dd></div>
                 </dl>
                 <Button
                   variant="outline"
@@ -184,13 +177,12 @@ export function AccountPage() {
         </TabsContent>
 
         <TabsContent value="connect" className="max-w-3xl">
-          <SectionCard title="冰岩连接" description="断开后清除冰岩课表与已修课程缓存，已录入成绩继续保留">
+          <SectionCard title="冰岩连接">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant={status === 'connected' ? 'default' : status === 'disconnected' ? 'outline' : 'destructive'}>{STATUS_TEXT[status]}</Badge>
-                {keyMasked ? <span className="text-muted-foreground">{keyMasked}</span> : null}
-                {updatedAt ? <span className="text-muted-foreground">绑定于 {dateTime(updatedAt)}</span> : null}
-              </div>
+              <BingyanStatus status={status} keyMasked={keyMasked} pending={bindingPending} onDisconnect={async () => {
+                setKeyError(null);
+                try { await disconnect(); } catch (cause) { setKeyError(describeError(cause)); }
+              }} />
               {status !== 'connected' ? (
                 <div className="flex flex-wrap items-end gap-2">
                   <div className="min-w-0 flex-[1_1_14rem] space-y-1.5">
@@ -215,14 +207,7 @@ export function AccountPage() {
                     连接
                   </Button>
                 </div>
-              ) : (
-                <Button variant="outline" size="sm" disabled={bindingPending} onClick={async () => {
-                  setKeyError(null);
-                  try { await disconnect(); } catch (cause) { setKeyError(describeError(cause)); }
-                }}>
-                  断开连接
-                </Button>
-              )}
+              ) : null}
               {keyError ? <p id="bingyan-key-error" role="alert" className="text-sm text-destructive">{keyError}</p> : null}
             </div>
           </SectionCard>

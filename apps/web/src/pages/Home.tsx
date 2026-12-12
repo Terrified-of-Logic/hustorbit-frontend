@@ -44,7 +44,7 @@ function AcademicProgress({ progress, loading, courses }: { progress: HomeData['
   const { weighted, countedCourses, countedCredits } = weightedScore(counted, policy);
 
   return (
-    <DashboardPanel title="学业进度" accent="academic" action={<DashboardLink to="/app/academic">查看</DashboardLink>}>
+    <DashboardPanel title="学业进度" accent="academic" action={<DashboardLink to="/app/academic">查看与推演</DashboardLink>}>
       {progress ? <>
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-sm">已修学分 <strong className="ml-1 text-[30px] font-semibold text-academic tabular-nums">{credit.format(progress.earned)}</strong></p>
@@ -58,17 +58,14 @@ function AcademicProgress({ progress, loading, courses }: { progress: HomeData['
         {loading || choices.loading || details.loading ? '正在读取学分…' : choices.error || details.error ? '培养方案读取失败'
           : details.data ? '暂无学分进度' : items.length > 1 ? '选择班型后查看进度' : '暂无适用培养方案'}
       </p>}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/45 pt-3 text-sm">
-        <div className="space-y-1 tabular-nums">
-          <p className="flex flex-wrap gap-x-3">
-            <span>已录入成绩加权 <strong className="text-academic">{score(weighted, precision)}</strong></span>
-            <span>目标 <strong className="text-academic">{target}</strong></span>
-          </p>
-          <p className="text-xs text-ink-2">
-            {weighted === null ? '暂无可计入的成绩' : `计入 ${countedCourses} 门 · ${credit.format(countedCredits)} 学分`}
-          </p>
-        </div>
-        <DashboardLink to="/app/academic">推演加权</DashboardLink>
+      <div className="mt-3 space-y-1 border-t border-line/45 pt-3 text-sm tabular-nums">
+        <p className="flex flex-wrap gap-x-3">
+          <span>已录入成绩加权 <strong className="text-academic">{score(weighted, precision)}</strong></span>
+          <span>目标 <strong className="text-academic">{target}</strong></span>
+        </p>
+        <p className="text-xs text-ink-2">
+          {weighted === null ? '暂无可计入的成绩' : `计入 ${countedCourses} 门 · ${credit.format(countedCredits)} 学分`}
+        </p>
       </div>
     </DashboardPanel>
   );

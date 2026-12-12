@@ -1,7 +1,6 @@
 import { DisclosureSummary } from '@/components/common';
 import { useId, useState } from 'react';
 import { COLLEGES, GRADES, INTEREST_GROUPS, INTERESTS } from '@hustorbit/data';
-import type { Grade } from '@hustorbit/rules';
 import { request, type ProfileInput, type ProfileRecord } from '@/app/api';
 import { useResource } from '@/app/resources';
 import { FieldSelect } from '@/components/FieldSelect';
@@ -14,7 +13,6 @@ export interface ProfileDraft {
   college: string;
   major: string;
   enrollmentYear: string;
-  grade: Grade | '';
   targetCohort: string;
   interests: string[];
   competitionExperience: string;
@@ -32,15 +30,25 @@ function cohortOf(enrollmentYear: string) {
   return Number.isInteger(year) && year >= 2000 && year <= 2100 ? String(year + 4) : '';
 }
 
+function academicYear() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: 'numeric',
+  }).formatToParts(new Date());
+  const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
+  return part('year') - (part('month') < 9 ? 1 : 0);
+}
+
+export function gradeOf(year: string) {
+  if (!cohortOf(year)) return '';
+  return GRADES[Math.max(0, Math.min(GRADES.length - 1, academicYear() - Number(year)))];
+}
+
 export function profileDraft(record: ProfileRecord | null): ProfileDraft {
-  const year = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', year: 'numeric' }).format(new Date()));
-  const enrollmentYear = String(record?.enrollmentYear ?? year);
+  const enrollmentYear = String(record?.enrollmentYear ?? academicYear());
   return {
     college: record?.college ?? '',
     major: record?.major ?? '',
     enrollmentYear,
-    // 年级不预设：默认「大一」会让没注意的大二学生直接写错画像。
-    grade: record?.grade ?? '',
     targetCohort: String(record?.targetCohort ?? cohortOf(enrollmentYear)),
     interests: record?.interests ?? [],
     competitionExperience: record?.competitionExperience ?? '',
@@ -104,26 +112,17 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
             onChange={(major) => onChange({ ...value, major })} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${id}-enrollment`}>入学年份 <span className="text-destructive">*</span></Label>
+          <Label htmlFor={`${id}-enrollment`}>入学年份 <span className="text-destructive">*</span>
+            <span className="ml-auto text-ink-2" aria-live="polite">{gradeOf(value.enrollmentYear)}</span>
+          </Label>
           <Input id={`${id}-enrollment`} type="number" min={2000} max={2100} required value={value.enrollmentYear}
-            onChange={(event) => onChange({ ...value, enrollmentYear: event.target.value, targetCohort: cohortOf(event.target.value) || value.targetCohort })} />
+            onChange={(event) => onChange({ ...value, enrollmentYear: event.target.value, targetCohort: cohortOf(event.target.value) })} />
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${id}-cohort`}>目标毕业届别</Label>
           <Input id={`${id}-cohort`} readOnly value={value.targetCohort} placeholder="填入学年份后自动得出" className="bg-muted/50" />
         </div>
       </div>
-
-      <fieldset className="space-y-3 border-t border-line pt-5">
-        <legend className="text-sm font-medium">年级 <span className="text-destructive">*</span></legend>
-        <div className="grid gap-3 sm:grid-cols-4">
-          {GRADES.map((grade) => (
-            <Button key={grade} type="button" aria-pressed={value.grade === grade} variant="choice" onClick={() => onChange({ ...value, grade })}>
-              {grade}
-            </Button>
-          ))}
-        </div>
-      </fieldset>
 
       <fieldset className="space-y-3 border-t border-line pt-5">
         <legend className="flex w-full items-center justify-between text-sm font-medium">
@@ -190,12 +189,12 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
 }
 
 export function profileDraftComplete(draft: ProfileDraft) {
-  return Boolean(draft.college.trim() && draft.major.trim() && draft.grade && draft.enrollmentYear && draft.targetCohort);
+  return Boolean(draft.college.trim() && draft.major.trim() && gradeOf(draft.enrollmentYear) && draft.targetCohort);
 }
 
-export function toProfile(draft: ProfileDraft): Pick<ProfileInput, keyof ProfileDraft> {
-  if (!draft.grade) throw new Error('请选择年级');
-  const grade = draft.grade;
+export function toProfile(draft: ProfileDraft): Pick<ProfileInput, keyof ProfileDraft | 'grade'> {
+  const grade = gradeOf(draft.enrollmentYear);
+  if (!grade) throw new Error('请填写有效的入学年份');
   return {
     ...draft, grade, college: draft.college.trim(), major: draft.major.trim(),
     enrollmentYear: Number(draft.enrollmentYear), targetCohort: Number(draft.targetCohort),

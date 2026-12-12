@@ -441,6 +441,18 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
     worldX = (narrow ? 0 : 1.55) + 0.1;
     worldY = narrow ? 0.5 : -0.05;
     worldScale = narrow ? 0.46 : 0.58;
+    // 竖屏以可用宽度限制月牙直径，避免长屏放大后裁掉左侧。
+    const layout = getComputedStyle(canvas).getPropertyValue('--scene-layout').trim();
+    const viewHeight = (2 * CAM_Z) / F;
+    if (layout === 'portrait') {
+      worldScale = Math.min(0.36, (aspect * 0.49 * viewHeight) / (2 * MOON_R));
+      worldX = TARGET.x - MOON.x * worldScale - 0.08 * aspect * viewHeight;
+      worldY = 0.17 * viewHeight - MOON.y * worldScale;
+    } else if (layout === 'landscape') {
+      worldScale = Math.min(0.4, (aspect * 0.23 * viewHeight) / (2 * MOON_R));
+      worldX = TARGET.x - MOON.x * worldScale + 0.25 * aspect * viewHeight;
+      worldY = -0.02 * viewHeight - MOON.y * worldScale;
+    }
     planeZ = -0.02 * worldScale;
     const fw = Math.max(2, Math.ceil(w / FIELD_CELL));
     const fh = Math.max(2, Math.ceil(h / FIELD_CELL));
@@ -678,7 +690,7 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
       raf = requestAnimationFrame(frame);
       return;
     }
-    if (!reduce) t += dt;
+    t += dt;
     elapsed += dt;
     const ramp = clamp01((elapsed - 0) / RAMP);
     const ease = ramp * ramp * (3 - 2 * ramp);
@@ -708,6 +720,8 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
     draw();
   };
 
+  const sizeObserver = new ResizeObserver(onResize);
+  sizeObserver.observe(canvas);
   window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onPointerMove);
   document.addEventListener('pointerleave', onPointerLeave);
@@ -715,12 +729,13 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
   updateCamera(t);
   updateField();
   draw();
-  raf = requestAnimationFrame(frame);
+  if (!reduce) raf = requestAnimationFrame(frame);
 
   return () => {
     disposed = true;
     cancelAnimationFrame(raf);
     observer?.disconnect();
+    sizeObserver.disconnect();
     window.removeEventListener('resize', onResize);
     window.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('pointerleave', onPointerLeave);

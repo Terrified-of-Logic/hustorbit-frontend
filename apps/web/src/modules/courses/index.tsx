@@ -13,7 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Slider } from '@/components/ui/slider';
-import { dateTime, signed } from '@/lib/format';
+import { BingyanStatus } from '@/components/BingyanStatus';
+import { signed } from '@/lib/format';
 import { CourseResources } from './CourseResources';
 
 const CATEGORIES: CourseCategory[] = ['必修', '限选', '任选', '实践'];
@@ -94,7 +95,7 @@ type Editor = CourseRecord | 'new' | 'past';
 export function CoursesPage() {
   const { target } = useSettings();
   const { today } = useData();
-  const { status, keyMasked, updatedAt, courses, feed, connect, disconnect, bindingPending, removeManualCourse, setExpectedScore, grades, draftCourses, confirmCatalogCredits } = useBingyan();
+  const { status, keyMasked, courses, feed, connect, disconnect, bindingPending, removeManualCourse, setExpectedScore, grades, draftCourses, confirmCatalogCredits } = useBingyan();
   const { record } = useProfile();
   const { choices, details, items, selected, policy, curriculum, published, assigned, modules } = useAcademicCatalog();
   const [key, setKey] = useState('');
@@ -291,12 +292,10 @@ export function CoursesPage() {
         </SectionCard>
       </div>
       <div className="min-w-0 space-y-4">
-        {connected ? <SectionCard title="冰岩连接" accent="course"><div className="flex flex-wrap items-center gap-2 text-sm">
-          <Badge>已连接</Badge>
-          <span className="text-muted-foreground">{keyMasked} · 绑定于 {dateTime(updatedAt)}</span>
-          <Button size="sm" variant="outline" disabled={bindingPending} onClick={() => void changeBinding()}>断开连接</Button>
-          {error ? <p role="alert" className="text-destructive">{error}</p> : null}
-        </div></SectionCard> : <SectionCard title="冰岩连接" description="连接后同步课表、已修课程和课程评价" accent="course">
+        {connected ? <SectionCard title="冰岩连接" accent="course">
+          <BingyanStatus status={status} keyMasked={keyMasked} pending={bindingPending} onDisconnect={() => void changeBinding()} />
+          {error ? <p role="alert" className="mt-2 text-sm text-destructive">{error}</p> : null}
+        </SectionCard> : <SectionCard title="冰岩连接" description="连接后同步课表、已修课程和课程评价" accent="course">
           <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); void changeBinding(key); }}>
             {status === 'expired' ? <StateBanner kind="warning" title="冰岩 Key 已失效" description="输入新 Key 重新连接" /> : null}
             <Label htmlFor="courses-key">冰岩 Key</Label>
@@ -312,7 +311,7 @@ export function CoursesPage() {
               const riskTone = item.risk === '高' ? 'text-destructive' : item.risk === '中' ? 'text-warning-ink' : 'text-ink-2';
               const longName = item.course.name.length > 10;
               return <li key={item.course.id} className="py-6 first:pt-1 last:pb-1">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-baseline gap-3">
                     <span className="meta-zh tabular text-ink-2">{String(index + 1).padStart(2, '0')}</span>
                     <span className={`min-w-0 font-medium ${longName ? 'text-base leading-6' : 'text-[20px] leading-7'}`}>{item.course.name}</span>

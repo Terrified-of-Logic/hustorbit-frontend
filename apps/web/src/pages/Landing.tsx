@@ -5,6 +5,7 @@ import { useApp } from '@/app/store';
 import { KandinskyArt } from '@/components/KandinskyArt';
 import { Reveal } from '@/components/common';
 import { LandingHero } from '@/components/LandingHero';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 function MiniTimeline({ color }: { color: string }) {
@@ -152,14 +153,86 @@ function ScrollRail() {
   );
 }
 
+function DataInfo() {
+  return (
+    <div className="grid gap-10 md:grid-cols-2">
+      <div>
+        <h3 className="text-[16px] leading-[24px] font-medium">给谁用</h3>
+        <p className="body-text mt-2 text-ink-2">想把竞赛和学业路径想清楚的本科生</p>
+        <ul className="mt-4 border-t border-line">
+          {['大一：不知道有哪些比赛，也不知道从哪查。', '大二：多个比赛同时出现，在课业与比赛中反复纠结权衡。', '大三：剩下的学分怎么修，想先看清再定。'].map((line) => (
+            <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 className="text-[16px] leading-[24px] font-medium">数据从哪来</h3>
+        <p className="body-text mt-2 text-ink-2">数据会在页面上标注</p>
+        <ul className="mt-4 border-t border-line">
+          {[
+            '竞赛：来自各学院通知，页面标注数据截至日期。',
+            '课程与课表来自冰岩开放平台，成绩需要用户本人录入。',
+            '培养方案和推免细则：按学院整理，公式以学院最新细则为准。',
+          ].map((line) => (
+            <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function MobileOverview() {
+  return (
+    <div className="mobile-overview">
+      <div className="topics">
+        {BLOCKS.map(({ title, question, art: Art, color, points }) => (
+          <Dialog key={title}>
+            <DialogTrigger>
+              <span style={{ backgroundColor: color }} />
+              {title}
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle className="pr-8">{question}</DialogTitle>
+              <DialogDescription className="sr-only">{title}功能</DialogDescription>
+              <Art color={color} />
+              <ul className="list-disc space-y-2 pl-5">
+                {points.map(point => <li key={point}>{point}</li>)}
+              </ul>
+            </DialogContent>
+          </Dialog>
+        ))}
+      </div>
+      <div className="links">
+        <Dialog>
+          <DialogTrigger>数据信息</DialogTrigger>
+          <DialogContent>
+            <DialogTitle>数据信息</DialogTitle>
+            <DialogDescription>三步启动</DialogDescription>
+            <ol className="list-decimal space-y-2 pl-5">
+              {STEPS.map(step => <li key={step.title}>{step.title} · {step.description}</li>)}
+            </ol>
+            <DataInfo />
+          </DialogContent>
+        </Dialog>
+        <Link to="/competitions">公开竞赛 <ArrowRight size={16} /></Link>
+      </div>
+    </div>
+  );
+}
+
 export function LandingPage() {
   const { account } = useApp();
   if (account) return <Navigate to="/app" replace />;
 
   return (
-    <div className="canvas-grain min-h-screen bg-paper text-ink">
+    <div className="landing-page canvas-grain min-h-screen bg-paper text-ink">
       <ScrollRail />
-      <LandingHero />
+      <LandingHero><MobileOverview /></LandingHero>
 
       <main>
         <section id="blocks" className="mx-auto w-full max-w-[1200px] px-6 py-20 lg:px-10 lg:py-28">
@@ -222,34 +295,7 @@ export function LandingPage() {
           <div>
             <h2 className="h2">数据信息</h2>
           </div>
-          <div className="grid gap-10 md:grid-cols-2">
-            <div>
-              <h3 className="text-[16px] leading-[24px] font-medium">给谁用</h3>
-              <p className="body-text mt-2 text-ink-2">想把竞赛和学业路径想清楚的本科生</p>
-              <ul className="mt-4 border-t border-line">
-                {['大一：不知道有哪些比赛，也不知道从哪查。', '大二：多个比赛同时出现，在课业与比赛中反复纠结权衡。', '大三：剩下的学分怎么修，想先看清再定。'].map((line) => (
-                  <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-[16px] leading-[24px] font-medium">数据从哪来</h3>
-              <p className="body-text mt-2 text-ink-2">数据会在页面上标注</p>
-              <ul className="mt-4 border-t border-line">
-                {[
-                  '竞赛：来自各学院通知，页面标注数据截至日期。',
-                  '课程与课表来自冰岩开放平台，成绩需要用户本人录入。',
-                  '培养方案和推免细则：按学院整理，公式以学院最新细则为准。',
-                ].map((line) => (
-                  <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <DataInfo />
         </section>
 
         <section className="canvas-grain relative overflow-hidden border-t border-line bg-paper-2">

@@ -124,25 +124,15 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
     <section id="ai-profile" className="scroll-mt-24">
       <SectionCard title="AI 偏好提取">
         <div className="space-y-6">
-          <div className="flex items-start justify-between gap-6 border-b border-line pb-6 first:border-b-0">
-            <div className="space-y-1">
-              <Label htmlFor="extract-profile">从对话提取学业偏好</Label>
-              <p id="extract-profile-description" className="text-sm text-muted-foreground">
-                星伴会在后台分析你发送的消息，整理你明确表达的学业偏好。
-              </p>
-            </div>
-            <Switch id="extract-profile" aria-describedby="extract-profile-description" checked={consent?.extractProfile === true}
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="extract-profile">从对话提取学业偏好</Label>
+            <Switch id="extract-profile" checked={consent?.extractProfile === true}
               disabled={!consent || saving || working !== null} onCheckedChange={(enabled) => void toggle('extractProfile', enabled)} />
           </div>
           {consent?.extractProfile ? (
-            <div className="flex items-start justify-between gap-6 border-b border-line pb-6">
-              <div className="space-y-1">
-                <Label htmlFor="auto-apply-profile">自动应用明确偏好</Label>
-                <p id="auto-apply-profile-description" className="text-sm text-muted-foreground">
-                  星伴会自动填写空白偏好，也可更新此前自动填写的值。已确认的偏好和本周临时安排留待你核对。
-                </p>
-              </div>
-              <Switch id="auto-apply-profile" aria-describedby="auto-apply-profile-description" checked={consent.autoApplyProfile === true}
+            <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+              <Label htmlFor="auto-apply-profile">自动应用明确偏好</Label>
+              <Switch id="auto-apply-profile" checked={consent.autoApplyProfile === true}
                 disabled={saving || working !== null} onCheckedChange={(enabled) => void toggle('autoApplyProfile', enabled)} />
             </div>
           ) : null}
@@ -150,10 +140,7 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
           {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           {consent?.extractProfile ? (
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-medium">待确认建议</h3>
-                <Button size="sm" variant="outline" onClick={refresh}>刷新</Button>
-              </div>
+              <h3 className="text-base font-medium">待确认建议</h3>
               {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p> : null}
               {!items?.length && !clarifications.length && !loadError ? <p className="text-sm text-muted-foreground">{items ? '暂无待确认建议' : '正在读取建议…'}</p> : null}
               {items?.length && hasUnsavedEdits ? <p className="text-sm text-muted-foreground">请先保存或取消资料修改，再确认建议。</p> : null}

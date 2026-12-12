@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import heroGrain from '@/assets/hero-grain.png';
 import logoCream from '@/assets/logo-cream.svg';
@@ -8,7 +8,7 @@ import { mountTrailScene } from './LandingHeroScene';
 const LEAVE_MS = 320;
 
 /** 未登录访客的首屏，按 design/trail-preview/hero-kandinsky.html 1:1 复刻。 */
-export function LandingHero() {
+export function LandingHero({ children }: { children: ReactNode }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [leaving, setLeaving] = useState(false);
@@ -89,6 +89,7 @@ export function LandingHero() {
                   </Link>
                 </div>
               </div>
+              {children}
             </div>
           </div>
         </div>

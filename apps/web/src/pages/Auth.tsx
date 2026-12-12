@@ -101,7 +101,7 @@ export function AuthPage() {
       initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="canvas-grain grid min-h-screen bg-paper lg:grid-cols-[1fr_1.1fr]"
+      className="canvas-grain grid min-h-dvh bg-paper lg:grid-cols-[1fr_1.1fr]"
     >
       <BrandPanel
         logoTo="/"
@@ -114,14 +114,14 @@ export function AuthPage() {
           </>
         )}
       />
-      <div className="site-canvas flex flex-col justify-center overflow-hidden px-6 py-10 sm:px-12 lg:px-20">
+      <div className="site-canvas flex flex-col justify-center overflow-hidden px-6 py-4 sm:px-12 sm:py-10 lg:px-20">
         <div aria-hidden="true" className="auth-art" />
         <div className="relative z-10 mx-auto w-full max-w-sm">
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-10 lg:hidden"
+            className="mb-5 sm:mb-10 lg:hidden"
           >
             <Link to="/" aria-label="回到首页" className="inline-flex">
               <Logo />
@@ -131,7 +131,7 @@ export function AuthPage() {
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="border-t border-line-strong pt-6"
+            className="border-t border-line-strong pt-4 sm:pt-6"
           >
             <h1 className="h2">{mode === 'login' ? '欢迎回来' : '创建账号'}</h1>
           </motion.div>
@@ -140,7 +140,7 @@ export function AuthPage() {
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8"
+            className="mt-5 sm:mt-8"
           >
             <Tabs
               value={mode}
@@ -166,7 +166,7 @@ export function AuthPage() {
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 space-y-5"
+            className="mt-4 space-y-4 sm:mt-6 sm:space-y-5"
             onSubmit={submit}
           >
             <div className="space-y-1.5">
@@ -210,11 +210,11 @@ export function AuthPage() {
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.18, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6"
+            className="mt-2 sm:mt-6"
           >
-            <Link to="/" className="flex items-center gap-1.5 text-[14px] leading-[24px] text-ink-2 transition-colors hover:text-ink">
+            <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-[14px] leading-[24px] text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-3.5" />
-              回到主页介绍
+              回到首页
             </Link>
           </motion.div>
         </div>

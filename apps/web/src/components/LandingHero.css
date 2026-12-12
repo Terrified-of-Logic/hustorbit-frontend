@@ -279,40 +279,141 @@
   }
 }
 
-@media (max-width: 860px) {
+.trail-hero .mobile-overview {
+  display: none;
+}
+
+@media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
+  .landing-page,
+  .trail-hero .hero,
   .trail-hero .grid {
-    padding: 24px;
+    min-height: 100svh;
+    min-height: 100dvh;
   }
 
-  .trail-hero .top .brand-lockup,
+  .landing-page > :is(main, footer, .scroll-rail),
+  .trail-hero .lede .cta-secondary {
+    display: none;
+  }
+
+  .trail-hero .grid {
+    --gutter: clamp(16px, 6vw, 40px);
+    padding: max(12px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trail-hero .top {
+    gap: 12px;
+  }
+
+  .trail-hero .top .brand-lockup {
+    flex: none;
+  }
+
+  .trail-hero .brand-mark {
+    width: clamp(40px, 12vw, 56px);
+    height: auto;
+    transform: none;
+  }
+
   .trail-hero .top .author {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    font-size: clamp(12px, 3.3vw, 14px);
+    line-height: 1.4;
+    letter-spacing: 0.055em;
+    color: rgba(232, 226, 214, 0.8);
+    white-space: normal;
   }
 
-  .trail-hero .top .rule {
-    min-width: 24px;
+  .trail-hero .scene-host {
+    --scene-layout: portrait;
+    mask-image: linear-gradient(transparent, black 16%, black 52%, transparent 75%);
   }
 
   .trail-hero .mid {
     align-items: flex-end;
-    padding-bottom: 32px;
+    justify-content: center;
   }
 
   .trail-hero .lede {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: clamp(16px, 3.6svh, 36px) 8px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .trail-hero .lede h1 {
+    font-size: clamp(28px, 8.7vw, 44px);
+  }
+
+  .trail-hero .lede-body,
+  .trail-hero .lede-actions {
+    margin: 0;
+  }
+
+  .trail-hero .lede .cta {
+    min-height: 48px;
+    padding: 12px clamp(16px, 5vw, 28px);
+  }
+
+  .trail-hero .mobile-overview {
     display: block;
-    max-width: none;
+    grid-column: 1 / -1;
+  }
+
+  .mobile-overview .topics,
+  .mobile-overview .links {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(232, 226, 214, 0.22);
+  }
+
+  .mobile-overview :is(button, a) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .mobile-overview .topics button {
+    flex: 1;
+    min-height: clamp(48px, 8svh, 72px);
+    font-size: 16px;
+  }
+
+  .mobile-overview .topics span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .mobile-overview .links {
+    color: rgba(232, 226, 214, 0.78);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 860px),
+  (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .trail-hero .mid {
+    justify-content: flex-start;
+  }
+
+  .trail-hero .lede {
+    max-width: max(300px, 45vw);
   }
 
   .trail-hero .lede h1 {
     font-size: 30px;
   }
 
-  .trail-hero .lede-body {
-    margin-top: 32px;
-  }
-
-  .trail-hero .lede .cta {
-    margin-bottom: 0;
+  .trail-hero .scene-host {
+    --scene-layout: landscape;
+    mask-image: linear-gradient(to right, transparent 54%, black 66%);
   }
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { X } from 'lucide-react';
 import { Link } from 'react-router';
@@ -65,11 +65,10 @@ function courseState(record: CourseRecord | undefined): CourseState {
 }
 
 /** 反推一行：可行、不可行、已经达标。 */
-function requiredText(required: RequiredAverage, target: number): string {
-  const goal = target.toFixed(1);
+function requiredText(required: RequiredAverage): string {
   if (required.average === null) return '在修课程暂无学分，无法推算';
-  if (!required.feasible) return `本学期 ${required.inProgressCourses} 门课全部满分仍无法达到 ${goal}`;
-  if (required.average <= 0) return `按已出分成绩已超过目标 ${goal}`;
+  if (!required.feasible) return `本学期 ${required.inProgressCourses} 门课全部满分仍无法达标`;
+  if (required.average <= 0) return '已出分成绩足以达标';
   return `本学期 ${required.inProgressCourses} 门课平均需达到 ${score(required.average)} 分`;
 }
 
@@ -93,7 +92,8 @@ interface AcademicModel {
   expected: Record<string, number>;
 }
 
-function SummaryMetrics({ model, target, bonus, onTarget }: {
+function SummaryMetrics({ model, target, bonus, onTarget, children }: {
+  children: ReactNode;
   model: AcademicModel; target: number; bonus: number; onTarget: (value: number) => void;
 }) {
   const { weighted } = model;
@@ -153,13 +153,14 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
           <Link to="/app/competitions/joined" className="underline-offset-4 hover:underline">
             竞赛加分合计 <span className="text-[20px] leading-none font-medium tabular" style={{ color: 'var(--competition)' }}>{bonus}</span> 分
           </Link>
+          {children}
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function CurriculumCard({ model }: { model: AcademicModel }) {
+function CurriculumCard({ model, children }: { model: AcademicModel; children: ReactNode }) {
   const { curriculum, progress, byCode } = model;
 
   const byCategory = useMemo(() => {
@@ -193,18 +194,19 @@ function CurriculumCard({ model }: { model: AcademicModel }) {
   return (
     <SectionCard
       title="培养方案"
-      description={`${curriculum.collegeName} · ${curriculum.major} · ${curriculum.version}`}
+      description={children ? undefined : `${curriculum.collegeName} · ${curriculum.major} · ${curriculum.version}`}
       descriptionClassName="mb-2"
       accent="academic"
       actions={curriculum.sourceUrl ? <a href={curriculum.sourceUrl} target="_blank" rel="noreferrer" className="text-sm underline">方案原文</a> : undefined}
     >
       <div className="space-y-6">
-        <div className="flex items-center gap-[80px] pl-4">
+        {children}
+        <div className="flex flex-col items-center gap-5 sm:flex-row lg:gap-[80px] lg:pl-4">
           <div className="flex shrink-0 flex-col items-center gap-2">
             <ScoreRing value={progress.percent} accent="academic" size={124} stroke={11} suffix="%" label={`培养方案完成 ${progress.percent}%`} />
             <span className="text-sm text-ink-2">方案完成进度</span>
           </div>
-          <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+          <dl className="grid w-full grid-cols-2 gap-x-4 gap-y-3 text-center sm:flex-1 sm:text-left md:grid-cols-4">
             {(
               [
                 ['应修', progress.required],
@@ -311,7 +313,7 @@ function WhatIfCard({
   onExpected: (id: string, value: number) => void;
   onSaveCurrent: () => void;
 }) {
-  const { weighted, adjustable, uncounted, projected, required, expected } = model;
+  const { adjustable, uncounted, projected, required, expected } = model;
   const gap = projected.weighted === null ? null : projected.weighted - target;
   const inProgressCount = adjustable.length + uncounted.length;
 
@@ -346,17 +348,15 @@ function WhatIfCard({
     <SectionCard title="加权推演" accent="academic"
       actions={<Button size="sm" onClick={onSaveCurrent}>保存当前推演</Button>}>
       <div className="space-y-6">
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-4">
           <Metric
             label="推演后加权"
             value={score(projected.weighted, model.precision)}
-            hint={weighted.weighted === null ? '还没有已出分的课程，结果只含本学期预期' : '已出分课程 + 本学期预期'}
           />
           <Metric
             label="与目标差距"
             value={gap === null ? '—' : signed(gap)}
             tone={gap === null ? 'default' : gap >= 0 ? 'positive' : 'negative'}
-            hint={`目标 ${target.toFixed(1)}`}
           />
         </div>
 
@@ -391,7 +391,7 @@ function WhatIfCard({
         </ul>
 
         <div className="space-y-2">
-          <p className="text-sm">{requiredText(required, target)}</p>
+          <p className="text-sm">{requiredText(required)}</p>
           {uncounted.length ? <p className="meta-zh">{uncounted.length} 门在修课不在当前加权范围</p> : null}
         </div>
       </div>
@@ -551,6 +551,26 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
     setScenarioMessage(count ? `已把 ${count} 门课的预估分写入课程页` : '这个场景没有可写入的课程预估');
   }
 
+  const curriculumChoice = catalog.items.length > 1 ? (
+    <div className="min-w-0 w-full space-y-2 sm:ml-auto sm:w-auto sm:max-w-full">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {view === 'analysis' ? <span className="font-medium text-ink">培养方案</span> : null}
+        <FieldSelect label="培养方案" className="min-w-0 max-w-full sm:w-72" disabled={choosing} value={catalog.selected?.id ?? ''}
+          placeholder="请选择"
+          options={catalog.items.map((item) => ({ value: item.id, label: `${item.direction || item.major} · ${item.version}${item.durationYears ? ` · ${item.durationYears} 年制` : ''}` }))}
+          onChange={async (id) => {
+            if (!id) return;
+            setChoosing(true);
+            setChoiceError('');
+            try { await catalog.select(id); feed.reload(); }
+            catch (cause) { setChoiceError(describeError(cause)); }
+            finally { setChoosing(false); }
+          }} />
+      </div>
+      {choiceError ? <p role="alert" className="text-sm text-destructive-ink">{choiceError}</p> : null}
+    </div>
+  ) : null;
+
   return (
     <div className="space-y-6">
       <header className="titled-subnav-header">
@@ -588,35 +608,15 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       {catalog.policies.data && !published ? <StateBanner kind="warning" title="学院口径待核实" description="暂按百分制估算，详见「推免认定」。" /> : null}
 
       {published && !published.includedCategories.length ? <p className="meta-zh">站内按已有课程成绩估算学业加权，正式成绩以学院核定为准。</p> : null}
-      {view === 'analysis' ? <SummaryMetrics model={model} target={target} bonus={bonusTotal(bonusItems)} onTarget={setTargetDraft} /> : null}
-
-      {catalog.items.length > 1 ? <section aria-labelledby="curriculum-choice-heading" className="space-y-2 border border-line bg-card px-4 py-3">
-        <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(14rem,26rem)]">
-          <div>
-            <h2 id="curriculum-choice-heading" className="h3">选择培养方案</h2>
-            <p className="text-sm text-ink-2">找到 {catalog.items.length} 份适用方案，请选择班型或专业方向</p>
-          </div>
-          <FieldSelect label="选择培养方案" disabled={choosing} value={catalog.selected?.id ?? ''}
-            placeholder="请选择"
-            options={catalog.items.map((item) => ({ value: item.id, label: `${item.direction || item.major} · ${item.version}${item.durationYears ? ` · ${item.durationYears} 年制` : ''}` }))}
-            onChange={async (id) => {
-              if (!id) return;
-              setChoosing(true);
-              setChoiceError('');
-              try { await catalog.select(id); feed.reload(); }
-              catch (cause) { setChoiceError(describeError(cause)); }
-              finally { setChoosing(false); }
-            }} />
-        </div>
-        {choiceError ? <p role="alert" className="text-sm text-destructive-ink">{choiceError}</p> : null}
-      </section> : null}
+      {view === 'analysis' ? <SummaryMetrics model={model} target={target} bonus={bonusTotal(bonusItems)} onTarget={setTargetDraft}>{curriculumChoice}</SummaryMetrics> : null}
 
       {view === 'curriculum' ? <div id="curriculum" className="space-y-4 scroll-mt-24">
-        {details.data ? <CurriculumCard model={model} /> :
+        {details.data ? <CurriculumCard model={model}>{curriculumChoice}</CurriculumCard> :
           <SectionCard title="培养方案">
+            {curriculumChoice}
             {catalog.choices.loading || details.loading ? <p role="status">正在读取培养方案…</p> :
               <p className="text-sm">{catalog.choices.error ?? details.error ??
-                (catalog.items.length > 1 ? '选择班型后查看课程和学分进度' : `暂无${record ? ` ${record.enrollmentYear} 级${record.major}` : ''}已发布方案`)}</p>}
+                (curriculumChoice ? null : `暂无${record ? ` ${record.enrollmentYear} 级${record.major}` : ''}已发布方案`)}</p>}
           </SectionCard>}
         {details.data ? <div className={cn('grid items-start gap-4', hasElectiveRules ? 'lg:grid-cols-2' : '')}>
           <ExtracurricularCredits />
@@ -651,7 +651,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
                       {item.stale ? ' · 成绩已变动，请核对后重新保存' : ''}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex max-w-full flex-wrap items-center gap-2">
                     <Button size="sm" variant="outline" disabled={saving} onClick={() => loadScenario(item)}>载入</Button>
                     <Button size="sm" variant="outline" disabled={saving} onClick={() => applyScenarioToCourses(item)}>加载到课程预估</Button>
                     <Button size="icon-sm" variant="ghost" aria-label={`删除场景 ${item.name}`} disabled={saving}
@@ -710,7 +710,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
               <SheetTitle>{scenarioId ? '更新推演' : '保存推演'}</SheetTitle>
               <SheetDescription>把当前各门课的预估分存成一份推演，之后可以载入或写入课程预估分</SheetDescription>
             </SheetHeader>
-            <form className="space-y-4 p-4" onSubmit={async (event) => {
+            <form className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" onSubmit={async (event) => {
               event.preventDefault();
               const name = scenarioName.trim();
               const existing = scenarioItems.find((item) => item.name === name && item.id !== scenarioId);
