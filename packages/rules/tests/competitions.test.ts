@@ -41,6 +41,12 @@ describe('presentCompetition', () => {
     expect(item.daysToOpen).toBe(12);
   });
 
+  it('保留评分覆盖率，无依据时不显示中性分', () => {
+    const ranking = { eligible: true, fit: 50, reason: '', unknowns: [] };
+    expect(presentCompetition(competition(), today, { ...ranking, fitCoverage: 0 }).fit).toBeNull();
+    expect(presentCompetition(competition(), today, { ...ranking, fitCoverage: 65 }).fitCoverage).toBe(65);
+  });
+
   it('合适度为 0 时仍然算已个性化', () => {
     const item = presentCompetition(competition(), today, { eligible: true, fit: 0, reason: '', unknowns: [] });
     expect(item.fit).toBe(0);

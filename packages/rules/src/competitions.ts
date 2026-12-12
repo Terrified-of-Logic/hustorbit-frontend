@@ -12,6 +12,7 @@ export interface CompetitionRanking {
   eligible: boolean | null;
   /** 0–100 的合适度；未个性化时为 null */
   fit: number | null;
+  fitCoverage?: number;
   /** 一句人话理由：先说匹配，再说冲突 */
   reason: string;
   /** 目录或画像里还没核实的部分 */
@@ -23,6 +24,7 @@ export interface RankedCompetition {
   status: CompetitionStatus;
   eligible: boolean | null;
   fit: number | null;
+  fitCoverage?: number;
   reason: string;
   unknowns: string[];
   daysToDeadline: number;
@@ -61,7 +63,8 @@ export function presentCompetition(
     competition,
     status: competitionStatus(competition, today),
     eligible: ranking?.eligible ?? null,
-    fit: ranking?.fit ?? null,
+    fit: ranking?.fitCoverage === 0 ? null : ranking?.fit ?? null,
+    fitCoverage: ranking?.fitCoverage,
     reason: ranking?.reason ?? '',
     unknowns: ranking?.unknowns ?? [],
     daysToDeadline: competition.registrationEnd ? diffDays(competition.registrationEnd, today) : 0,

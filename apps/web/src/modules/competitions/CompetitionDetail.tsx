@@ -50,8 +50,16 @@ export function CompetitionDetail({ item, open, inPlan, onClose, onCloseAutoFocu
             </div>
 
             {personalization && item.fit !== null ? <section className="space-y-2">
-              <h3 className="text-sm font-medium">适合度 {item.fit} 分</h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-medium">适合度 {item.fit} 分</h3>
+                {item.fitCoverage != null ? <span className="text-sm text-muted-foreground">评分依据覆盖 {item.fitCoverage}%</span> : null}
+              </div>
               {item.reason ? <p className="text-sm text-ink-2">{item.reason}</p> : null}
+              {item.fitCoverage != null ? <details className="text-sm text-muted-foreground">
+                <DisclosureSummary>分数怎么算？</DisclosureSummary>
+                <p className="mt-1">综合兴趣、专业、相关经历、推免认定、组队偏好和备赛时间。课程和成绩仅在分别授权后使用。</p>
+                <p className="mt-1">覆盖率是有依据的项目所占的权重。缺失项不计分，依据越少，分数越接近 50 分。适合度不代表获奖概率。</p>
+              </details> : null}
             </section> : null}
 
             {item.unknowns.length > 0 ? <details className="space-y-1">
