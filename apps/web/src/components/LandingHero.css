@@ -1,6 +1,7 @@
 /*
  * 1:1 复刻 design/trail-preview/hero-kandinsky.html（当前版本）。
  * 只在 .trail-hero 下生效，避免 .grid / .top / .mid 污染 app。
+ * 字号、字距、间距全部保留概念稿原值，用 type-exempt 标记。
  */
 .trail-hero {
   --ink: #e8e2d6;
@@ -21,7 +22,6 @@
 .trail-hero .hero {
   position: relative;
   min-height: 100vh;
-  min-height: 100svh;
   overflow: hidden;
 }
 
@@ -80,7 +80,6 @@
   position: relative;
   z-index: 4;
   min-height: 100vh;
-  min-height: 100svh;
   display: grid;
   grid-template-rows: auto 1fr;
   padding: 32px var(--inset-r) 32px var(--inset);
@@ -101,17 +100,11 @@
   flex: 0 0 96px;
 }
 
-.trail-hero .public-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font: 500 16px/1.5 var(--font-sans);
-  letter-spacing: normal;
-  text-underline-offset: 5px;
+.trail-hero .top .author {
+  flex: 0 0 200px;
+  text-align: right;
+  font-size: 16px;
 }
-
-.trail-hero .public-link:hover { text-decoration: underline; }
 
 .trail-hero .brand-lockup {
   display: flex;
@@ -151,9 +144,9 @@
 }
 
 .trail-hero .lede h1 {
-  /* type-exempt: wordmark 40–108，美术例外 */
+  /* type-exempt: wordmark 40/108，美术例外 */
   margin: 0;
-  font-size: clamp(40px, 6vw, 88px);
+  font-size: 40px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -163,9 +156,7 @@
 
 /* 首字母 H 略微放大，和后面拉开一点节奏，但保持同一基线 */
 .trail-hero .lede h1 .wordmark-h {
-  display: inline-block;
-  transform: scale(1.08);
-  transform-origin: bottom right;
+  font-size: 1.08em;
   line-height: 1;
 }
 
@@ -178,7 +169,7 @@
 .trail-hero .lede-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
+  align-items: center;
   gap: 16px;
   margin-top: 32px;
 }
@@ -290,12 +281,11 @@
 
 @media (max-width: 860px) {
   .trail-hero .grid {
-    padding: 16px 20px;
+    padding: 24px;
   }
 
-  .trail-hero .top .author { display: none; }
-
-  .trail-hero .top .brand-lockup {
+  .trail-hero .top .brand-lockup,
+  .trail-hero .top .author {
     flex: 0 0 auto;
   }
 
@@ -313,10 +303,8 @@
     max-width: none;
   }
 
-  .trail-hero .brand-mark { width: 64px; height: 64px; }
-  .trail-hero .lede-actions { gap: 12px; }
   .trail-hero .lede h1 {
-    font-size: clamp(36px, 9vw, 56px);
+    font-size: 30px;
   }
 
   .trail-hero .lede-body {
@@ -324,8 +312,7 @@
   }
 
   .trail-hero .lede .cta {
-    padding: 12px 14px;
-    justify-content: center;
+    margin-bottom: 0;
   }
 }
 
@@ -436,8 +423,9 @@
     margin-top: 56px;
   }
 
-  .trail-hero .lede .cta {
-    padding: 20px 24px;
+  .trail-hero .lede .cta-secondary {
+    width: fit-content;
+    padding: 20px 28px;
     font-size: 20px;
   }
 }

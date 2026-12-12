@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ApiError, describeError } from '@/app/api';
 import { useApp } from '@/app/store';
@@ -38,7 +38,6 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (account) return <Navigate to="/app" replace />;
@@ -55,9 +54,7 @@ export function AuthPage() {
     };
 
     setError(null);
-    const errors: FieldErrors = mode === 'register' ? registrationErrors(trimmedNickname, password) : {};
-    if (!trimmedNickname) errors.nickname = '请输入昵称';
-    if (!password) errors.password = '请输入密码';
+    const errors = mode === 'register' ? registrationErrors(trimmedNickname, password) : {};
     if (errors.nickname || errors.password) {
       showFieldErrors(errors);
       return;
@@ -101,7 +98,7 @@ export function AuthPage() {
       initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="canvas-grain grid min-h-dvh bg-paper lg:grid-cols-[1fr_1.1fr]"
+      className="canvas-grain grid min-h-screen bg-paper lg:grid-cols-[1fr_1.1fr]"
     >
       <BrandPanel logoTo="/" magnetic />
       <div className="site-canvas flex flex-col justify-center overflow-hidden px-6 py-10 sm:px-12 lg:px-20">
@@ -136,7 +133,6 @@ export function AuthPage() {
               value={mode}
               onValueChange={(value) => {
                 setMode(value as Mode);
-                setShowPassword(false);
                 setFieldErrors({});
                 setError(null);
               }}
@@ -170,23 +166,17 @@ export function AuthPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">密码</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  name="password"
-                  className="h-11 pr-12"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? 'password-error' : mode === 'register' ? 'password-hint' : undefined}
-                  onChange={(event) => editField('password', event.target.value)}
-                />
-                <Button type="button" size="icon-lg" variant="ghost" className="absolute top-0 right-0"
-                  aria-label={showPassword ? '隐藏密码' : '显示密码'} onClick={() => setShowPassword(!showPassword)}>
-                  {showPassword ? <EyeOff /> : <Eye />}
-                </Button>
-              </div>
+              <Input
+                id="password"
+                name="password"
+                className="h-11"
+                type="password"
+                value={password}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'password-error' : mode === 'register' ? 'password-hint' : undefined}
+                onChange={(event) => editField('password', event.target.value)}
+              />
               {fieldErrors.password ? <p id="password-error" role="alert" className="text-sm text-destructive">{fieldErrors.password}</p>
                 : mode === 'register' ? <p id="password-hint" className="text-xs text-muted-foreground">至少 6 个字符，最多 72 字节</p> : null}
             </div>
@@ -204,7 +194,7 @@ export function AuthPage() {
           >
             <Link to="/" className="flex items-center gap-1.5 text-[14px] leading-[24px] text-ink-2 transition-colors hover:text-ink">
               <ArrowLeft className="size-3.5" />
-              返回首页
+              回到主页介绍
             </Link>
           </motion.div>
         </div>
