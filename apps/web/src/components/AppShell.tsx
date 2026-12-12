@@ -21,7 +21,8 @@ import {
 const NAV = [
   { to: '/app/home', label: '首页', icon: House, color: 'var(--home)' },
   { to: '/app/courses', label: '课程', icon: BookOpen, color: 'var(--course)' },
-  { to: '/app/academic', label: '学业', icon: GraduationCap, color: 'var(--academic)' },
+  // 推免认定路由在 /app/recommendation，也算学业这一栏
+  { to: '/app/academic', label: '学业', icon: GraduationCap, color: 'var(--academic)', match: ['/app/academic', '/app/recommendation'] },
   // 比赛默认进「我参加的比赛」，但赛事和组队也算在比赛这一栏里高亮
   { to: '/app/competitions/joined', label: '比赛', icon: Trophy, color: 'var(--competition)', match: ['/app/competitions', '/app/teams'] },
 ];
