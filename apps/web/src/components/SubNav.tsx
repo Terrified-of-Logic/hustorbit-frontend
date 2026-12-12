@@ -4,7 +4,7 @@ import { useDestination } from '@/app/workspace-navigation';
 
 type Item = { to: string; label: string; end?: boolean };
 
-const GROUPS: Record<'competitions' | 'academic', Item[]> = {
+const GROUPS: Record<'competitions' | 'academic' | 'courses', Item[]> = {
   competitions: [
     { to: '/app/competitions/joined', label: '我参加的比赛' },
     { to: '/app/competitions', label: '赛事', end: true },
@@ -14,6 +14,10 @@ const GROUPS: Record<'competitions' | 'academic', Item[]> = {
     { to: '/app/academic', label: '加权分析', end: true },
     { to: '/app/academic/curriculum', label: '培养方案' },
     { to: '/app/recommendation', label: '推免认定' },
+  ],
+  courses: [
+    { to: '/app/courses', label: '在修课程', end: true },
+    { to: '/app/courses/completed', label: '已修课程' },
   ],
 };
 
@@ -25,7 +29,7 @@ export function SubNav({ group }: { group: keyof typeof GROUPS }) {
   const current = pathname === '/competitions' ? '/app/competitions'
     : pathname === '/app/plan' ? '/app/competitions/joined' : pathname;
   return (
-    <nav aria-label={group === 'academic' ? '学业' : '比赛'} className="subnav">
+    <nav aria-label={group === 'academic' ? '学业' : group === 'courses' ? '课程' : '比赛'} className="subnav">
       {GROUPS[group].map((item) => {
         const active = matchPath({ path: item.to, end: item.end ?? false }, current);
         return (

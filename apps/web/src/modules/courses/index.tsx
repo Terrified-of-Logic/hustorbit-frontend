@@ -1,27 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { RefreshCw } from 'lucide-react';
 import { courseLeverage, reviewPriority, weightedScore, type CourseRecord, type ReviewItem } from '@hustorbit/rules';
 import { describeError } from '@/app/api';
 import { semesterOfEnrollment, useBingyan, useData, useProfile, useSettings } from '@/app/store';
 import { matchCurriculum, policyRecords, useAcademicCatalog } from '@/app/academic-data';
 import { BingyanStatus } from '@/components/BingyanStatus';
-import { EmptyState, PageHeader, SectionCard, StateBanner } from '@/components/common';
+import { EmptyState, SectionCard, StateBanner } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { SubNav } from '@/components/SubNav';
 import { CourseEditor, type EditorTarget } from './CourseEditor';
 import { CourseResources } from './CourseResources';
 import { CourseRow, RESOURCE_LABEL, type Resource } from './CourseRow';
 
-const tabs = [
-  { id: 'current', label: '在修课程' },
-  { id: 'completed', label: '已修课程' },
-  { id: 'review', label: '复习规划' },
-] as const;
-
-type Tab = typeof tabs[number]['id'] | 'sync';
+type Tab = 'current' | 'completed';
 
 function SyncPanel({ onChanged }: { onChanged: () => void }) {
   const { status, keyMasked, bindingPending, feed, connect, disconnect } = useBingyan();
@@ -49,7 +44,7 @@ function SyncPanel({ onChanged }: { onChanged: () => void }) {
       </div>
       <BingyanStatus status={status} keyMasked={keyMasked} pending={bindingPending} onDisconnect={() => void changeBinding()} />
       {feed.data?.term ? <p className="meta-zh wrap-anywhere">{feed.data.term.name}</p> : null}
-      <Button asChild variant="link" className="lg:hidden"><Link to="?tab=current">查看在修课程</Link></Button>
+      <Button asChild variant="link" className="lg:hidden"><Link to="/app/courses">查看在修课程</Link></Button>
     </> : <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); void changeBinding(); }}>
       <h2 className="text-xl font-semibold">连接冰岩</h2>
       <p className="text-sm text-ink-2">同步课表和已修课程，查看课程评价与资料。</p>
@@ -72,7 +67,7 @@ function ReviewPlan({ review, target, loading }: { review: ReviewItem[]; target:
         return <li key={item.course.id} className="py-4 first:pt-0 last:pb-0">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <Link className="control-focus flex min-h-11 min-w-0 items-center gap-2 font-medium hover:underline"
-              to={`?tab=current&course=${encodeURIComponent(item.course.id)}`}>
+              to={`/app/courses?course=${encodeURIComponent(item.course.id)}`}>
               <span className="meta-zh tabular">{String(index + 1).padStart(2, '0')}</span>
               <span className="min-w-0 wrap-anywhere text-base">{item.course.name}</span>
             </Link>
@@ -93,7 +88,7 @@ function ReviewPlan({ review, target, loading }: { review: ReviewItem[]; target:
   </SectionCard>;
 }
 
-export function CoursesPage() {
+export function CoursesPage({ view = 'current' }: { view?: 'current' | 'completed' }) {
   const { target } = useSettings();
   const { today } = useData();
   const { record } = useProfile();
@@ -121,6 +116,7 @@ export function CoursesPage() {
     && (Boolean(published) || (!general.error && !general.loading));
 
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const location = useLocation();
   const requested = params.get('tab');
   const courseId = params.get('course');
@@ -128,7 +124,7 @@ export function CoursesPage() {
   const focused = courseId ? inProgress.find((course) => course.id === courseId || course.syncedId === courseId)
     ?? completed.find((course) => course.id === courseId || course.syncedId === courseId) : undefined;
   const tab: Tab = focused ? focused.status === 'completed' ? 'completed' : 'current'
-    : requested === 'completed' || requested === 'review' || requested === 'sync' ? requested : 'current';
+    : requested === 'completed' ? 'completed' : view === 'completed' ? 'completed' : 'current';
   const [editor, setEditor] = useState<EditorTarget>();
   const [resource, setResource] = useState<Resource>();
   const [feedback, setFeedback] = useState('');
@@ -163,8 +159,10 @@ export function CoursesPage() {
         (details?.querySelector('summary') ?? row)?.focus({ preventScroll: true });
         row?.scrollIntoView({ block: 'start' });
       } else if (requested) {
-        const section = document.getElementById(`courses-${tab}`);
-        if (tab === 'sync') (document.getElementById('courses-key') ?? section)?.focus({ preventScroll: true });
+        const section = requested === 'sync' ? document.getElementById('courses-sync')
+          : requested === 'review' ? document.getElementById('courses-review')
+            : document.getElementById(`courses-${tab}`);
+        if (requested === 'sync') (document.getElementById('courses-key') ?? section)?.focus({ preventScroll: true });
         if (window.matchMedia('(min-width: 64rem)').matches) section?.scrollIntoView({ block: 'start' });
         else window.scrollTo(0, 0);
       }
@@ -215,7 +213,7 @@ export function CoursesPage() {
     showNotice.current = true;
     setEditor(undefined);
     sheetTrigger.current = null;
-    setParams({ tab: graded ? 'completed' : 'current' }, { replace: true });
+    navigate(graded ? '/app/courses/completed' : '/app/courses', { replace: true });
   }
 
   const actions = {
@@ -229,7 +227,7 @@ export function CoursesPage() {
       setPendingWeight(undefined);
       if (courseId) {
         showNotice.current = true;
-        setParams({ tab }, { replace: true });
+        setParams({}, { replace: true });
       } else requestAnimationFrame(() => {
         notice.current?.focus({ preventScroll: true });
         notice.current?.scrollIntoView({ block: 'nearest' });
@@ -239,7 +237,7 @@ export function CoursesPage() {
 
   function courseList(kind: 'current' | 'completed', list: CourseRecord[]) {
     const current = kind === 'current';
-    return <section id={`courses-${kind}`} className={tab === kind ? '' : 'max-lg:hidden'}>
+    return <section id={`courses-${kind}`}>
       <SectionCard title={`${current ? '在修' : '已修'}课程 · ${list.length} 门`} accent="course"
         actions={<Button size="sm" onClick={(event) => edit(kind, event.currentTarget)}>
           <span className="lg:hidden">添加课程</span><span className="hidden lg:inline">{current ? '添加课程' : '添加已修课程'}</span>
@@ -265,28 +263,19 @@ export function CoursesPage() {
   }
 
   return <div className="space-y-4 lg:space-y-6">
-    <PageHeader title="课程" accent="course" actions={
-      <Button asChild size="sm" variant={connected ? 'outline' : 'default'} className="lg:hidden">
-        <Link to="?tab=sync" aria-current={tab === 'sync' ? 'page' : undefined}><RefreshCw aria-hidden="true" />
-          {connected ? '冰岩已连接' : status === 'expired' ? '重新连接冰岩' : '同步冰岩'}
-        </Link>
-      </Button>
-    } />
-    <nav aria-label="课程视图" className="grid grid-cols-3 border-b border-line lg:hidden" onKeyDown={(event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const { key, currentTarget, target } = event;
-      if (!(target instanceof HTMLAnchorElement)) return;
-      const next = key === 'Home' ? currentTarget.firstElementChild : key === 'End' ? currentTarget.lastElementChild
-        : key === 'ArrowRight' ? target.nextElementSibling ?? currentTarget.firstElementChild
-          : key === 'ArrowLeft' ? target.previousElementSibling ?? currentTarget.lastElementChild : null;
-      if (next instanceof HTMLAnchorElement) {
-        event.preventDefault();
-        next.focus();
-      }
-    }}>
-      {tabs.map(({ id, label }) => <Link key={id} to={`?tab=${id}`} aria-current={tab === id ? 'page' : undefined}
-        className="control-focus flex min-h-12 items-center justify-center border-b-2 border-transparent text-sm font-medium text-ink-2 aria-[current=page]:border-course aria-[current=page]:bg-course-soft aria-[current=page]:text-course-ink">{label}</Link>)}
-    </nav>
+    <header className="titled-subnav-header">
+      <h1 className="h2 flex items-center gap-3">
+        <span aria-hidden className="w-1.5 self-stretch min-h-10" style={{ backgroundColor: 'var(--course)' }} />课程
+      </h1>
+      <SubNav group="courses" />
+      <div className="ml-auto flex items-center gap-2 max-lg:order-2">
+        <Button asChild size="sm" variant="ghost"><Link to="?tab=review">复习规划</Link></Button>
+        <Button asChild size="sm" variant={connected ? 'outline' : 'default'}>
+          <Link to="?tab=sync"><RefreshCw aria-hidden="true" />
+            {connected ? '冰岩已连接' : status === 'expired' ? '重新连接冰岩' : '同步冰岩'}</Link>
+        </Button>
+      </div>
+    </header>
     <div ref={notice} tabIndex={-1} className="space-y-2 empty:m-0">
       {feedback && !editor ? <p role="status" className="wrap-anywhere bg-course-soft p-3 text-sm text-course-ink">{feedback}</p> : null}
       {courseId && !focused && !loading ? <p role="status" className="text-sm text-ink-2">未找到这门课程，请核对课程或重新同步。</p> : null}
@@ -298,15 +287,14 @@ export function CoursesPage() {
         action={<Button size="sm" onClick={grades.reload}>重试</Button>} /> : null}
     </div>
     <div className="workspace-split">
-      <div className={tab === 'current' || tab === 'completed' ? 'min-w-0 lg:space-y-4' : 'hidden min-w-0 space-y-4 lg:block'}>
-        {courseList('current', inProgress)}
-        {courseList('completed', completed)}
+      <div className="min-w-0 lg:space-y-4">
+        {courseList(view, view === 'completed' ? completed : inProgress)}
       </div>
-      <div className={tab === 'sync' || tab === 'review' ? 'min-w-0 lg:space-y-4' : 'hidden min-w-0 space-y-4 lg:block'}>
-        <section id="courses-sync" tabIndex={-1} className={tab === 'sync' ? '' : 'max-lg:hidden'}>
+      <div className="min-w-0 space-y-4">
+        <section id="courses-sync" tabIndex={-1}>
           <SyncPanel onChanged={() => { setResource(undefined); setFeedback(''); }} />
         </section>
-        <section id="courses-review" className={tab === 'review' ? '' : 'max-lg:hidden'}>
+        <section id="courses-review">
           <ReviewPlan review={review} target={target} loading={loading} />
         </section>
       </div>
