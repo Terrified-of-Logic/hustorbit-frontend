@@ -60,6 +60,18 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
     let pointer: { x: number; y: number } | null = null;
     let frame = 0;
     let running = false;
+    // 插画滚出视口时不再接指针事件：首屏鼠标一动就跑插画的插值循环，会和 hero 抢帧。
+    let visible = true;
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver((entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+        if (!visible) {
+          running = false;
+          cancelAnimationFrame(frame);
+        }
+      }, { rootMargin: '80px' })
+      : null;
+    observer?.observe(svg);
 
     const toSvg = (event: PointerEvent) => {
       const ctm = svg.getScreenCTM();
@@ -123,6 +135,7 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
+      if (!visible) return;
       pointer = toSvg(event);
       // 以窗口中线为分界：光标在左半屏逆时针、右半屏顺时针，两边角度范围完全一致（五五开）
       const half = window.innerWidth / 2;
@@ -143,6 +156,7 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
     window.addEventListener('blur', onLeave);
     document.addEventListener('pointerleave', onLeave);
     return () => {
+      observer?.disconnect();
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('blur', onLeave);
       document.removeEventListener('pointerleave', onLeave);

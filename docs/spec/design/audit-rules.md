@@ -15,7 +15,7 @@
 |---|---|---|
 | `rounded-corners` | 圆角大于 1px | 卡片、按钮、输入框为 0；真正的圆形（头像、状态点）豁免 |
 | `shadow-budget` | 超出预算的 box-shadow | 允许 `--shadow-ambient` / `--shadow-overlay`；blur ≤ 32px、alpha ≤ 0.12、offset ≤ 16px、最多 2 层；禁止黑灰重阴影/彩色阴影 |
-| `decorative-gradient` | 背景渐变 | 工作区只用平涂色；唯一例外是 `.app-canvas::before` 的环境光地面，首屏 Three.js 美术例外 |
+| `decorative-gradient` | 背景渐变 | 工作区只用平涂色；唯一例外是 `.app-canvas::before` 的环境光地面，首屏 canvas 美术例外 |
 | `mono-han` | 中文文本使用 monospace | mono 只给拉丁字母、日期、分数、周次 |
 | `han-tracking` | 中文负字距 | 中文标题和正文 tracking 为 0 |
 | `min-font-size` | 小于 11px 的文本 | 工作区最小可读字号 11px |

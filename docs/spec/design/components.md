@@ -97,7 +97,7 @@
 
 ### 1.5 已定稿，不按本文改
 
-`TrailHero`、`TrailHeroScene`、`BrandPanel`、`Logo`、`KandinskyArt`、`Auth`、`Landing`。  
+`LandingHero`、`LandingHeroScene`、`BrandPanel`、`Logo`、`KandinskyArt`、`Auth`、`Landing`。  
 它们是展示层，允许首屏美术例外；不要把夜空、3D、渐变带回工作区。
 
 ## 2. 所有组件的共同规则

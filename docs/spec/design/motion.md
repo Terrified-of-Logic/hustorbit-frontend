@@ -75,15 +75,14 @@ AppShell 的 `<Outlet />` 按 `location.pathname` 重挂载：
 
 ### 首屏文字（每次进入落地页）
 
-`TrailHero` 每次 mount 播一次，不做会话级去重：
+`LandingHero` 每次 mount 播一次，不做会话级去重：
 
 - 顶部品牌：40ms
 - H1 / 副标题：100ms
 - 导语：180ms
 - CTA：260ms
-- 底部三项：320 / 360 / 400ms
 - 每项 `opacity 0→1`、`y 14→0`，620ms
-- WebGL 场景不参与文字动画
+- 首屏 canvas 场景不参与文字动画
 
 点击“开始”：
 
@@ -119,7 +118,7 @@ AppShell 的 `<Outlet />` 按 `location.pathname` 重挂载：
 1. CSS：`@media (prefers-reduced-motion: reduce)` 把 animation/transition 压到 `0.01ms`。
 2. Framer：`useReducedMotion()` 让 `Reveal`、页面转场、聊天、页头竖条、导航弹簧直接跳到终态。
 
-WebGL 首屏不在 CSS 范围内；它自己的场景要单独读 `prefers-reduced-motion`。
+首屏 canvas 场景不在 CSS 范围内；它自己的场景要单独读 `prefers-reduced-motion`。
 
 ## 5. 禁止
 

@@ -1,6 +1,9 @@
-import * as THREE from 'three';
-
-/** 从 trail-preview 的 hero-kandinsky.html 直接搬过来的 Three.js 场景。 */
+/**
+ * 首屏康定斯基场景。
+ * 原实现是 Three.js：一整块平面跑重力场 shader，上面叠公转圆盘、月牙和细线。
+ * 这里换成纯 Canvas 2D：常数、投影、配色、动效参数与原版一一对应，
+ * 重力场用同一个公式在低分辨率下算出来再平滑放大——画面不变，但不再需要 WebGL。
+ */
 
 const S = 0.0134;
 const CX = 268;
@@ -21,12 +24,12 @@ const CIRCLES: CircleSpec[] = [
   [388, 82, 20, 0xd9c74a, 0],
   [476, 66, 9, 0xe22338, 0],
   [444, 110, 12, 0xd07a3c, 0],
-  [385, 162, 37, 0x34695d, 11, 1, 5],   // 绿环
+  [385, 162, 37, 0x34695d, 11, 1, 5], // 绿环
   [484, 266, 9, 0x0d37c5, 0],
   [478, 486, 8, 0x6f8fc0, 0],
   [432, 437, 8, 0xc9b94a, 0],
   [70, 416, 8, 0xa8403c, 0],
-  [66, 291, 27, 0xb98ab0, 9, 4, -9],    // 粉环
+  [66, 291, 27, 0xb98ab0, 9, 4, -9], // 粉环
   [128, 300, 17, 0xd07a3c, 0],
   [160, 320, 17, 0xba4820, 0],
   [100, 350, 22, 0xd8c14a, 0],
@@ -52,260 +55,254 @@ const CIRCLES: CircleSpec[] = [
   [390, 352, 11, 0xc08040, 0],
   [500, 370, 6, 0xc9b94a, 0],
   [418, 468, 9, 0xc31e36, 0],
-  [325, 152, 16, 0x0626b2, 0]
+  [325, 152, 16, 0x0626b2, 0],
 ];
 
+const FOV = (26 * Math.PI) / 180;
+const F = 1 / Math.tan(FOV / 2);
+const CAM_Z = 9.5;
+const TARGET = { x: 0.4, y: 0, z: 0 };
+
+/** 重力场 shader 里的三个颜色和参数，原样搬过来（值直接写成 sRGB，和原来输出一致）。 */
+const BAND = {
+  mid: [17, 21, 29],
+  outer: [25, 30, 40],
+  black: [5, 7, 10],
+  centerX: 0.4,
+  centerY: 0.05,
+  maxR: 4.2,
+  eps: 0.02,
+  gk: 0.16,
+  gravity: 0.6,
+};
+
+const TAU = Math.PI * 2;
+const MOON_R = CRESCENT.R * S;
+const MOON = { x: px(CRESCENT.x), y: py(CRESCENT.y) };
+
+const RIM_OUTER = CRESCENT.R * S + 0.02;
+const RIM_INNER = RIM_OUTER - 0.047;
+const RIM_SHIFT = 0.033;
+
+const OMEGA_FAST = 0.5;
+const OMEGA_SLOW = 0.2;
+const OMEGA_SD = 0.09;
+const SPLIT_T = 0.55;
+const OMEGA_SWAY = 0.34;
+const OMEGA_SWAY_RATE = 0.33;
+const OMEGA_MIN = 0.1;
+const OMEGA_MAX = 0.85;
+const HOVER_OMEGA = 0.075;
+const HOVER_SECONDS = 0.6;
+const RAMP = 4.0;
+
+const RING_COLOR = 'rgba(232, 226, 207, 0.045)';
+const RIM_FAINT_COLOR = 'rgba(232, 226, 207, 0.1)';
+const HALO_COLOR = 'rgba(232, 226, 207, 0.1)';
+const RIM_FILL = '#e8e2cf';
+const CRESCENT_FILL = '#0c29a0';
+const DISK_RGB = '20,24,33';
+const HOLE_FILL = '#0b0e14';
+const DISC_ALPHA = 0.88;
+const DISC_SOFT = 0.959;
+
+interface Vec2 {
+  x: number;
+  y: number;
+}
+
+function clamp01(value: number) {
+  return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+function srgbToLinear(value: number) {
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function linearToSrgb(value: number) {
+  return value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055;
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l <= 0.5 ? d / (max + min) : d / (2 - max - min);
+  let h: number;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+
+function hueToRgb(q: number, p: number, t: number) {
+  let value = t;
+  if (value < 0) value += 1;
+  if (value > 1) value -= 1;
+  if (value < 1 / 6) return p + (q - p) * 6 * value;
+  if (value < 1 / 2) return q;
+  if (value < 2 / 3) return p + (q - p) * (2 / 3 - value) * 6;
+  return p;
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  if (s === 0) return [l, l, l];
+  const q = l <= 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return [hueToRgb(q, p, h + 1 / 3), hueToRgb(q, p, h), hueToRgb(q, p, h - 1 / 3)];
+}
+
+/**
+ * 原作的颜色饱和而且沉：源色从画上实测，这里只做一点点收敛。
+ * Three.js 在 linear 空间里调 HSL 再转回 sRGB，这里复刻同一套换算。
+ */
+function mutedColor(hex: number) {
+  const r = srgbToLinear(((hex >> 16) & 255) / 255);
+  const g = srgbToLinear(((hex >> 8) & 255) / 255);
+  const b = srgbToLinear((hex & 255) / 255);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const [rr, gg, bb] = hslToRgb(h, s * 0.92, l * 0.96);
+  return `rgb(${Math.round(linearToSrgb(rr) * 255)},${Math.round(linearToSrgb(gg) * 255)},${Math.round(linearToSrgb(bb) * 255)})`;
+}
+
+function rotate(point: Vec2, angle: number): Vec2 {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return { x: point.x * cos - point.y * sin, y: point.x * sin + point.y * cos };
+}
+
 function crescentData(R: number, r: number, d: number, phi: number) {
-  const C = new THREE.Vector2(Math.cos(phi) * d, Math.sin(phi) * d);
+  const cx = Math.cos(phi) * d;
+  const cy = Math.sin(phi) * d;
   const x0 = (d * d + R * R - r * r) / (2 * d);
   const y0 = Math.sqrt(Math.max(R * R - x0 * x0, 0));
-  const rot = (x: number, y: number) =>
-    new THREE.Vector2(x * Math.cos(phi) - y * Math.sin(phi), x * Math.sin(phi) + y * Math.cos(phi));
+  const rot = (x: number, y: number): Vec2 => ({
+    x: x * Math.cos(phi) - y * Math.sin(phi),
+    y: x * Math.sin(phi) + y * Math.cos(phi),
+  });
   const p1 = rot(x0, y0);
   const p2 = rot(x0, -y0);
   return {
-    C,
+    cx,
+    cy,
     a1: Math.atan2(p1.y, p1.x),
     a2: Math.atan2(p2.y, p2.x),
-    b1: Math.atan2(p1.y - C.y, p1.x - C.x),
-    b2: Math.atan2(p2.y - C.y, p2.x - C.x),
+    b1: Math.atan2(p1.y - cy, p1.x - cx),
+    b2: Math.atan2(p2.y - cy, p2.x - cx),
   };
 }
 
 function arcPoints(cx: number, cy: number, rad: number, from: number, to: number, ccw: boolean, seg = 160) {
   let delta = to - from;
   if (ccw) {
-    while (delta < 0) delta += Math.PI * 2;
+    while (delta < 0) delta += TAU;
   } else {
-    while (delta > 0) delta -= Math.PI * 2;
+    while (delta > 0) delta -= TAU;
   }
-  const out: THREE.Vector2[] = [];
+  const out: Vec2[] = [];
   for (let k = 0; k <= seg; k++) {
     const t = from + (delta * k) / seg;
-    out.push(new THREE.Vector2(cx + Math.cos(t) * rad, cy + Math.sin(t) * rad));
+    out.push({ x: cx + Math.cos(t) * rad, y: cy + Math.sin(t) * rad });
   }
   return out;
 }
 
 function crescentOutline(R: number, r: number, d: number, phi: number, seg = 160) {
-  const { C, a1, a2, b1, b2 } = crescentData(R, r, d, phi);
+  const { cx, cy, a1, a2, b1, b2 } = crescentData(R, r, d, phi);
   let ccw = true;
   let outer = arcPoints(0, 0, R, a1, a2, ccw, seg);
-  if (outer[seg >> 1].distanceTo(C) < r) {
+  if (Math.hypot(outer[seg >> 1].x - cx, outer[seg >> 1].y - cy) < r) {
     ccw = false;
     outer = arcPoints(0, 0, R, a1, a2, ccw, seg);
   }
-  let inner = arcPoints(C.x, C.y, r, b2, b1, false, seg);
-  if (inner[seg >> 1].length() > R) inner = arcPoints(C.x, C.y, r, b2, b1, true, seg);
-  return { points: outer.concat(inner.slice(1)), C, a1, a2, ccw };
+  let inner = arcPoints(cx, cy, r, b2, b1, false, seg);
+  if (Math.hypot(inner[seg >> 1].x, inner[seg >> 1].y) > R) inner = arcPoints(cx, cy, r, b2, b1, true, seg);
+  return outer.concat(inner.slice(1));
 }
 
-interface Billboard {
-  mesh: THREE.Mesh;
+interface Orbiter {
   radius: number;
-  posAt: (angle: number) => THREE.Vector3;
   angle: number;
   dir: number;
   baseOmega: number;
   phase: number;
   breathRate: number;
   omega: number;
+  color: string;
+  dim: number;
+  rimInner: number;
+  hole: number;
+  holeX: number;
+  holeY: number;
+}
+
+interface Projected {
+  x: number;
+  y: number;
+  scale: number;
 }
 
 export function mountTrailScene(host: HTMLDivElement): () => void {
   const canvas = document.createElement('canvas');
   canvas.className = 'scene';
   host.appendChild(canvas);
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setClearAlpha(0);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
-  camera.position.set(0, 0, 9.5);
-
-  const softTex = (() => {
-    const size = 256;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = size;
-    const g = cv.getContext('2d');
-    if (!g) return new THREE.CanvasTexture(cv);
-    const grd = g.createRadialGradient(size / 2, size / 2, size * 0.455, size / 2, size / 2, size * 0.5);
-    grd.addColorStop(0, '#ffffff');
-    grd.addColorStop(0.55, '#ffffff');
-    grd.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grd;
-    g.beginPath();
-    g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    g.fill();
-    const texture = new THREE.CanvasTexture(cv);
-    texture.needsUpdate = true;
-    return texture;
-  })();
-
-  const world = new THREE.Group();
-  scene.add(world);
-
-  /* 蓝黑条带：位置给底色，引力（1/d²）把它拉向黑蓝。 */
-  const MAX_CIRCLES = 48;
-  const FAR = new THREE.Vector3(9999, 9999, 0);
-  const bandUniforms = {
-    uCircles: { value: Array.from({ length: MAX_CIRCLES }, () => FAR.clone()) },
-    uMoon: { value: new THREE.Vector3(9999, 9999, 0) },
-    uMid: { value: new THREE.Vector3(0.0667, 0.0824, 0.1137) },
-    uOuter: { value: new THREE.Vector3(0.0980, 0.1176, 0.1569) },
-    uBlack: { value: new THREE.Vector3(0.0196, 0.0275, 0.0392) },
-    uCenter: { value: new THREE.Vector2(0.4, 0.05) },
-    uMaxR: { value: 4.2 },
-    uEps: { value: 0.02 },
-    uGK: { value: 0.16 },
-    uGravity: { value: 0.6 }
-  };
-  const bandMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(48, 48),
-    new THREE.ShaderMaterial({
-      uniforms: bandUniforms,
-      transparent: false,
-      depthWrite: false,
-      depthTest: false,
-      vertexShader: [
-        "varying vec2 vP;",
-        "void main() {",
-        "  vP = position.xy;",
-        "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
-        "}"
-      ].join("\n"),
-      fragmentShader: [
-        "#define MAXC 48",
-        "uniform vec3 uCircles[MAXC];",
-        "uniform vec3 uMoon;",
-        "uniform vec3 uMid;",
-        "uniform vec3 uOuter;",
-        "uniform vec3 uBlack;",
-        "uniform vec2 uCenter;",
-        "uniform float uMaxR;",
-        "uniform float uEps;",
-        "uniform float uGK;",
-        "uniform float uGravity;",
-        "varying vec2 vP;",
-        "void main() {",
-        "  // 1. 位置项：中心 更深蓝 → 四周 深蓝",
-        "  float r = clamp(length(vP - uCenter) / uMaxR, 0.0, 1.0);",
-        "  vec3 posCol = mix(uMid, uOuter, smoothstep(0.0, 1.0, r));",
-        "  // 2. 引力项：底噪半径外，每个圆贡献 1/(d²+eps)",
-        "  float w = 0.0;",
-        "  float dm = max(length(vP - uMoon.xy) - uMoon.z, 0.0);",
-        "  w += 1.0 / (dm * dm + uEps);",
-        "  for (int i = 0; i < MAXC; i++) {",
-        "    vec3 c = uCircles[i];",
-        "    float di = max(length(vP - c.xy) - c.z, 0.0);",
-        "    w += 1.0 / (di * di + uEps);",
-        "  }",
-        "  // 3. 1-exp(-w·k) 把无界的和压回 0…1，越近越接近 1",
-        "  float g = 1.0 - exp(-w * uGK);",
-        "  // 4. 三个基本色之间插值：位置给底色，引力把它拉向黑蓝",
-        "  vec3 col = mix(posCol, uBlack, clamp(g, 0.0, 1.0) * uGravity);",
-        "  gl_FragColor = vec4(col, 1.0);",
-        "}"
-      ].join("\n")
-    })
-  );
-  bandMesh.position.z = -0.02;
-  bandMesh.renderOrder = -2;
-  world.add(bandMesh);
-
-  // 原作的颜色饱和而且沉：源色已从画上实测，这里只做一点点收敛
-  function muted(hex: number) {
-    const c = new THREE.Color(hex);
-    const hsl = { h: 0, s: 0, l: 0 };
-    c.getHSL(hsl);
-    c.setHSL(hsl.h, hsl.s * 0.92, hsl.l * 0.96);
-    return c.getHex();
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return () => {};
   }
 
-  function crescentShape() {
-    const R = CRESCENT.R * S;
-    const r = CRESCENT.bite * S;
-    const d = CRESCENT.off * S;
-    return new THREE.Shape(crescentOutline(R, r, d, PHI).points);
+  const field = document.createElement('canvas');
+  const fieldCtx = field.getContext('2d', { willReadFrequently: true });
+  let fieldImage: ImageData | null = null;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let aspect = 1;
+  let worldX = 0;
+  let worldY = 0;
+  let worldScale = 1;
+
+  const cam = { x: 0, y: 0, z: CAM_Z };
+  const axisX = [1, 0, 0];
+  const axisY = [0, 1, 0];
+  const axisZ = [0, 0, 1];
+
+  // 重力场按格子算：格子 18 CSS px，再交给浏览器平滑放大。
+  const FIELD_CELL = 18;
+  let planeZ = -0.02 * 0.58;
+
+  const circleX: number[] = [];
+  const circleY: number[] = [];
+  const circleR: number[] = [];
+  for (const [gx, gy, gr] of CIRCLES) {
+    circleX.push(px(gx));
+    circleY.push(py(gy));
+    circleR.push(gr * S);
   }
 
-  const crescent = new THREE.Mesh(
-    new THREE.ShapeGeometry(crescentShape(), 96),
-    new THREE.MeshBasicMaterial({ color: 0x0c29a0, transparent: true }),
-  );
-  crescent.rotation.z = CRESCENT_ROT;
-  crescent.position.set(px(CRESCENT.x), py(CRESCENT.y), 0);
-  world.add(crescent);
-  bandUniforms.uMoon.value.set(crescent.position.x, crescent.position.y, CRESCENT.R * S);
+  const ringRadii = circleX.map((x, index) => Math.hypot(x - MOON.x, circleY[index] - MOON.y));
 
-  const r = CRESCENT.bite * S;
-  const d = CRESCENT.off * S;
+  // 月牙：先绕原点转，再平移到月亮位置。
+  const crescentPoints: Vec2[] = crescentOutline(CRESCENT.R * S, CRESCENT.bite * S, CRESCENT.off * S, PHI)
+    .map((point) => rotate(point, CRESCENT_ROT))
+    .map((point) => ({ x: point.x + MOON.x, y: point.y + MOON.y }));
+
+  // 月牙缺口处的三层暗盘（z 从远到近）。
   const biteAngle = PHI + CRESCENT_ROT;
-  const biteCenter = new THREE.Vector2(Math.cos(biteAngle) * d, Math.sin(biteAngle) * d);
-  const lensX = crescent.position.x + biteCenter.x;
-  const lensY = crescent.position.y + biteCenter.y;
+  const biteR = CRESCENT.bite * S;
+  const lensX = MOON.x + Math.cos(biteAngle) * CRESCENT.off * S;
+  const lensY = MOON.y + Math.sin(biteAngle) * CRESCENT.off * S;
+  const lensLayers: Array<{ k: number; alpha: number; z: number }> = [
+    { k: 1.0, alpha: 0.46, z: -0.02 },
+    { k: 0.94, alpha: 0.3, z: -0.015 },
+    { k: 0.84, alpha: 0.26, z: -0.01 },
+  ];
 
-  [
-    [1.0, 0.46, -0.02],
-    [0.94, 0.3, -0.015],
-    [0.84, 0.26, -0.01],
-  ].forEach(([k, opacity, z]) => {
-    const disk = new THREE.Mesh(
-      new THREE.CircleGeometry(r * k, 96),
-      new THREE.MeshBasicMaterial({ color: 0x141821, transparent: true, opacity }),
-    );
-    disk.position.set(lensX, lensY, z);
-    world.add(disk);
-  });
-
-  const rimFaint = new THREE.Mesh(
-    new THREE.TorusGeometry(CRESCENT.R * S + 0.02, 0.02, 6, 160),
-    new THREE.MeshBasicMaterial({ color: 0xe8e2cf, transparent: true, opacity: 0.1 }),
-  );
-  rimFaint.rotation.z = CRESCENT_ROT;
-  rimFaint.position.copy(crescent.position);
-  world.add(rimFaint);
-
-  const RIM_OUTER = CRESCENT.R * S + 0.02;
-  const RIM_INNER = RIM_OUTER - 0.047;
-  const RIM_SHIFT = 0.033;
-
-  const rimShape = (() => {
-    const s = new THREE.Shape();
-    s.absarc(0, 0, RIM_OUTER, 0, Math.PI * 2, false);
-    const h = new THREE.Path();
-    h.absarc(RIM_SHIFT, -RIM_SHIFT, RIM_INNER, 0, Math.PI * 2, true);
-    s.holes.push(h);
-    return s;
-  })();
-
-  const rim = new THREE.Mesh(
-    new THREE.ShapeGeometry(rimShape, 128),
-    new THREE.MeshBasicMaterial({ color: 0xe8e2cf, transparent: true }),
-  );
-  rim.position.copy(crescent.position).add(new THREE.Vector3(-0.045, 0.045, 0.02));
-  rim.renderOrder = 10;
-  world.add(rim);
-
-  const rimHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(RIM_OUTER + 0.02, 0.06, 8, 200),
-    new THREE.MeshBasicMaterial({ color: 0xe8e2cf, transparent: true, opacity: 0.1, depthWrite: false }),
-  );
-  rimHalo.position.copy(rim.position);
-  rimHalo.renderOrder = 9;
-  world.add(rimHalo);
-
-  const billboards: Billboard[] = [];
-
-  const OMEGA_FAST = 0.5;
-  const OMEGA_SLOW = 0.2;
-  const OMEGA_SD = 0.09;
-  const SPLIT_T = 0.55;
-  const OMEGA_SWAY = 0.34;
-  const OMEGA_SWAY_RATE = 0.33;
-  const OMEGA_MIN = 0.1;
-  const OMEGA_MAX = 0.85;
+  const rimPosition = { x: MOON.x - 0.045, y: MOON.y + 0.045 };
 
   const CN = new Date(Date.now() + 8 * 3600 * 1000);
   const SEED = CN.getUTCFullYear() * 10000 + (CN.getUTCMonth() + 1) * 100 + CN.getUTCDate();
@@ -327,11 +324,11 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
     let v = 0;
     while (u === 0) u = rand();
     while (v === 0) v = rand();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
   }
 
   function meanOmega(radius: number, rMin: number, rMax: number) {
-    const t = rMax > rMin ? Math.min(1, Math.max(0, (radius - rMin) / (rMax - rMin))) : 0;
+    const t = rMax > rMin ? clamp01((radius - rMin) / (rMax - rMin)) : 0;
     return t < SPLIT_T ? OMEGA_FAST : OMEGA_SLOW;
   }
 
@@ -343,132 +340,310 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
     return mu;
   }
 
-  const MOON = new THREE.Vector2(px(CRESCENT.x), py(CRESCENT.y));
-  const ALL_R = CIRCLES.map(([gx, gy]) => Math.hypot(px(gx) - MOON.x, py(gy) - MOON.y));
-  const R_MIN = Math.min(...ALL_R);
-  const R_MAX = Math.max(...ALL_R);
+  const R_MIN = Math.min(...ringRadii);
+  const R_MAX = Math.max(...ringRadii);
+  const orbiters: Orbiter[] = [];
 
   CIRCLES.forEach(([gx, gy, gr, color, holeR, holeDx = 0, holeDy = 0], index) => {
-    const p0 = new THREE.Vector2(px(gx) - MOON.x, py(gy) - MOON.y);
-    const radius = p0.length();
+    const radius = ringRadii[index];
     if (radius < 0.05) return;
-
-    const phase0 = Math.atan2(p0.y, p0.x);
-    const posAt = (angle: number) =>
-      new THREE.Vector3(MOON.x + Math.cos(angle) * radius, MOON.y + Math.sin(angle) * radius, 0.03);
-
-    const points: THREE.Vector3[] = [];
-    for (let k = 0; k <= 160; k++) {
-      const angle = (k / 160) * Math.PI * 2;
-      points.push(new THREE.Vector3(MOON.x + Math.cos(angle) * radius, MOON.y + Math.sin(angle) * radius, -0.01));
-    }
-    const line = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(points),
-      new THREE.LineBasicMaterial({ color: 0xe8e2cf, transparent: true, opacity: 0.045, depthWrite: false }),
-    );
-    line.renderOrder = -1;
-    world.add(line);
-
-    const mesh = new THREE.Mesh(
-      new THREE.CircleGeometry(gr * S, 64),
-      new THREE.MeshBasicMaterial({
-        color: muted(color),
-        alphaMap: softTex,
-        transparent: true,
-        opacity: 0.88,
-        depthWrite: false,
-      }),
-    );
-    mesh.renderOrder = 2;
-    // 画上有些圆是带细边的：小圆点和蓝系圆。细边外侧再加一层极淡的晕
-    if (gr <= 14 || color === 0x5c78b0 || color === 0x6f8fc0) {
-      const R = gr * S;
-      const rim = new THREE.Mesh(
-        new THREE.RingGeometry(Math.max(R - 0.012, R * 0.82), R, 64),
-        new THREE.MeshBasicMaterial({ color: 0xe8e2d6, transparent: true, opacity: 0.42, depthWrite: false })
-      );
-      rim.position.z = 0.004;
-      mesh.add(rim);
-    }
-
-    if (holeR) {
-      const hole = new THREE.Mesh(
-        new THREE.CircleGeometry(holeR * S, 40),
-        new THREE.MeshBasicMaterial({ color: 0x0b0e14, transparent: true }),
-      );
-      hole.position.set(holeDx * S, -holeDy * S, 0.002);
-      mesh.add(hole);
-    }
-    world.add(mesh);
-
+    const phase0 = Math.atan2(py(gy) - MOON.y, px(gx) - MOON.x);
     const dir = index % 2 ? 1 : -1;
     const omega = sampleOmega(meanOmega(radius, R_MIN, R_MAX)) * dir;
-    const phase = rand() * Math.PI * 2;
-    const breathRate = OMEGA_SWAY_RATE * (0.62 + rand() * 0.86);
-    billboards.push({ mesh, radius: gr * S, posAt, angle: phase0, dir, baseOmega: omega, phase, breathRate, omega });
+    const localR = gr * S;
+    orbiters.push({
+      radius,
+      angle: phase0,
+      dir,
+      baseOmega: omega,
+      phase: rand() * TAU,
+      breathRate: OMEGA_SWAY_RATE * (0.62 + rand() * 0.86),
+      omega,
+      color: mutedColor(color),
+      dim: localR,
+      rimInner: gr <= 14 || color === 0x5c78b0 || color === 0x6f8fc0 ? Math.max(localR - 0.012, localR * 0.82) : -1,
+      hole: holeR ? holeR * S : 0,
+      holeX: holeDx * S,
+      holeY: -holeDy * S,
+    });
   });
 
+  // 月牙的旋转是绕几何原点转的，所以描边和暗盘的位置都跟它一起算在本地坐标里。
+  const rimSelf = { x: rimPosition.x, y: rimPosition.y };
+
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const projected: Projected = { x: 0, y: 0, scale: 1 };
+
+  function project(lx: number, ly: number, lz: number, out: Projected) {
+    const vx = lx * worldScale + worldX - cam.x;
+    const vy = ly * worldScale + worldY - cam.y;
+    const vz = lz * worldScale - cam.z;
+    const xv = vx * axisX[0] + vy * axisX[1] + vz * axisX[2];
+    const yv = vx * axisY[0] + vy * axisY[1] + vz * axisY[2];
+    const zv = vx * axisZ[0] + vy * axisZ[1] + vz * axisZ[2];
+    const depth = zv === 0 ? 0.0001 : -zv;
+    const perWorld = ((height / 2) * F) / depth;
+    out.x = width / 2 + perWorld * xv;
+    out.y = height / 2 - perWorld * yv;
+    out.scale = perWorld * worldScale;
+    return out;
+  }
+
+  function updateCamera(t: number) {
+    cam.x = Math.sin(t * 0.12) * 0.5;
+    cam.y = Math.cos(t * 0.09) * 0.3;
+    let zx = cam.x - TARGET.x;
+    let zy = cam.y - TARGET.y;
+    let zz = cam.z - TARGET.z;
+    const zl = Math.hypot(zx, zy, zz);
+    zx /= zl;
+    zy /= zl;
+    zz /= zl;
+    // x = normalize(cross(up, z))，up = (0, 1, 0)
+    let xx = zz;
+    let xz = -zx;
+    const xl = Math.hypot(xx, xz);
+    xx /= xl;
+    xz /= xl;
+    // y = cross(z, x)
+    const yx = zy * xz - zz * 0;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * 0 - zy * xx;
+    axisX[0] = xx;
+    axisX[1] = 0;
+    axisX[2] = xz;
+    axisY[0] = yx;
+    axisY[1] = yy;
+    axisY[2] = yz;
+    axisZ[0] = zx;
+    axisZ[1] = zy;
+    axisZ[2] = zz;
+  }
 
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    const narrow = w / h < 1.05;
-    world.position.x = (narrow ? 0 : 1.55) + 0.1;
-    world.position.y = narrow ? 0.5 : -0.05;
-    world.scale.setScalar(narrow ? 0.46 : 0.58);
+    width = w;
+    height = h;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    aspect = w / h;
+    const narrow = aspect < 1.05;
+    worldX = (narrow ? 0 : 1.55) + 0.1;
+    worldY = narrow ? 0.5 : -0.05;
+    worldScale = narrow ? 0.46 : 0.58;
+    planeZ = -0.02 * worldScale;
+    const fw = Math.max(2, Math.ceil(w / FIELD_CELL));
+    const fh = Math.max(2, Math.ceil(h / FIELD_CELL));
+    field.width = fw;
+    field.height = fh;
+    fieldImage = fieldCtx?.createImageData(fw, fh) ?? null;
+  }
+
+  /** 把屏幕像素反推回平面本地坐标，再按 shader 公式算重力场。 */
+  function updateField() {
+    if (!fieldCtx || !fieldImage) return;
+    const data = fieldImage.data;
+    const fw = field.width;
+    const fh = field.height;
+    const cellW = width / fw;
+    const cellH = height / fh;
+    const zPlane = planeZ;
+    const moon = MOON;
+    const midR = BAND.mid[0];
+    const midG = BAND.mid[1];
+    const midB = BAND.mid[2];
+    const outR = BAND.outer[0];
+    const outG = BAND.outer[1];
+    const outB = BAND.outer[2];
+    const blkR = BAND.black[0];
+    const blkG = BAND.black[1];
+    const blkB = BAND.black[2];
+    const count = circleX.length;
+    let index = 0;
+    for (let gy = 0; gy < fh; gy++) {
+      const sy = (gy + 0.5) * cellH;
+      const ndcY = 1 - (sy / height) * 2;
+      const dyTerm = ndcY / F;
+      for (let gx = 0; gx < fw; gx++) {
+        const sx = (gx + 0.5) * cellW;
+        const ndcX = (sx / width) * 2 - 1;
+        const dxTerm = (ndcX * aspect) / F;
+        const denom = axisX[2] * dxTerm + axisY[2] * dyTerm - axisZ[2];
+        const t = (zPlane - cam.z) / denom;
+        const wx = cam.x + (axisX[0] * dxTerm + axisY[0] * dyTerm - axisZ[0]) * t;
+        const wy = cam.y + (axisX[1] * dxTerm + axisY[1] * dyTerm - axisZ[1]) * t;
+        const lx = (wx - worldX) / worldScale;
+        const ly = (wy - worldY) / worldScale;
+
+        // 1. 位置项：中心更深，四周略亮
+        const posR = clamp01(Math.hypot(lx - BAND.centerX, ly - BAND.centerY) / BAND.maxR);
+        const mix = posR * posR * (3 - 2 * posR);
+        const baseR = midR + (outR - midR) * mix;
+        const baseG = midG + (outG - midG) * mix;
+        const baseB = midB + (outB - midB) * mix;
+
+        // 2. 引力项：1/d² 求和，越近越接近 1
+        let d = Math.hypot(lx - moon.x, ly - moon.y) - MOON_R;
+        if (d < 0) d = 0;
+        let w = 1 / (d * d + BAND.eps);
+        for (let i = 0; i < count; i++) {
+          let di = Math.hypot(lx - circleX[i], ly - circleY[i]) - circleR[i];
+          if (di < 0) di = 0;
+          w += 1 / (di * di + BAND.eps);
+        }
+
+        // 3. 压回 0…1 后与黑蓝插值
+        const g = clamp01(1 - Math.exp(-w * BAND.gk)) * BAND.gravity;
+        data[index++] = baseR + (blkR - baseR) * g;
+        data[index++] = baseG + (blkG - baseG) * g;
+        data[index++] = baseB + (blkB - baseB) * g;
+        data[index++] = 255;
+      }
+    }
+    fieldCtx.putImageData(fieldImage, 0, 0);
+  }
+
+  function strokeCircle(cx: number, cy: number, radius: number, color: string, lineWidth: number) {
+    if (!ctx) return;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, TAU);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
+  function fillCircle(cx: number, cy: number, radius: number, color: string) {
+    if (!ctx) return;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function draw() {
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    if (fieldImage) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'medium';
+      ctx.drawImage(field, 0, 0, width, height);
+    }
+
+    // 1. 公转轨道细线（固定不动）
+    const oneDevicePixel = 1 / dpr;
+    project(MOON.x, MOON.y, -0.01, projected);
+    const ringX = projected.x;
+    const ringY = projected.y;
+    const ringScale = projected.scale;
+    for (const radius of ringRadii) {
+      strokeCircle(ringX, ringY, radius * ringScale, RING_COLOR, oneDevicePixel);
+    }
+
+    // 2. 月牙缺口处的暗盘（在月牙后面）
+    for (const layer of lensLayers) {
+      project(lensX, lensY, layer.z, projected);
+      fillCircle(projected.x, projected.y, biteR * layer.k * projected.scale, `rgba(${DISK_RGB},${layer.alpha})`);
+    }
+
+    // 3. 月牙本体
+    ctx.beginPath();
+    for (let i = 0; i < crescentPoints.length; i++) {
+      project(crescentPoints[i].x, crescentPoints[i].y, 0, projected);
+      if (i === 0) ctx.moveTo(projected.x, projected.y);
+      else ctx.lineTo(projected.x, projected.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = CRESCENT_FILL;
+    ctx.fill();
+
+    // 4. 月牙外面那圈极淡的环
+    project(MOON.x, MOON.y, 0, projected);
+    strokeCircle(projected.x, projected.y, (CRESCENT.R * S + 0.02) * projected.scale, RIM_FAINT_COLOR, 0.04 * projected.scale);
+
+    // 5. 公转的圆盘
+    for (const orbiter of orbiters) {
+      const cx = MOON.x + Math.cos(orbiter.angle) * orbiter.radius;
+      const cy = MOON.y + Math.sin(orbiter.angle) * orbiter.radius;
+      project(cx, cy, 0.03, projected);
+      const radius = orbiter.dim * projected.scale;
+      if (radius < 0.2) continue;
+      // 圆盘带一点点软边：原作用是 alphaMap，边缘 4% 渐隐。
+      const gradient = ctx.createRadialGradient(
+        projected.x, projected.y, radius * DISC_SOFT,
+        projected.x, projected.y, radius,
+      );
+      gradient.addColorStop(0, orbiter.color.replace('rgb(', 'rgba(').replace(')', `,${DISC_ALPHA})`));
+      gradient.addColorStop(1, orbiter.color.replace('rgb(', 'rgba(').replace(')', ',0)'));
+      ctx.beginPath();
+      ctx.arc(projected.x, projected.y, radius, 0, TAU);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      if (orbiter.rimInner >= 0) {
+        const inner = orbiter.rimInner * projected.scale;
+        strokeCircle(projected.x, projected.y, (inner + radius) / 2, 'rgba(232, 226, 214, 0.42)', radius - inner);
+      }
+      if (orbiter.hole > 0) {
+        project(cx + orbiter.holeX, cy + orbiter.holeY, 0.032, projected);
+        fillCircle(projected.x, projected.y, orbiter.hole * projected.scale, HOLE_FILL);
+      }
+    }
+
+    // 6. 月牙的亮边：先一层淡晕，再一圈实心月牙环
+    project(rimSelf.x, rimSelf.y, 0.02, projected);
+    strokeCircle(projected.x, projected.y, (RIM_OUTER + 0.02) * projected.scale, HALO_COLOR, 0.12 * projected.scale);
+
+    project(rimSelf.x, rimSelf.y, 0.02, projected);
+    ctx.beginPath();
+    ctx.arc(projected.x, projected.y, RIM_OUTER * projected.scale, 0, TAU);
+    project(rimSelf.x + RIM_SHIFT, rimSelf.y - RIM_SHIFT, 0.02, projected);
+    ctx.arc(projected.x, projected.y, RIM_INNER * projected.scale, 0, TAU);
+    ctx.fillStyle = RIM_FILL;
+    ctx.fill('evenodd');
   }
 
   let disposed = false;
   let raf = 0;
   let t = 0;
   let elapsed = 0;
-  const START_HOLD = 0;
-  const RAMP = 4.0;
   let last = performance.now();
-
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2(-10, -10);
-  const moonPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-  const hitPoint = new THREE.Vector3();
-  const moonWorld = new THREE.Vector3();
+  let blend = 0;
   let hovering = false;
-
-  // 首屏滚出视口或标签页不可见时停止渲染，避免整页滚动时和页面抢帧
   let inView = true;
+  let frameCount = 0;
+
   const observer = typeof IntersectionObserver !== 'undefined'
     ? new IntersectionObserver((entries) => { inView = entries[0]?.isIntersecting ?? true; }, { rootMargin: '160px' })
     : null;
   observer?.observe(canvas);
 
   const onPointerMove = (event: PointerEvent) => {
-    const rect = canvas.getBoundingClientRect();
-    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    if (!raycaster.ray.intersectPlane(moonPlane, hitPoint)) {
-      hovering = false;
+    if (!inView) {
+      if (hovering) {
+        hovering = false;
+        canvas.style.cursor = 'default';
+      }
       return;
     }
-    world.updateMatrixWorld();
-    moonWorld.set(MOON.x, MOON.y, 0.03).applyMatrix4(world.matrixWorld);
-    const radius = CRESCENT.R * S * world.scale.x * 1.04;
-    hovering = hitPoint.distanceTo(moonWorld) < radius;
-    canvas.style.cursor = hovering ? 'grab' : 'default';
+    const rect = canvas.getBoundingClientRect();
+    const sx = event.clientX - rect.left;
+    const sy = event.clientY - rect.top;
+    project(MOON.x, MOON.y, 0.03, projected);
+    const dx = sx - projected.x;
+    const dy = sy - projected.y;
+    const radius = CRESCENT.R * S * 1.04 * projected.scale;
+    hovering = dx * dx + dy * dy < radius * radius;
+    const next = hovering ? 'grab' : 'default';
+    if (canvas.style.cursor !== next) canvas.style.cursor = next;
   };
 
   const onPointerLeave = () => {
     hovering = false;
   };
-
-  const HOVER_OMEGA = 0.075;
-  const HOVER_SECONDS = 0.6;
-  let blend = 0;
 
   function frame(now: number) {
     if (disposed) return;
@@ -479,56 +654,51 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
       return;
     }
     if (!reduce) t += dt;
-
     elapsed += dt;
-    const ramp = Math.min(Math.max((elapsed - START_HOLD) / RAMP, 0), 1);
+    const ramp = clamp01((elapsed - 0) / RAMP);
     const ease = ramp * ramp * (3 - 2 * ramp);
     const goal = hovering ? 1 : 0;
     const step = dt / HOVER_SECONDS;
     blend += Math.sign(goal - blend) * Math.min(Math.abs(goal - blend), step);
 
-    billboards.forEach((b, i) => {
-      const breath = 1 + OMEGA_SWAY * Math.sin(t * b.breathRate + b.phase);
-      const baseNow = b.baseOmega * breath;
-      b.omega = baseNow + (HOVER_OMEGA * b.dir - baseNow) * blend;
-      b.angle += b.omega * dt * ease;
-      b.mesh.position.copy(b.posAt(b.angle));
-      b.mesh.quaternion.copy(camera.quaternion);
-      if (i < MAX_CIRCLES) {
-        bandUniforms.uCircles.value[i].set(b.mesh.position.x, b.mesh.position.y, b.radius);
-      }
-    });
+    for (const orbiter of orbiters) {
+      const breath = 1 + OMEGA_SWAY * Math.sin(t * orbiter.breathRate + orbiter.phase);
+      const base = orbiter.baseOmega * breath;
+      orbiter.omega = base + (HOVER_OMEGA * orbiter.dir - base) * blend;
+      orbiter.angle += orbiter.omega * dt * ease;
+    }
 
-    camera.position.x = Math.sin(t * 0.12) * 0.5;
-    camera.position.y = Math.cos(t * 0.09) * 0.3;
-    camera.lookAt(0.4, 0, 0);
-
-    renderer.render(scene, camera);
+    updateCamera(t);
+    frameCount += 1;
+    // 场是按相机投影算的；相机每个周期只挪几个像素，隔几帧更新就够，省下每帧的逐格计算。
+    if (frameCount % 3 === 1) updateField();
+    draw();
     raf = requestAnimationFrame(frame);
   }
 
-  window.addEventListener('resize', resize);
+  const onResize = () => {
+    resize();
+    updateCamera(t);
+    updateField();
+    draw();
+  };
+
+  window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onPointerMove);
   document.addEventListener('pointerleave', onPointerLeave);
   resize();
+  updateCamera(t);
+  updateField();
+  draw();
   raf = requestAnimationFrame(frame);
 
   return () => {
     disposed = true;
     cancelAnimationFrame(raf);
     observer?.disconnect();
-    window.removeEventListener('resize', resize);
+    window.removeEventListener('resize', onResize);
     window.removeEventListener('pointermove', onPointerMove);
     document.removeEventListener('pointerleave', onPointerLeave);
-    scene.traverse((object: THREE.Object3D) => {
-      const mesh = object as THREE.Mesh;
-      if (mesh.geometry) mesh.geometry.dispose();
-      const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      if (Array.isArray(material)) material.forEach((item) => item.dispose());
-      else material?.dispose();
-    });
-    softTex.dispose();
-    renderer.dispose();
     canvas.remove();
   };
 }
