@@ -72,7 +72,7 @@ const BLOCKS = [
     color: 'var(--course)',
     ink: 'var(--course-ink)',
     art: MiniBars,
-    points: ['连接冰岩后列出全部课程', '每门课直达 1037wiki 对应页面', '按学分权重、提分空间、挂科风险排复习优先级'],
+    points: ['连接冰岩后列出全部课程', '每门课直达 1037wiki 对应页面', '综合各项因素排出复习优先级'],
   },
   {
     title: '学业',
@@ -163,11 +163,8 @@ export function LandingPage() {
 
       <main>
         <section id="blocks" className="mx-auto w-full max-w-[1200px] px-6 py-20 lg:px-10 lg:py-28">
-          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
-            <div>
-              <div className="meta-zh">产品特色</div>
-              <h2 className="h2 mt-2">回答三个具体问题</h2>
-            </div>
+          <div className="border-b border-line pb-6">
+            <h2 className="h2">回答三个具体问题</h2>
           </div>
 
           <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-3">
@@ -204,8 +201,7 @@ export function LandingPage() {
         <section id="flow" className="canvas-grain border-y border-line bg-card">
           <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
             <div>
-              <div className="meta-zh">怎么用</div>
-              <h2 className="h2 mt-2">三步看到结论</h2>
+              <h2 className="h2">三步看到结论</h2>
             </div>
             <div>
               <div className="grid gap-0 border-t border-line md:grid-cols-3">
@@ -227,8 +223,7 @@ export function LandingPage() {
 
         <section id="trust" className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
           <div>
-            <div className="meta-zh">数据与隐私</div>
-            <h2 className="h2 mt-2">给谁用，数据从哪来</h2>
+            <h2 className="h2">给谁用，数据从哪来</h2>
           </div>
           <div className="grid gap-10 md:grid-cols-2">
             <div>
@@ -244,6 +239,7 @@ export function LandingPage() {
             </div>
             <div>
               <h3 className="text-[16px] leading-[24px] font-medium">数据从哪来</h3>
+              <p className="body-text mt-2 text-ink-2">数据会在页面上标注</p>
               <ul className="mt-4 border-t border-line">
                 {[
                   '竞赛：来自各学院通知，页面标注数据截至日期。',
