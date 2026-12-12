@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ArrowLeft, History, MessageSquarePlus, MoreHorizontal, Pencil, Pin, Share2, Trash2 } from 'lucide-react';
+import { ArrowLeft, History, MessageSquarePlus, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react';
 import { useAgentChat } from '@/app/agent-chat';
 import { describeError } from '@/app/api';
 import { useResource } from '@/app/resources';
@@ -172,10 +172,6 @@ export function ChatPage() {
                     <DropdownMenuItem className="gap-2" onSelect={() => togglePin(session)}>
                       <Pin aria-hidden className="size-4" />{prefs.pinned.includes(session.sessionId) ? '取消置顶' : '置顶'}
                     </DropdownMenuItem>
-                    <DropdownMenuItem disabled className="gap-2">
-                      <Share2 aria-hidden className="size-4" />分享
-                      <span className="ml-auto text-xs text-ink-2">暂未开放</span>
-                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" className="gap-2" onSelect={() => { setDeleteError(''); setHistoryOpen(false); setDeleting(session); }}>
                       <Trash2 aria-hidden className="size-4" />删除
@@ -235,7 +231,7 @@ export function ChatPage() {
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>重命名对话</DialogTitle>
-            <DialogDescription>只改显示名称，不影响对话内容。</DialogDescription>
+            <DialogDescription className="sr-only">输入新的对话名称</DialogDescription>
           </DialogHeader>
           <Input aria-label="对话名称" maxLength={50} value={renameDraft}
             onChange={(event) => setRenameDraft(event.target.value)}

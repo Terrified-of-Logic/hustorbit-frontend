@@ -65,6 +65,7 @@ export function LandingHero() {
               <img className="brand-mark" src={logoCream} alt="Hustorbit" />
             </span>
             <span className="rule" />
+            <Link className="public-link" to="/competitions">公开竞赛</Link>
             <span className="author">Terrified of Logic</span>
           </div>
 
@@ -84,7 +85,7 @@ export function LandingHero() {
                     <span>查看介绍</span>
                   </a>
                   <Link className="cta" to="/auth" onClick={start}>
-                    <span>开始</span>
+                    <span>登录 / 注册</span>
                     <span className="arrow" />
                   </Link>
                 </div>

@@ -7,8 +7,8 @@ import { Button } from './ui/button';
 export function SiteHeader({ children }: { children: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-card">
-      <div className="site-width flex h-16 items-center gap-2 sm:gap-6">
-        <Link to="/" aria-label="Hustorbit 首页" className="control-focus shrink-0"><Logo className="gap-1.5 max-[380px]:text-[16px] max-[380px]:[&>img]:size-9" /></Link>
+      <div className="site-width flex h-14 items-center sm:h-16 gap-2 sm:gap-6">
+        <Link to="/" aria-label="Hustorbit 首页" className="control-focus shrink-0"><Logo className="gap-1.5 max-sm:text-[16px] max-sm:[&>img]:size-9" /></Link>
         {children}
       </div>
     </header>

@@ -40,8 +40,8 @@ export function ProfileAISummary() {
   const hasWeeklyOverride = weeklyHours !== null && weeklyHours !== profileRecord?.weeklyHours;
   const pendingCount = items?.length ?? 0;
 
-  return <SectionCard title="AI 画像摘要" actions={<Button asChild variant="outline" size="sm">
-    <Link to="/app/account#ai-profile">{pendingCount || clarifications.length ? '查看建议' : '画像提取设置'}</Link>
+  return <SectionCard title="星伴偏好" actions={<Button asChild variant="outline" size="sm">
+    <Link to="/app/account#ai-profile">{pendingCount || clarifications.length ? '查看建议' : '偏好设置'}</Link>
   </Button>}>
     {fields.length || hasWeeklyOverride ? <dl className="grid gap-3 text-sm sm:grid-cols-2">
       {fields.map((field) => <div key={field} className="min-w-0 border border-line/60 px-3 py-2">
@@ -53,7 +53,7 @@ export function ProfileAISummary() {
       {hasWeeklyOverride ? <div className="border border-line/60 px-3 py-2">
         <dt className="font-medium">本周投入</dt><dd>{weeklyHours} 小时</dd>
       </div> : null}
-    </dl> : <p className="text-sm text-ink-2">{consent?.extractProfile ? '暂无已应用的 AI 画像信息' : '画像提取未开启'}</p>}
+    </dl> : <p className="text-sm text-ink-2">{consent?.extractProfile ? '暂无已采纳的偏好' : '偏好提取未开启'}</p>}
     {pendingCount ? <div className="mt-3 space-y-2 border-t border-line/60 pt-3 text-sm">
       <h3 className="font-medium">待确认建议 <span className="text-ink-2">{pendingCount} 项</span></h3>
       <ul className="space-y-1 text-ink-2">
@@ -80,7 +80,7 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
     try {
       await setAIConsent({ [field]: enabled });
       refresh();
-      const label = field === 'extractProfile' ? '画像提取' : '自动应用偏好';
+      const label = field === 'extractProfile' ? '偏好提取' : '自动应用偏好';
       setStatus(enabled ? `已开启${label}` : `已关闭${label}`);
     } catch (cause) {
       setError(describeError(cause));
@@ -97,7 +97,7 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
       if (accept) await confirmCandidate(item.id);
       else await api(`/profile/candidates/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
       remove(item.id);
-      setStatus(accept ? `已更新${item.scope === 'week' ? '本周' : '画像中的'}${labels[item.field]}` : `已拒绝${labels[item.field]}建议`);
+      setStatus(accept ? `已更新${item.scope === 'week' ? '本周' : '资料中的'}${labels[item.field]}` : `已拒绝${labels[item.field]}建议`);
     } catch (cause) {
       setError(describeError(cause));
       refresh();
@@ -122,7 +122,7 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
 
   return (
     <section id="ai-profile" className="scroll-mt-24">
-      <SectionCard title="AI 画像提取">
+      <SectionCard title="AI 偏好提取">
         <div className="space-y-6">
           <div className="flex items-start justify-between gap-6 border-b border-line pb-6 first:border-b-0">
             <div className="space-y-1">
@@ -156,9 +156,9 @@ export function ProfileExtractionSettings({ hasUnsavedEdits }: { hasUnsavedEdits
               </div>
               {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p> : null}
               {!items?.length && !clarifications.length && !loadError ? <p className="text-sm text-muted-foreground">{items ? '暂无待确认建议' : '正在读取建议…'}</p> : null}
-              {items?.length && hasUnsavedEdits ? <p className="text-sm text-muted-foreground">请先保存或取消当前画像编辑，再确认建议。</p> : null}
+              {items?.length && hasUnsavedEdits ? <p className="text-sm text-muted-foreground">请先保存或取消资料修改，再确认建议。</p> : null}
               {weeklyHours !== null && weeklyHours !== profileRecord?.weeklyHours ? (
-                <p className="text-sm text-muted-foreground">本周按每周 {weeklyHours} 小时安排，画像里的长期投入仍是 {displayValue('weeklyHours', profileRecord?.weeklyHours)}。</p>
+                <p className="text-sm text-muted-foreground">本周安排 {weeklyHours} 小时，平时每周 {displayValue('weeklyHours', profileRecord?.weeklyHours)}。</p>
               ) : null}
               <ul className="space-y-3">
                 {items?.map((item) => (
