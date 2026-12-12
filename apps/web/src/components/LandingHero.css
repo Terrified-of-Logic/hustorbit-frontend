@@ -149,7 +149,9 @@
   font-size: 40px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0;
+  letter-spacing: 0.25em;
+  /* 末字后面的字距不占视觉宽度 */
+  margin-right: -0.25em;
 }
 
 /* 首字母 H 略微放大，和后面拉开一点节奏，但保持同一基线 */
