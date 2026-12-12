@@ -149,6 +149,10 @@ export function CompetitionsPage() {
   }
 
   const scope = record ? `${record.college} · ${record.major} · ${record.targetCohort} 届` : '档案中的学院、专业和推免届别';
+  // 数据状态收进筛选卡片右下角
+  const freshness = visible && !loading && !error ? (
+    visible.crawledAt ? <DataFreshness crawledAt={visible.crawledAt} total={visible.count} /> : <p className="text-sm">共 {visible.count} 场</p>
+  ) : null;
   return (
     <div className="space-y-4 sm:space-y-6">
       <header className={account ? 'titled-subnav-header' : 'pb-1'}>
@@ -158,19 +162,13 @@ export function CompetitionsPage() {
         {account ? <SubNav group="competitions" /> : null}
       </header>
       <CompetitionFilters filters={filters} query={query} currentYear={currentYear} signedIn={Boolean(account)} scope={scope}
-        disabled={Boolean(requestedDetail)} preview={list.preview} onChange={updateFilters} />
+        disabled={Boolean(requestedDetail)} preview={list.preview} onChange={updateFilters} status={freshness} />
       {changedId && !feedbackInCard ? planFor(changedId)?.feedback : null}
       {planError ? <StateBanner kind="error" title="计划读取失败" description={planError}
         action={<Button variant="outline" onClick={reloadPlan}>刷新计划</Button>} /> : null}
       {loading && !visible ? <ListSkeleton /> : null}
-      {loading && visible ? <p role="status" className="text-sm text-ink-2">正在更新，暂时显示上次结果…</p> : null}
       {error ? <StateBanner kind="error" title={visible ? '更新失败，仍显示上次结果' : '比赛数据加载失败'} description={error}
         action={<Button onClick={list.reload}>重试</Button>} /> : null}
-      {visible && !loading && !error ? <div role="status">
-        {hasMore ? <p className="text-sm tabular text-ink-2">
-          {visible.crawledAt ? `数据截至 ${visible.crawledAt} · ` : ''}已加载 {visible.count} 场{filters.sort === 'time' ? ' · 全部分页加载后按截止时间排序' : ' · 还有更多数据'}
-        </p> : visible.crawledAt ? <DataFreshness crawledAt={visible.crawledAt} total={visible.count} /> : <p className="text-sm">共 {visible.count} 场</p>}
-      </div> : null}
       {!incomplete && visible?.count === 0 ? <EmptyState
         title={filters.view === 'recognized' ? '暂无符合条件的加分赛事' : '没有符合条件的比赛'}
         description={filters.view === 'recognized' && !record ? '请先在设置中填写学院、专业和推免届别。' : '试试其他搜索词或学年。'}
@@ -179,9 +177,7 @@ export function CompetitionsPage() {
         </Button>} /> : null}
       {groupOrder.map(renderGroup)}
       {list.pageError ? <StateBanner kind="error" title="后续比赛加载失败" description={list.pageError}
-        action={<Button onClick={loadNext}>重试加载</Button>} /> : list.loadingMore ? <p role="status" className="text-sm text-ink-2">
-          正在查找 {filters.year} 学年的比赛
-        </p> : hasMore ? <Button variant="outline" className="min-h-11 w-full" onClick={loadNext}>加载更多比赛</Button> : null}
+        action={<Button onClick={loadNext}>重试加载</Button>} /> : hasMore ? <Button variant="outline" className="min-h-11 w-full" onClick={loadNext}>加载更多比赛</Button> : null}
       {account ? <CompetitionLeads /> : null}
       <CompetitionDetail requestedId={requestedDetail} today={list.today}
         summary={requestedDetail ? list.items?.find((item) => item.competition.id === requestedDetail) : undefined}
