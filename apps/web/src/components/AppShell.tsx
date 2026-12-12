@@ -1,6 +1,5 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from 'cn';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, BookOpen, GraduationCap, House, LogOut, MessageSquare, Trophy, User } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { AgentChatProvider } from '@/app/agent-chat';
@@ -32,21 +31,6 @@ function navActive(pathname: string, item: (typeof NAV)[number]) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-// 顶栏与子页的先后顺序，用来判断页面切换是「前进」还是「后退」。
-const ROUTE_ORDER = [
-  '/app/home', '/app/courses', '/app/academic', '/app/recommendation',
-  '/app/competitions', '/app/teams', '/app/plan', '/app/chat',
-  '/app/notifications', '/app/account', '/app/admin',
-];
-
-function routePosition(pathname: string) {
-  const top = ROUTE_ORDER.find((route) => pathname === route || pathname.startsWith(`${route}/`)) ?? '';
-  return {
-    index: ROUTE_ORDER.indexOf(top),
-    depth: pathname.split('/').filter(Boolean).length,
-  };
-}
-
 export interface WorkspaceOutlet {
   openChat: () => void;
 }
@@ -56,11 +40,37 @@ function TopNav({ openChat }: WorkspaceOutlet) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const activeIndex = NAV.findIndex((item) => navActive(pathname, item));
+  const [indicator, setIndicator] = useState<{ left: number; width: number; color: string } | null>(null);
+
+  const measure = useCallback(() => {
+    const nav = navRef.current;
+    const link = activeIndex >= 0 ? linkRefs.current[activeIndex] : null;
+    if (!nav || !link) {
+      setIndicator(null);
+      return;
+    }
+    const navBox = nav.getBoundingClientRect();
+    const box = link.getBoundingClientRect();
+    setIndicator({ left: box.left - navBox.left, width: box.width, color: NAV[activeIndex].color });
+  }, [activeIndex]);
+
+  useLayoutEffect(() => { measure(); }, [measure, pathname]);
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure]);
+
   return (
     <SiteHeader>
-      <nav aria-label="工作区" className="hidden min-w-0 items-center gap-1 lg:flex">
-        {NAV.map((item) => (
+      <nav ref={navRef} aria-label="工作区" className="relative hidden min-w-0 items-center gap-1 lg:flex">
+        {indicator ? <span aria-hidden className="site-nav-indicator"
+          style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width, backgroundColor: indicator.color }} /> : null}
+        {NAV.map((item, index) => (
           <Link key={item.to} to={item.to} aria-current={navActive(pathname, item) ? 'page' : undefined}
+            ref={(node) => { linkRefs.current[index] = node; }}
             className="site-nav-link px-3 xl:px-4" style={{ '--nav-accent': item.color } as CSSProperties}>
             {item.label}
           </Link>
@@ -126,16 +136,6 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const chatFullWidth = location.pathname.startsWith('/app/chat');
-  const reduce = useReducedMotion();
-  // 左右平移的方向：先进/更深 = 从右进，后退/更浅 = 从左进。
-  const lastRoute = useRef({ pathname: location.pathname, ...routePosition(location.pathname), direction: 1 });
-  let direction = lastRoute.current.direction;
-  if (lastRoute.current.pathname !== location.pathname) {
-    const position = routePosition(location.pathname);
-    direction = position.index > lastRoute.current.index ||
-      (position.index === lastRoute.current.index && position.depth > lastRoute.current.depth) ? 1 : -1;
-    lastRoute.current = { pathname: location.pathname, ...position, direction };
-  }
   function openChat() {
     navigate('/app/chat');
   }
@@ -161,17 +161,9 @@ export function AppShell() {
         <SiteCanvas>
           <TopNav openChat={openChat} />
           <main className={cn('site-main workspace-main', chatFullWidth ? 'chat-bleed' : 'site-width')}>
-            {/* 页面切换：按 pathname 重挂载，只做淡入 + 8px 上移，不做 exit，避免旧内容闪烁；
-                reduce 下从终态开始，不播动画。 */}
-            <motion.div
-              key={location.pathname}
-              style={{ willChange: 'transform' }}
-              initial={reduce ? false : { x: direction * 28 }}
-              animate={{ x: 0 }}
-              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div key={location.pathname}>
               <Outlet context={{ openChat } satisfies WorkspaceOutlet} />
-            </motion.div>
+            </div>
           </main>
           <MobileNav />
         </SiteCanvas>
