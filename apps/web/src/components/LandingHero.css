@@ -288,12 +288,16 @@
   }
 
   .trail-hero .lede .cta {
-    width: 190px;
-    justify-content: space-between;
     gap: 16px;
     margin-top: 56px;
     padding: 20px 24px;
     font-size: 20px;
+  }
+
+  /* 主按钮「开始」比次按钮更长，箭头靠右 */
+  .trail-hero .lede .cta:not(.cta-secondary) {
+    width: 248px;
+    justify-content: space-between;
   }
 
   .trail-hero .lede .cta .arrow {
@@ -481,8 +485,9 @@
   }
 
   .trail-hero .lede .cta-secondary {
+    width: fit-content;
     padding: 20px 28px;
     font-size: 20px;
-    margin-top: 56px;
+    margin-top: 0;
   }
 }

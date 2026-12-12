@@ -74,10 +74,6 @@ export function LandingHero() {
 
               <div className="lede-body">
                 <div className="lede-actions">
-                  <Link className="cta" to="/auth" onClick={start}>
-                    <span>开始</span>
-                    <span className="arrow" />
-                  </Link>
                   <a className="cta cta-secondary" href="#blocks" onClick={(event) => {
                     event.preventDefault();
                     document.getElementById('blocks')?.scrollIntoView({
@@ -87,6 +83,10 @@ export function LandingHero() {
                   }}>
                     <span>查看介绍</span>
                   </a>
+                  <Link className="cta" to="/auth" onClick={start}>
+                    <span>开始</span>
+                    <span className="arrow" />
+                  </Link>
                 </div>
               </div>
 
