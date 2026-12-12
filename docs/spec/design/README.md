@@ -26,6 +26,7 @@
 | `typography.md` | 字族、字号、字重、行高、字距、mono 规则 |
 | `orbit.md` | 星轨语法、组件接口、两个落位、动效与可访问性 |
 | `layout.md` | 页面宽度、栅格、间距、形状、表面、导航、断点 |
+| `radius.md` | 圆角语义：结构面 0、会话面三档 token、靠边两角、同心圆角 |
 | `motion.md` | 转场、入场、hover、reduced motion 的时长与用法 |
 | `palette-yellow-red-blue.md` | 从 Kandinsky *Yellow-Red-Blue* 重造的 v1.0 工作区色卡 |
 | `components.md` | 工作区全部 UI 组件的清单、状态、尺寸、文案与组合规则 |
