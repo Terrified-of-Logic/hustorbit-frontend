@@ -449,7 +449,8 @@ input[type='checkbox']:focus-visible {
   height: 44px;
   appearance: none;
   cursor: pointer;
-  touch-action: pan-y;
+  /* 触屏/手写笔也能横向拖分，不会被纵向滚动手势抢走 */
+  touch-action: none;
   background: linear-gradient(to right, var(--ink) var(--score-pct), var(--line) var(--score-pct)) center / 100% 4px no-repeat;
 }
 .score-range::-webkit-slider-thumb {
