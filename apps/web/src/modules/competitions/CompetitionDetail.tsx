@@ -39,7 +39,7 @@ export function CompetitionDetail({ item, open, inPlan, onClose, onCloseAutoFocu
             <SheetTitle>{competition.name}</SheetTitle>
             <SheetDescription>{[competition.level, competition.category, competition.organizer].filter(Boolean).join(' · ')}</SheetDescription>
           </SheetHeader>
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4" data-reveal>
             {/* 首屏只放「什么时候截止 + 去哪报」；之前倒计时和报名时间重复两遍，官方入口排在 badge 后面。 */}
             <div className="space-y-2">
               <p className={`text-sm font-medium ${countdownClass(item.status)}`}>{countdown(item)}</p>

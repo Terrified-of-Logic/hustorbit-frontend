@@ -522,7 +522,7 @@ export function TeamsPage() {
         </p>
       ) : null}
 
-      <section className="space-y-3">
+      <section className="space-y-3" data-reveal>
         <h2 className="text-base font-semibold">我的队伍</h2>
         {myTeams.length === 0 ? (
           <EmptyState title="还没有加入队伍" description="申请加入招募中的队伍，或创建自己的队伍" />
@@ -554,7 +554,7 @@ export function TeamsPage() {
         )}
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-3" data-reveal>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">招募中</h2>
           <form

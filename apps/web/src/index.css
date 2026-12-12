@@ -1583,24 +1583,35 @@ html.chat-locked body {
   }
 }
 
-/* backwards：动画结束后不保留 transform，避免压掉卡片的 hover 抬升 */
+/* backwards：动画结束后不保留 transform，避免压掉卡片的 hover 抬升。
+   覆盖：所有 SectionCard、仪表盘面板、首页三个指标方块、星伴侧栏，以及手动标注 data-reveal 的容器。 */
 [data-slot='card'],
-.dashboard-panel {
+.dashboard-panel,
+.dashboard-metric,
+.chat-sidebar,
+[data-reveal] {
   animation: hus-card-reveal 240ms var(--ease-out) backwards;
 }
 
 /* 同一屏内的卡片依次浮现，最多错开 5 张 */
 [data-slot='card']:nth-child(2),
-.dashboard-panel:nth-child(2) { animation-delay: 40ms; }
+.dashboard-panel:nth-child(2),
+.dashboard-metric:nth-child(2),
+[data-reveal]:nth-child(2) { animation-delay: 40ms; }
 
 [data-slot='card']:nth-child(3),
-.dashboard-panel:nth-child(3) { animation-delay: 80ms; }
+.dashboard-panel:nth-child(3),
+.dashboard-metric:nth-child(3),
+[data-reveal]:nth-child(3) { animation-delay: 80ms; }
 
 [data-slot='card']:nth-child(4),
-.dashboard-panel:nth-child(4) { animation-delay: 120ms; }
+.dashboard-panel:nth-child(4),
+[data-reveal]:nth-child(4) { animation-delay: 120ms; }
 
 [data-slot='card']:nth-child(5),
-.dashboard-panel:nth-child(5) { animation-delay: 160ms; }
+.dashboard-panel:nth-child(5),
+[data-reveal]:nth-child(5) { animation-delay: 160ms; }
 
 [data-slot='card']:nth-child(n + 6),
-.dashboard-panel:nth-child(n + 6) { animation-delay: 200ms; }
+.dashboard-panel:nth-child(n + 6),
+[data-reveal]:nth-child(n + 6) { animation-delay: 200ms; }
