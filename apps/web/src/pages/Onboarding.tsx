@@ -18,7 +18,7 @@ export function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <SiteCanvas className="grid lg:h-dvh lg:grid-cols-[1fr_1.1fr] lg:overflow-hidden">
+    <SiteCanvas className="surface-warm grid lg:h-dvh lg:grid-cols-[1fr_1.1fr] lg:overflow-hidden">
       <BrandPanel
         magnetic
         kicker="YOUR ORBIT"

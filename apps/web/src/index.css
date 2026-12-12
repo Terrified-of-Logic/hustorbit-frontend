@@ -132,6 +132,13 @@
   --canvas-top: #f3f2f0;
   --canvas-mid: #edece9;
   --canvas-bottom: #e4e2df;
+
+  /* 登录、画像、落地页沿用更暖的纸面（S 30%）；工作区用上面 10% 的一套 */
+  --paper-warm: #f1ede5;
+  --card-warm: #f8f7f3;
+  --canvas-top-warm: #f6f2ed;
+  --canvas-mid-warm: #f1ede5;
+  --canvas-bottom-warm: #eae4d9;
   --canvas-warm: #d8c2a033;
   --canvas-rose: #be9ba230;
   --canvas-line: #665a4a1f;
@@ -202,6 +209,15 @@
   --night-yellow: #d9af31;
   --night-coral: #c0663a;
   --night-cyan: #7fbcb9;
+}
+
+/* 登录、画像、落地页：纸面回到 S 30% 的暖白 */
+.surface-warm {
+  --paper: var(--paper-warm);
+  --card: var(--card-warm);
+  --canvas-top: var(--canvas-top-warm);
+  --canvas-mid: var(--canvas-mid-warm);
+  --canvas-bottom: var(--canvas-bottom-warm);
 }
 
 @layer base {

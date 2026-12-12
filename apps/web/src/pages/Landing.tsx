@@ -230,7 +230,7 @@ export function LandingPage() {
   if (account) return <Navigate to="/app" replace />;
 
   return (
-    <div className="landing-page canvas-grain min-h-screen bg-paper text-ink">
+    <div className="landing-page canvas-grain surface-warm min-h-screen bg-paper text-ink">
       <ScrollRail />
       <LandingHero><MobileOverview /></LandingHero>
 

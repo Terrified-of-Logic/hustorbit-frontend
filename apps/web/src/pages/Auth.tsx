@@ -116,7 +116,7 @@ export function AuthPage() {
           </>
         )}
       />
-      <div className="site-canvas flex flex-col justify-center overflow-hidden px-6 py-4 sm:px-12 sm:py-10 lg:px-20">
+      <div className="site-canvas surface-warm flex flex-col justify-center overflow-hidden px-6 py-4 sm:px-12 sm:py-10 lg:px-20">
         <div aria-hidden="true" className="auth-art" />
         <div className="relative z-10 mx-auto w-full max-w-sm">
           <motion.div
