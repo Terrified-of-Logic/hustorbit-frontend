@@ -268,13 +268,6 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
         <span aria-hidden className="w-1.5 self-stretch min-h-10" style={{ backgroundColor: 'var(--course)' }} />课程
       </h1>
       <SubNav group="courses" />
-      <div className="ml-auto flex items-center gap-2 max-lg:order-2">
-        <Button asChild size="sm" variant="ghost"><Link to="?tab=review">复习规划</Link></Button>
-        <Button asChild size="sm" variant={connected ? 'outline' : 'default'}>
-          <Link to="?tab=sync"><RefreshCw aria-hidden="true" />
-            {connected ? '冰岩已连接' : status === 'expired' ? '重新连接冰岩' : '同步冰岩'}</Link>
-        </Button>
-      </div>
     </header>
     <div ref={notice} tabIndex={-1} className="space-y-2 empty:m-0">
       {feedback && !editor ? <p role="status" className="wrap-anywhere bg-course-soft p-3 text-sm text-course-ink">{feedback}</p> : null}
