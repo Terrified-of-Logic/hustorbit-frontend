@@ -58,7 +58,14 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
     if (syncedId && menu.current) actions.showResource({ id: syncedId, name, mode }, menu.current);
   }
   // 没有冰岩课程编号（手动添加）时，1037wiki 用课程名直接搜。
-  const wikiSearch = `https://1037.wiki/search?q=${encodeURIComponent(name)}`;
+  // 搜索词去掉（一）（B）（上）这类学期/班型后缀，只留课程本名。
+  const wikiKeyword = name
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(/[（(].*$/, '')
+    .trim()
+    .replace(/[上下]$/, '')
+    .trim() || name;
+  const wikiSearch = `https://1037.wiki/search?q=${encodeURIComponent(wikiKeyword)}`;
 
   return <div className="flex flex-wrap items-center gap-1">
     <Button size="sm" variant={course.score == null ? 'default' : 'outline'} onClick={(event) => actions.edit(course, event.currentTarget)}>
