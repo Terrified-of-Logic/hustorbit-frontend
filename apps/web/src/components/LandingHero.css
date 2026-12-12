@@ -250,7 +250,7 @@
   grid-template-columns: repeat(3, 1fr);
   width: 100%;
   max-width: none;
-  margin-top: 40px;
+  margin-top: 76px;
   border-top: 1px solid rgba(232, 226, 214, 0.16);
   padding-top: 12px;
 }
@@ -304,7 +304,7 @@
   }
 
   .trail-hero .bottom {
-    margin-top: 108px;
+    margin-top: 140px;
   }
 
   .trail-hero .bottom b {
@@ -350,7 +350,7 @@
 
   .trail-hero .bottom {
     grid-template-columns: 1fr;
-    margin-top: 32px;
+    margin-top: 48px;
   }
 
   .trail-hero .bottom div:nth-child(n + 2) {
