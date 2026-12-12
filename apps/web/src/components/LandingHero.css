@@ -144,16 +144,12 @@
 }
 
 .trail-hero .lede h1 {
-  /* 仪表字标：等宽 + 全大写 + 大字号距，像仪器铭牌而不是被放大的界面标题 */
+  /* type-exempt: wordmark 40/108，美术例外 */
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: clamp(36px, 8vw, 106px);
+  font-size: 40px;
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  /* letter-spacing 会在末字后留一份空隙，视觉上补回来 */
-  margin-right: -0.04em;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
 }
 
 .trail-hero .lede-body {
@@ -280,7 +276,11 @@
 
 @media (min-width: 1480px) {
   .trail-hero .lede {
-    max-width: max(620px, min(700px, calc(46vw - var(--inset))));
+    max-width: max(580px, min(660px, calc(46vw - var(--inset))));
+  }
+
+  .trail-hero .lede h1 {
+    font-size: 108px;
   }
 
   .trail-hero .lede-body {
@@ -338,6 +338,10 @@
   .trail-hero .lede {
     display: block;
     max-width: none;
+  }
+
+  .trail-hero .lede h1 {
+    font-size: 30px;
   }
 
   .trail-hero .lede-body {
