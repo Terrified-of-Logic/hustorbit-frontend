@@ -141,7 +141,7 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
   return <li id={id}>
     <div className={cn('border bg-paper', expanded ? 'border-course/50' : 'border-line')}>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}
-        className="disclosure-summary min-h-14 w-full border-0 bg-transparent px-3 py-3 text-base sm:px-4">
+        className="disclosure-summary min-h-14 w-full border-0 bg-transparent px-3 py-3 text-left text-base sm:px-4">
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">{title}{credits}</span>
           {soon || urgent ? <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
