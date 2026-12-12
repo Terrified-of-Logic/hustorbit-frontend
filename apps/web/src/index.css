@@ -381,8 +381,12 @@
 
   .disclosure-surface { background-color: var(--card); }
   .disclosure-summary::-webkit-details-marker { display: none; }
-  .disclosure-summary:is(:hover, details[open] > *) {
-    background-color: var(--disclosure-active, var(--brand-soft));
+  .disclosure-summary {
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .disclosure-summary:hover {
+    background-color: var(--paper-2);
   }
   .disclosure-chevron { transition: transform var(--motion-base); }
   details[open] > .disclosure-summary > .disclosure-chevron { transform: rotate(180deg); }
@@ -1615,3 +1619,33 @@ html.chat-locked body {
 [data-slot='card']:nth-child(n + 6),
 .dashboard-panel:nth-child(n + 6),
 [data-reveal]:nth-child(n + 6) { animation-delay: 200ms; }
+
+/* ---------- 折叠展开更顺：高度从 0 过渡到 auto ---------- */
+details {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 260ms var(--ease-out),
+    content-visibility 260ms allow-discrete;
+}
+
+details[open]::details-content {
+  block-size: auto;
+  content-visibility: visible;
+}
+
+/* 搜索型下拉（SearchSelect）的菜单入场 */
+@keyframes hus-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.search-select-menu {
+  animation: hus-menu-in 160ms var(--ease-out) both;
+}

@@ -87,7 +87,7 @@ export function SearchSelect({ id, value, onChange, options, placeholder }: {
         <ChevronDown aria-hidden className={cn('size-4', open && 'rotate-180')} />
       </Button>
       {open ? <ul ref={list} id={`${id}-options`} role="listbox" aria-label={placeholder}
-        className="control-menu absolute z-20 mt-1 max-h-56 w-full overflow-y-auto overscroll-contain text-sm">
+        className="control-menu search-select-menu absolute z-20 mt-1 max-h-56 w-full overflow-y-auto overscroll-contain text-sm">
         {matches.map((option, index) => <li key={option.value} id={optionId(index)} role="option" aria-selected={option.value === value}
           data-active={index === active}
           className="control-option flex cursor-pointer items-center justify-between gap-2 px-2"
