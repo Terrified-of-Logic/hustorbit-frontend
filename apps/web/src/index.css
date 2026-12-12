@@ -1582,10 +1582,10 @@ html.chat-locked body {
 }
 
 .page-enter {
-  animation: hus-page-fade 180ms ease-out both;
+  animation: hus-page-fade 150ms ease-out both;
 }
 
 /* 区块级淡入：列表、图表、空态在页面内出现时复用同一条规则 */
 .fade-enter {
-  animation: hus-page-fade 180ms ease-out both;
+  animation: hus-page-fade 150ms ease-out both;
 }

@@ -148,7 +148,8 @@ export function AppShell() {
   }, [chatFullWidth]);
 
   // 长页跳短页时浏览器保留旧 scrollY，标题会落在视口外；hash 跳转由目标页自己滚。
-  useEffect(() => {
+  // 必须在绘制前复位（useLayoutEffect），否则会先看到新页的下半屏再跳回顶部，看起来就是「闪」。
+  useLayoutEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
 
