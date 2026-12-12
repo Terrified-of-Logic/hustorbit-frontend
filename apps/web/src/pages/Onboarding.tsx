@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 
 export function OnboardingPage() {
   const { record, busy, saveProfile } = useProfile();
-  const { logout, consent } = useApp();
+  const { logout } = useApp();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(() => profileDraft(record));
   const [error, setError] = useState<string | null>(null);
@@ -25,9 +25,6 @@ export function OnboardingPage() {
           </div>
           <div className="border-t border-line-strong pt-5">
             <h1 className="h2">填写画像</h1>
-            {consent?.extractProfile && consent.autoApplyProfile ? (
-              <p className="mt-2 text-sm text-ink-2">星伴AI会根据对话与个人数据整理你的学业偏好，可在设置中关闭</p>
-            ) : null}
           </div>
           <form className="mt-5" onSubmit={async (event) => {
             event.preventDefault();

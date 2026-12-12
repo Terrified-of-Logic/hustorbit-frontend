@@ -249,39 +249,6 @@
   transform: rotate(45deg);
 }
 
-.trail-hero .bottom {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  max-width: none;
-  margin-top: 40px;
-  border-top: 1px solid rgba(232, 226, 214, 0.16);
-  padding-top: 12px;
-}
-
-.trail-hero .bottom div {
-  /* type-exempt: 概念稿底部 12/14 */
-  font-family: var(--font-sans, sans-serif);
-  font-size: 12px;
-  line-height: 1.5;
-  letter-spacing: 0;
-  text-transform: none;
-  color: rgba(232, 226, 214, 0.5);
-}
-
-.trail-hero .bottom b {
-  display: block;
-  color: var(--ink);
-  font-weight: 500;
-  font-size: 14px;
-  margin-bottom: 4px;
-  font-variant-numeric: tabular-nums;
-}
-
-.trail-hero .bottom .k {
-  color: #b08d57;
-}
-
 @media (min-width: 1480px) {
   .trail-hero .lede {
     max-width: max(580px, min(660px, calc(46vw - var(--inset))));
@@ -309,18 +276,6 @@
 
   .trail-hero .lede .cta .arrow {
     width: 26px;
-  }
-
-  .trail-hero .bottom {
-    margin-top: 108px;
-  }
-
-  .trail-hero .bottom b {
-    font-size: 20px;
-  }
-
-  .trail-hero .bottom div {
-    font-size: 14px;
   }
 }
 
@@ -359,15 +314,6 @@
   .trail-hero .lede .cta {
     margin-bottom: 0;
   }
-
-  .trail-hero .bottom {
-    grid-template-columns: 1fr;
-    margin-top: 32px;
-  }
-
-  .trail-hero .bottom div:nth-child(n + 2) {
-    display: none;
-  }
 }
 
 /* 第一次进入首屏：文字按层级依次浮起，图形和 canvas 不动。 */
@@ -395,8 +341,7 @@
 
 .trail-hero[data-intro='true'] .top,
 .trail-hero[data-intro='true'] .lede h1,
-.trail-hero[data-intro='true'] .lede .cta,
-.trail-hero[data-intro='true'] .bottom > div {
+.trail-hero[data-intro='true'] .lede .cta {
   animation: hero-intro-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -410,18 +355,6 @@
 
 .trail-hero[data-intro='true'] .lede .cta {
   animation-delay: 260ms;
-}
-
-.trail-hero[data-intro='true'] .bottom > div:nth-child(1) {
-  animation-delay: 320ms;
-}
-
-.trail-hero[data-intro='true'] .bottom > div:nth-child(2) {
-  animation-delay: 360ms;
-}
-
-.trail-hero[data-intro='true'] .bottom > div:nth-child(3) {
-  animation-delay: 400ms;
 }
 
 .trail-hero[data-leaving='true'] .grid {
@@ -447,8 +380,7 @@
 @media (prefers-reduced-motion: reduce) {
   .trail-hero[data-intro='true'] .top,
   .trail-hero[data-intro='true'] .lede h1,
-  .trail-hero[data-intro='true'] .lede .cta,
-  .trail-hero[data-intro='true'] .bottom > div {
+  .trail-hero[data-intro='true'] .lede .cta {
     animation: none;
   }
 

@@ -32,9 +32,9 @@ export function BrandPanel({ logoTo, magnetic = false }: { logoTo?: string; magn
       >
         <div className="kicker text-brand-deep">HUSTORBIT / YOUR ORBIT</div>
         <h2 className="h2">
-          个人学业的
+          比赛、课程和学业
           <br />
-          个性化分析平台
+          放在一起看
         </h2>
       </motion.div>
       {/* 占位：原来这里有一行脚注，删字后保留高度，避免整块内容被 justify-between 推到底部 */}

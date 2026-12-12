@@ -88,14 +88,14 @@ const BLOCKS = [
     color: 'var(--competition)',
     ink: 'var(--competition-ink)',
     art: MiniTimeline,
-    points: ['按适合程度排序，每条说明为什么是你、为什么是现在', '报名起止、要求、级别', '生成备战时间线，一步步勾选进度'],
+    points: ['报名起止、要求、级别', '生成备战时间线，一步步勾选进度'],
   },
 ];
 
 const STEPS = [
   { title: '注册', description: '昵称加密码、无需学号信息', color: 'var(--competition)' },
   { title: '填写画像', description: '学院、年级、兴趣', color: 'var(--course)' },
-  { title: '看到结论', description: '并置你关注的所有学业信息，AI助力数据分析', color: 'var(--academic)' },
+  { title: '看到结论', description: '课程、学业、比赛放在一起，给出下一步', color: 'var(--academic)' },
 ];
 
 /**
@@ -235,7 +235,7 @@ export function LandingPage() {
               <h3 className="text-[16px] leading-[24px] font-medium">给谁用</h3>
               <p className="body-text mt-2 text-ink-2">想把竞赛和学业路径想清楚的本科生</p>
               <ul className="mt-4 border-t border-line">
-                {['大一：不知道有哪些比赛，也不知道从哪查。', '大二：多个比赛同时出现，在课业与比赛中反复纠结权衡。', '大三：希望能快速寻找最优方案修完剩余学分。'].map((line) => (
+                {['大一：不知道有哪些比赛，也不知道从哪查。', '大二：多个比赛同时出现，在课业与比赛中反复纠结权衡。', '大三：剩下的学分怎么修，想先看清再定。'].map((line) => (
                   <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
                     {line}
                   </li>
@@ -244,7 +244,6 @@ export function LandingPage() {
             </div>
             <div>
               <h3 className="text-[16px] leading-[24px] font-medium">数据从哪来</h3>
-              <p className="body-text mt-2 text-ink-2">每类数据的更新方式不同，页面上会标出来</p>
               <ul className="mt-4 border-t border-line">
                 {[
                   '竞赛：来自各学院通知，页面标注数据截至日期。',
@@ -264,8 +263,7 @@ export function LandingPage() {
           <KandinskyArt className="pointer-events-none absolute -right-52 -bottom-60 hidden w-[560px] opacity-55 lg:block" magnetic />
           <div className="relative mx-auto flex w-full max-w-[1200px] items-center justify-between gap-8 px-6 py-14 lg:px-10 lg:py-16">
             <div>
-              <div className="meta-zh">走出你的大学轨迹</div>
-              <h2 className="mt-2 text-[40px] leading-[1.15] font-normal">快速开始</h2>
+              <h2 className="text-[40px] leading-[1.15] font-normal">快速开始</h2>
             </div>
             <Button asChild size="lg" className="h-12 px-6">
               <Link to="/auth">
