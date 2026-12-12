@@ -32,14 +32,113 @@ const DOTS: { x: number; y: number; r: number; color: string; opacity?: number }
   { x: 276, y: 318, r: 10, color: 'var(--academic)' },
 ];
 
+import { useEffect, useRef } from 'react';
+
 /**
  * 纸面色卡（Composition VIII 的逻辑）：一块暖白圆盘，几条钴蓝弧，
  * 彩色圆点装在盘里，两条细黑线穿过，右下角一块向左微鼓的透视棋盘格。
  * 纯 SVG，没有渐变、阴影、WebGL。
  */
-export function KandinskyArt({ className }: { className?: string }) {
+export function KandinskyArt({ className, magnetic = false }: { className?: string; magnetic?: boolean }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dotRefs = useRef<Array<SVGGElement | null>>([]);
+
+  // 磁吸：光标进入 2.5R 的实心圆球会朝光标方向偏，越近偏得越多，最多 0.25R。
+  useEffect(() => {
+    if (!magnetic) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const offsets = DOTS.map(() => ({ x: 0, y: 0 }));
+    const targets = DOTS.map(() => ({ x: 0, y: 0 }));
+    let pointer: { x: number; y: number } | null = null;
+    let frame = 0;
+    let running = false;
+
+    const toSvg = (event: PointerEvent) => {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const local = point.matrixTransform(ctm.inverse());
+      return { x: local.x, y: local.y };
+    };
+
+    const tick = () => {
+      let moving = false;
+      for (let index = 0; index < DOTS.length; index += 1) {
+        const target = targets[index];
+        const current = offsets[index];
+        current.x += (target.x - current.x) * 0.18;
+        current.y += (target.y - current.y) * 0.18;
+        if (Math.abs(target.x - current.x) < 0.05 && Math.abs(target.y - current.y) < 0.05) {
+          current.x = target.x;
+          current.y = target.y;
+        } else {
+          moving = true;
+        }
+        dotRefs.current[index]?.setAttribute('transform', `translate(${current.x.toFixed(2)} ${current.y.toFixed(2)})`);
+      }
+      if (moving || pointer) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
+    };
+
+    const recompute = () => {
+      for (let index = 0; index < DOTS.length; index += 1) {
+        const dot = DOTS[index];
+        const target = targets[index];
+        target.x = 0;
+        target.y = 0;
+        if (!pointer) continue;
+        const dx = pointer.x - dot.x;
+        const dy = pointer.y - dot.y;
+        const distance = Math.hypot(dx, dy);
+        const reach = dot.r * 2.5;
+        if (distance >= reach || distance === 0) continue;
+        const strength = 1 - distance / reach;
+        const maxOffset = dot.r * 0.25;
+        target.x = (dx / distance) * maxOffset * strength;
+        target.y = (dy / distance) * maxOffset * strength;
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      pointer = toSvg(event);
+      recompute();
+      if (!running) {
+        running = true;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const onLeave = () => {
+      pointer = null;
+      recompute();
+      if (!running) {
+        running = true;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('blur', onLeave);
+    document.addEventListener('pointerleave', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('blur', onLeave);
+      document.removeEventListener('pointerleave', onLeave);
+      cancelAnimationFrame(frame);
+      for (const node of dotRefs.current) node?.removeAttribute('transform');
+    };
+  }, [magnetic]);
   return (
-    <svg viewBox="0 0 760 760" aria-hidden="true" className={className}>
+    <svg ref={svgRef} viewBox="0 0 760 760" aria-hidden="true" className={className}>
       {/* 圆盘外的钴蓝弧 */}
       <circle
         cx="450"
@@ -80,7 +179,9 @@ export function KandinskyArt({ className }: { className?: string }) {
       <line x1="270" y1="250" x2="654" y2="494" stroke="var(--ink)" strokeWidth="2" opacity="0.7" />
 
       {DOTS.map((dot, index) => (
-        <circle key={index} cx={dot.x} cy={dot.y} r={dot.r} fill={dot.color} opacity={dot.opacity ?? 0.95} />
+        <g key={index} ref={(node) => { dotRefs.current[index] = node; }}>
+          <circle cx={dot.x} cy={dot.y} r={dot.r} fill={dot.color} opacity={dot.opacity ?? 0.95} />
+        </g>
       ))}
 
       {/* 透视棋盘格：上窄下宽，向圆盘右上角收，像一块斜放的地面 */}

@@ -100,7 +100,7 @@ export function AuthPage() {
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className="canvas-grain grid min-h-screen bg-paper lg:grid-cols-[1fr_1.1fr]"
     >
-      <BrandPanel logoTo="/" />
+      <BrandPanel logoTo="/" magnetic />
       <div className="site-canvas flex flex-col justify-center overflow-hidden px-6 py-10 sm:px-12 lg:px-20">
         <div aria-hidden="true" className="auth-art" />
         <div className="relative z-10 mx-auto w-full max-w-sm">

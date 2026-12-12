@@ -4,12 +4,12 @@ import { KandinskyArt } from '@/components/KandinskyArt';
 import { Logo } from '@/components/Logo';
 
 /** 登录左侧的品牌面板：亮纸 + 康定斯基构成，小屏隐藏。logoTo 给了就让 Logo 可以点回首页。 */
-export function BrandPanel({ logoTo }: { logoTo?: string }) {
+export function BrandPanel({ logoTo, magnetic = false }: { logoTo?: string; magnetic?: boolean }) {
   const reduce = useReducedMotion();
 
   return (
     <div className="canvas-grain relative hidden overflow-hidden border-r border-line bg-paper p-12 lg:flex lg:flex-col lg:justify-between">
-      <KandinskyArt className="pointer-events-none absolute -right-28 -bottom-28 w-[620px] opacity-80" />
+      <KandinskyArt className="pointer-events-none absolute -right-28 -bottom-28 w-[620px] opacity-80" magnetic={magnetic} />
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
