@@ -150,10 +150,10 @@
   font-size: clamp(36px, 8vw, 106px);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   /* letter-spacing 会在末字后留一份空隙，视觉上补回来 */
-  margin-right: -0.08em;
+  margin-right: -0.04em;
 }
 
 .trail-hero .lede-body {
@@ -280,7 +280,7 @@
 
 @media (min-width: 1480px) {
   .trail-hero .lede {
-    max-width: max(580px, min(660px, calc(46vw - var(--inset))));
+    max-width: max(620px, min(700px, calc(46vw - var(--inset))));
   }
 
   .trail-hero .lede-body {
