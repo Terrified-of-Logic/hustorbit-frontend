@@ -1881,4 +1881,9 @@ details[open]::details-content {
   content-visibility: visible;
 }
 
+/* 课程行展开内容：details-content 过渡之外再补一个入场位移，老浏览器也能看到动画 */
+.course-detail-in {
+  animation: hus-card-reveal 200ms var(--ease-out) both;
+}
+
 /* 搜索型下拉（SearchSelect）的菜单入场由 framer-motion 控制 */

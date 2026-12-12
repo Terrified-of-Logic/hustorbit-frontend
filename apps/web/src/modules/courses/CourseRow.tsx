@@ -61,6 +61,7 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
     <Button size="sm" variant={course.score == null ? 'default' : 'outline'} onClick={(event) => actions.edit(course, event.currentTarget)}>
       {course.score == null ? '录入成绩' : '编辑成绩'}
     </Button>
+    {resources ? <Button size="sm" variant="outline" onClick={() => resource('materials')}>1037wiki</Button> : null}
     {current ? <Button size="sm" variant="ghost" asChild><Link to="/app/chat" state={{ prompt }}>问星伴</Link></Button> : null}
     {resources || removable || !current ? <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -68,10 +69,7 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
         {!current ? <DropdownMenuItem asChild><Link to="/app/chat" state={{ prompt }}>问星伴</Link></DropdownMenuItem> : null}
-        {resources ? <>
-          <DropdownMenuItem onSelect={() => resource('materials')}>{RESOURCE_LABEL.materials}</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => resource('evaluation')}>{RESOURCE_LABEL.evaluation}</DropdownMenuItem>
-        </> : null}
+        {resources ? <DropdownMenuItem onSelect={() => resource('evaluation')}>{RESOURCE_LABEL.evaluation}</DropdownMenuItem> : null}
         {removable ? <>
           {!current || resources ? <DropdownMenuSeparator /> : null}
           <DropdownMenuItem variant="destructive" onSelect={() => { setError(''); setConfirm(true); }}><Trash2 />{removeLabel}</DropdownMenuItem>
@@ -145,7 +143,7 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
           {urgent && review ? <span className="text-warning-ink">优先复习 · 建议 {review.suggestedDays} 天</span> : null}
         </span> : null}
       </DisclosureSummary>
-      {expanded ? <div className="space-y-3 border-t border-line p-3 sm:p-4">
+      {expanded ? <div className="course-detail-in space-y-3 border-t border-line p-3 sm:p-4">
         <p className="wrap-anywhere text-sm text-ink-2">{[category, metadata].filter(Boolean).join(' · ')}</p>
         {course.examAt ? <p className={soon ? 'text-destructive' : 'text-ink-2'}>考试时间：{course.examAt}{days !== undefined && days < 0 ? '（已结束）' : ''}</p> : null}
         {course.credits ? <>

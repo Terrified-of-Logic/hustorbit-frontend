@@ -116,6 +116,7 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
     && (Boolean(published) || (!general.error && !general.loading));
 
   const [params, setParams] = useSearchParams();
+  const [completedQuery, setCompletedQuery] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
   const requested = params.get('tab');
@@ -235,8 +236,11 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
     },
   };
 
-  function courseList(kind: 'current' | 'completed', list: CourseRecord[]) {
+  function courseList(kind: 'current' | 'completed', all: CourseRecord[]) {
     const current = kind === 'current';
+    const query = completedQuery.normalize('NFKC').trim().toLowerCase();
+    const list = current || !query ? all : all.filter((course) =>
+      `${course.name} ${course.code} ${course.category}`.normalize('NFKC').toLowerCase().includes(query));
     return <section id={`courses-${kind}`}>
       <SectionCard title={`${current ? '在修' : '已修'}课程 · ${list.length} 门`} accent="course"
         actions={<Button size="sm" onClick={(event) => edit(kind, event.currentTarget)}>
@@ -252,12 +256,16 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
           {choices.error || details.error ? <Button size="sm" variant="outline" onClick={choices.error ? choices.reload : details.reload}>重试</Button>
             : !selected && !choices.loading ? <Link to="/app/academic/curriculum" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">查看培养方案</Link> : null}
         </div> : null}
+        {!current ? <Input type="search" aria-label="搜索已修课程" placeholder="输入课程名称或课程代码"
+          className="mb-3 h-12 border-line-strong bg-paper px-3 text-base" value={completedQuery}
+          onChange={(event) => setCompletedQuery(event.target.value)} /> : null}
         {list.length ? <ul className={current ? 'space-y-3' : 'divide-y divide-line'}>
           {list.map((course) => <CourseRow key={course.id} course={course} today={today} actions={actions}
             leverage={leverage[course.id]} review={reviewById.get(course.id)} />)}
         </ul> : loading ? <p role="status">正在读取课程…</p> : current
           ? <EmptyState title="还没有在修课程" description="同步冰岩课表或手动录入课程后查看" />
-          : <EmptyState title="还没有已修课程" description="录入成绩后可查看加权和推免认定" />}
+          : query ? <EmptyState title="没有符合条件的课程" description="换个课程名或课程代码试试" />
+            : <EmptyState title="还没有已修课程" description="录入成绩后可查看加权和推免认定" />}
       </SectionCard>
     </section>;
   }
