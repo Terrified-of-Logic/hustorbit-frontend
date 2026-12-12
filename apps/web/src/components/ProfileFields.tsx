@@ -61,6 +61,32 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
   const interest = customInterest.trim();
   const canAddInterest = interest && !value.interests.includes(interest) && value.interests.length < 8;
 
+  // 前两组是比赛方向（和推荐直接相关），后两组是素养与发展目标，默认折叠
+  const matchGroups = INTEREST_GROUPS.slice(0, 2);
+  const moreGroups = INTEREST_GROUPS.slice(2);
+  const moreSelected = value.interests.filter((item) => moreGroups.some((group) => (group.items as readonly string[]).includes(item))).length;
+
+  function renderGroup(group: { name: string; items: readonly string[] }) {
+    return (
+      <div key={group.name} className="space-y-2">
+        <p className="meta-zh">{group.name}</p>
+        <div className="flex flex-wrap gap-2.5">
+          {group.items.map((item) => {
+            const selected = value.interests.includes(item);
+            return (
+              <Button key={item} type="button" size="sm" aria-pressed={selected} disabled={!selected && value.interests.length >= 8}
+                variant="choice" className="h-8 max-w-full px-3 text-sm wrap-anywhere whitespace-normal"
+                onClick={() => onChange({ ...value, interests: selected
+                  ? value.interests.filter((entry) => entry !== item) : [...value.interests, item] })}>
+                {item}
+              </Button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   function addInterest() {
     if (!canAddInterest) return;
     onChange({ ...value, interests: [...value.interests, interest] });
@@ -111,23 +137,7 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
           <span className="meta-zh tabular">已选 {value.interests.length} / 8</span>
         </legend>
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-          {INTEREST_GROUPS.map((group) => (
-            <div key={group.name} className="space-y-2">
-              <p className="meta-zh">{group.name}</p>
-              <div className="flex flex-wrap gap-2.5">
-                {group.items.map((interest) => {
-                  const selected = value.interests.includes(interest);
-                  return (
-                    <Button key={interest} type="button" size="sm" aria-pressed={selected} disabled={!selected && value.interests.length >= 8}
-                      variant="choice" className="h-8 max-w-full px-3 text-sm wrap-anywhere whitespace-normal" onClick={() => onChange({ ...value, interests: selected
-                        ? value.interests.filter((item) => item !== interest) : [...value.interests, interest] })}>
-                      {interest}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          {matchGroups.map(renderGroup)}
           {customInterests.length ? (
             <div className="space-y-2">
               <p className="meta-zh">自定义</p>
@@ -143,6 +153,18 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
             </div>
           ) : null}
         </div>
+
+        <details className="space-y-4 border border-line p-4" open={moreSelected > 0 || undefined}>
+          <DisclosureSummary>
+            更多偏好 · 素养与发展目标
+            {moreSelected ? <span className="meta-zh">已选 {moreSelected}</span> : null}
+          </DisclosureSummary>
+          <p className="text-sm text-ink-2">素养和发展目标用于画像，不直接参与比赛方向匹配</p>
+          <div className="grid gap-x-8 gap-y-5 pt-2 sm:grid-cols-2">
+            {moreGroups.map(renderGroup)}
+          </div>
+        </details>
+
         <div className="flex items-center gap-3">
           <Input aria-label="自定义兴趣" placeholder="添加自定义兴趣" maxLength={100} value={customInterest}
             onChange={(event) => setCustomInterest(event.target.value)} onKeyDown={(event) => {
