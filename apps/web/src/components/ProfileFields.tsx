@@ -59,7 +59,7 @@ export function profileDraft(record: ProfileRecord | null): ProfileDraft {
   };
 }
 
-export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChange: (next: ProfileDraft) => void }) {
+export function ProfileFields({ value, onChange, essentialsOnly = false }: { value: ProfileDraft; onChange: (next: ProfileDraft) => void; essentialsOnly?: boolean }) {
   const id = useId();
   const [customInterest, setCustomInterest] = useState('');
   const directory = useResource<{ name: string; majors: string[] }[]>(request, '/content/colleges');
@@ -115,15 +115,15 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
           <Label htmlFor={`${id}-enrollment`}>入学年份 <span className="text-destructive">*</span>
             <span className="ml-auto text-ink-2" aria-live="polite">{gradeOf(value.enrollmentYear)}</span>
           </Label>
-          <Input id={`${id}-enrollment`} type="number" min={2000} max={2100} required value={value.enrollmentYear}
+          <Input id={`${id}-enrollment`} type="number" inputMode="numeric" min={2000} max={2100} required value={value.enrollmentYear}
             onChange={(event) => onChange({ ...value, enrollmentYear: event.target.value, targetCohort: cohortOf(event.target.value) })} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${id}-cohort`}>目标毕业届别</Label>
-          <Input id={`${id}-cohort`} readOnly value={value.targetCohort} placeholder="填入学年份后自动得出" className="bg-muted/50" />
-        </div>
+        <p aria-live="polite" className="self-center text-sm text-ink-2">
+          {value.targetCohort ? `按四年制预计 ${value.targetCohort} 届毕业` : '请填写四位入学年份'}
+        </p>
       </div>
 
+      {!essentialsOnly ? <>
       <fieldset className="space-y-3 border-t border-line pt-5">
         <legend className="flex w-full items-center justify-between text-sm font-medium">
           <span>兴趣</span>
@@ -184,6 +184,7 @@ export function ProfileFields({ value, onChange }: { value: ProfileDraft; onChan
           </div>
         </div>
       </details>
+      </> : null}
     </div>
   );
 }

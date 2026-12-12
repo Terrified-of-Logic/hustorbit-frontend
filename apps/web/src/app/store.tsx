@@ -75,6 +75,7 @@ function useAppValue() {
   const preferences = useResource<{ difficulty: Record<string, Difficulty> }>(api, accountId ? '/course-preferences' : null, accountId);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
   const [planningRevision, setPlanningRevision] = useState(0);
+  const [homeRevision, setHomeRevision] = useState(0);
   const [chatRevision, setChatRevision] = useState(0);
   const favorites = useResource<{ items: PublishedCompetition[] }>(api, accountId ? '/favorites' : null, accountId);
   const favoriteItems = useMemo(() => (favorites.data?.items ?? []).map(competitionFromAPI), [favorites.data]);
@@ -98,6 +99,7 @@ function useAppValue() {
     setBindingPending(true);
     try {
       await updateBinding(key);
+      setHomeRevision((revision) => revision + 1);
       setTerm({ accountId: accountId ?? '', id: '' });
       feed.reload();
       terms.reload();
@@ -112,6 +114,7 @@ function useAppValue() {
       method: id ? 'PUT' : 'POST',
       body: { ...input, term: input.term || currentTerm() },
     });
+    setHomeRevision((revision) => revision + 1);
     grades.reload();
     feed.reload();
     if (input.courseId?.startsWith('manual-')) {
@@ -130,6 +133,7 @@ function useAppValue() {
         category: input.category, term: input.term || currentTerm(), courseCode: input.courseCode ?? '' },
     });
     draftCourses.reload();
+    setHomeRevision((revision) => revision + 1);
   }
 
   async function removeManualCourse(id: string) {
@@ -144,6 +148,7 @@ function useAppValue() {
       }
       updateLocal((current) => ({ ...current, manualCourses: current.manualCourses.filter((course) => course.id !== id) }));
     }
+    setHomeRevision((revision) => revision + 1);
   }
 
   async function setDifficulty(id: string, difficulty?: Difficulty) {
@@ -223,7 +228,7 @@ function useAppValue() {
 
   async function toggleFavorite(id: string) {
     const key = `${accountId}:${id}`;
-    if (favorites.loading || favorites.error || favoriteLock.current.has(key)) return;
+    if (favorites.loading || favorites.error || favoriteLock.current.has(key)) return false;
     favoriteLock.current.add(key);
     setFavoriteFailure(undefined);
     try {
@@ -231,8 +236,11 @@ function useAppValue() {
         method: favoriteItems.some((item) => item.id === id) ? 'DELETE' : 'POST',
       });
       favorites.reload();
+      setHomeRevision((revision) => revision + 1);
+      return true;
     } catch (error) {
       setFavoriteFailure({ accountId, message: describeError(error) });
+      return false;
     } finally {
       favoriteLock.current.delete(key);
     }
@@ -248,6 +256,8 @@ function useAppValue() {
     account, profileRecord, profile, target, recommendationScope, api, localData, grades, feed, termId, terms,
     roles: me?.roles ?? [], draftCourses, preferences, refreshWorkspace, workspaceRevision, chatRevision, planningRevision,
     binding: feed.data?.binding ?? binding,
+    homeRevision, refreshHome: () => setHomeRevision((revision) => revision + 1),
+    retryFavorites: () => { setFavoriteFailure(undefined); favorites.reload(); },
     bindingPending, connectBingyan: setBinding,
     setTermId: (id: string) => setTerm({ accountId: accountId ?? '', id }),
     setDifficulty,
@@ -296,14 +306,14 @@ export function useSettings() {
 }
 
 export function usePlan() {
-  const { favoriteItems, favorites, toggleFavorite, favoriteError } = useApp();
+  const { favoriteItems, favorites, toggleFavorite, favoriteError, retryFavorites } = useApp();
   return {
     items: favoriteItems,
     has: (id: string) => favoriteItems.some((item) => item.id === id),
     toggle: toggleFavorite,
     loading: favorites.loading,
     error: favoriteError ?? favorites.error,
-    reload: favorites.reload,
+    reload: retryFavorites,
   };
 }
 
@@ -417,6 +427,7 @@ export function useBingyan() {
         method: 'POST', body: { source: 'catalog', value },
       });
       feed.reload();
+      app.refreshHome();
     },
     feed, grades, draftCourses, terms: app.terms, termId: app.termId, setTermId: app.setTermId,
   };

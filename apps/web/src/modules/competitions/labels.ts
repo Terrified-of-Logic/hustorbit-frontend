@@ -1,4 +1,4 @@
-import type { CompetitionLevel, CompetitionStatus, RankedCompetition } from '@hustorbit/rules';
+import type { Competition, CompetitionLevel, CompetitionStatus, RankedCompetition } from '@hustorbit/rules';
 
 export const LEVELS = ['全部', '国际级', '国家级', '省级', '校级', '未识别'] as const;
 
@@ -13,9 +13,27 @@ export function isOpen(item: RankedCompetition): boolean {
   return item.status === 'open' || item.status === 'closing';
 }
 
-/** 截止倒计时：还能报、即将开放、已截止三种说法。 */
+export function teamLabel(competition: Competition) {
+  if (!competition.teamModeKnown || !competition.teamMode) return '组队方式待核实';
+  return { solo: '个人', team: '组队', both: '个人或组队' }[competition.teamMode];
+}
+
+export function recognitionLabel(competition: Competition) {
+  if (!competition.recognized) return '加分待核实';
+  return competition.recognitionReference ? '往届加分参考' : '加分细则列明';
+}
+
+export function eligibilityLabel(eligible: RankedCompetition['eligible']) {
+  if (eligible === false) return '不符合报名条件';
+  return eligible === null ? '报名资格待核实' : '符合已知报名条件';
+}
+
+export function canPrepare(item: RankedCompetition) {
+  return item.status !== 'closed' && item.eligible !== false;
+}
+
 export function countdown(item: RankedCompetition): string {
-  if (item.status === 'upcoming') return `${item.daysToOpen} 天后开放报名`;
+  if (item.status === 'upcoming') return item.daysToOpen > 0 ? `${item.daysToOpen} 天后开放报名` : '报名尚未开放';
   if (item.status === 'unannounced') return '报名时间待公布';
   if (item.status === 'closed') return '已截止';
   if (!item.competition.registrationEnd) return '报名中';

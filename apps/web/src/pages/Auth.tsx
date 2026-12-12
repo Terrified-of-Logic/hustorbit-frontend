@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ApiError, describeError } from '@/app/api';
 import { useApp } from '@/app/store';
+import { useReturnPath } from '@/app/return-path';
 import { BrandPanel } from '@/components/BrandPanel';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,7 @@ function registrationErrors(nickname: string, password: string): FieldErrors {
 export function AuthPage() {
   const { account, authenticate } = useApp();
   const navigate = useNavigate();
+  const returnTo = useReturnPath();
   const reduce = useReducedMotion();
   const [mode, setMode] = useState<Mode>('login');
   const [nickname, setNickname] = useState('');
@@ -41,7 +43,7 @@ export function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (account) return <Navigate to="/app" replace />;
+  if (account) return <Navigate to={returnTo} replace />;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -67,7 +69,7 @@ export function AuthPage() {
     setBusy(true);
     try {
       await authenticate(mode, trimmedNickname, password);
-      navigate('/app', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (cause) {
       if (cause instanceof ApiError) {
         const errors = {

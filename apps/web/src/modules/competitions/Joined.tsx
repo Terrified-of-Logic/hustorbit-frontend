@@ -183,7 +183,7 @@ function ParticipatedForm({ initial, onSave, onClose }: {
           onChange={(event) => patch({ bonus: event.target.value === '' ? undefined : Number(event.target.value) })} />
       </Label>
     </div>
-    <div className="flex items-center justify-end gap-2">
+    <div className="mobile-form-footer flex items-center justify-end gap-2">
       <Button type="button" variant="outline" onClick={onClose}>取消</Button>
       <Button type="button" disabled={!draft.name.trim()} onClick={submit}>{initial ? '保存' : '添加'}</Button>
     </div>
@@ -223,11 +223,11 @@ export function JoinedCompetitionsPage() {
       </header>
 
       <Card style={{ borderTop: '2px solid var(--competition)' }}>
-        <CardContent className="flex flex-wrap items-end justify-between gap-6">
+        <CardContent className="flex flex-wrap items-baseline justify-between gap-2 sm:items-end sm:gap-6">
           <div>
-            <div className="meta-zh">合计加分</div>
-            <p className="mt-2 flex items-baseline gap-2 leading-none tabular-nums">
-              <span className="text-[56px] font-normal" style={{ color: 'var(--competition)' }}>{bonus}</span>
+            <div className="meta-zh max-sm:inline">合计加分</div>
+            <p className="mt-2 flex items-baseline gap-2 leading-none tabular-nums max-sm:ml-2 max-sm:inline-flex">
+              <span className="text-2xl font-normal sm:text-[56px]" style={{ color: 'var(--competition)' }}>{bonus}</span>
               <span className="text-base text-ink-2">分</span>
             </p>
           </div>
@@ -240,18 +240,18 @@ export function JoinedCompetitionsPage() {
       </section>
 
       <SectionCard title="参加过的比赛" accent="competition"
-        description={history.length ? `共 ${history.length} 项` : undefined}
+        description={history.length ? `共 ${history.length} 项 · 仅保存在本浏览器` : '记录参加经历与加分，仅保存在本浏览器'}
         actions={
         <Button size="sm" className="gap-1.5" onClick={() => setEditor({ mode: 'add' })}>
           <Plus aria-hidden className="size-4" />添加比赛
         </Button>
       }>
-        <div className={history.length ? 'min-h-[70vh]' : 'grid min-h-[70vh] place-items-center'}>
+        <div>
           {history.length ? <ul className="divide-y divide-line-strong">
             {history.map((item, index) => (
               <li key={item.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 py-5 first:pt-1">
                 <div className="min-w-0">
-                  <p className="truncate text-[16px] leading-6 font-medium">{item.name}</p>
+                  <p className="text-base leading-6 font-medium wrap-anywhere">{item.name}</p>
                   <p className="meta-zh mt-1">{metaOf(item)}</p>
                   <p className="mt-2 text-sm">
                     <span className="text-ink-2">获奖情况：</span>
@@ -270,7 +270,7 @@ export function JoinedCompetitionsPage() {
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setEditor({ mode: 'edit', id: item.id })}>编辑</Button>
                   <Button size="sm" variant="ghost" aria-label={`删除 ${item.name}`}
-                    onClick={() => save(history.filter((entry) => entry.id !== item.id))}>
+                    onClick={() => setPendingDelete(item)}>
                     <X aria-hidden className="size-4" />
                   </Button>
                 </div>

@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { ArrowLeft, History, MessageSquarePlus, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react';
 import { useAgentChat } from '@/app/agent-chat';
 import { describeError } from '@/app/api';
@@ -60,9 +60,25 @@ function groupOf(session: ChatSession, now: Date) {
 }
 
 export function ChatPage() {
-  const { startNew, sessionDeleted, sessionId, savedRevision } = useAgentChat();
+  const { startNew, sessionDeleted, sessionId, savedRevision, input, setInput, pending } = useAgentChat();
   const { api, account } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const consumed = useRef<string | null>(null);
+  const [suggestion, setSuggestion] = useState('');
+
+  useEffect(() => {
+    const { key, pathname, search, hash, state } = location;
+    if (pathname !== '/app/chat' || consumed.current === key || !state || typeof state !== 'object'
+      || !('prompt' in state) || typeof state.prompt !== 'string') return;
+    consumed.current = key;
+    const { prompt, ...rest } = state;
+    const question = prompt.trim().slice(0, 2000);
+    // 工作台和独立页共用草稿；带着草稿回来时，由用户决定是否追加。
+    setSuggestion(input && input !== question ? question : '');
+    if (question) setInput((current) => current || input || question);
+    void navigate({ pathname, search, hash }, { replace: true, state: rest, preventScrollReset: true });
+  }, [location, navigate, input, setInput]);
   const sessions = useResource<{ items: ChatSession[] }>(api,
     account ? '/ai/sessions' : null, `${account?.id}:${savedRevision}`);
   const [prefs, setPrefs] = useState<ChatPrefs>(() => readPrefs(account?.id));
@@ -122,7 +138,7 @@ export function ChatPage() {
   }
 
   async function confirmDelete() {
-    if (!deleting) return;
+    if (!deleting || busy || (deleting.sessionId === sessionId && pending)) return;
     setBusy(true);
     setDeleteError('');
     try {
@@ -155,7 +171,7 @@ export function ChatPage() {
             const active = session.sessionId === sessionId;
             return (
               <div className={active ? 'chat-sidebar-row is-active' : 'chat-sidebar-row'} key={session.sessionId}>
-                <button type="button" className="chat-sidebar-item" title={title} onClick={() => openSession(session.sessionId)}>
+                <button type="button" className="chat-sidebar-item max-lg:min-h-11" title={title} aria-current={active ? 'true' : undefined} onClick={() => openSession(session.sessionId)}>
                   {title}
                 </button>
                 <DropdownMenu>
@@ -173,7 +189,7 @@ export function ChatPage() {
                       <Pin aria-hidden className="size-4" />{prefs.pinned.includes(session.sessionId) ? '取消置顶' : '置顶'}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" className="gap-2" onSelect={() => { setDeleteError(''); setHistoryOpen(false); setDeleting(session); }}>
+                    <DropdownMenuItem variant="destructive" className="gap-2" disabled={active && pending} onSelect={() => { setDeleteError(''); setHistoryOpen(false); setDeleting(session); }}>
                       <Trash2 aria-hidden className="size-4" />删除
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -200,7 +216,7 @@ export function ChatPage() {
     <div className="flex gap-1 lg:hidden">
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="sm"><History aria-hidden />历史对话</Button>
+          <Button variant="ghost" size="sm" className="min-w-11" title="历史对话"><History aria-hidden /><span className="max-[26rem]:sr-only">历史对话</span></Button>
         </SheetTrigger>
         <SheetContent side="left" className="gap-0">
           <SheetHeader>
@@ -210,7 +226,7 @@ export function ChatPage() {
           <div className="chat-sidebar chat-history-list">{history}</div>
         </SheetContent>
       </Sheet>
-      <Button size="sm" variant="outline" onClick={startNew}><MessageSquarePlus aria-hidden />新对话</Button>
+      <Button size="sm" variant="outline" className="min-w-11" title="新对话" onClick={startNew}><MessageSquarePlus aria-hidden /><span className="max-[22rem]:sr-only">新对话</span></Button>
     </div>
   );
 
@@ -224,7 +240,15 @@ export function ChatPage() {
       </aside>
 
       <section className="chat-main" aria-label="星伴对话">
-        <ChatPanel className="chat-panel-page" page pageActions={mobileActions} />
+        {suggestion ? (
+          <div className="flex min-w-0 items-center gap-1 text-sm [.mobile-keyboard_&]:hidden">
+            <span className="min-w-0 flex-1 truncate" title={suggestion}>待提问：{suggestion}</span>
+            <Button size="sm" variant="outline" disabled={!!input && input.length + 1 + suggestion.length > 2000}
+              onClick={() => { setInput(input ? `${input}\n${suggestion}` : suggestion); setSuggestion(''); }}>追加到草稿</Button>
+            <Button size="sm" variant="ghost" onClick={() => setSuggestion('')}>忽略</Button>
+          </div>
+        ) : null}
+        <ChatPanel key={sessionId} className="chat-panel-page" page pageActions={mobileActions} />
       </section>
 
       <Dialog open={renaming !== null} onOpenChange={(open) => { if (!open) setRenaming(null); }}>
@@ -247,7 +271,7 @@ export function ChatPage() {
         title={`删除「${deleting ? titleOf(deleting) : ''}」`}
         description={deleteError || "删除后这段对话无法恢复。"}
         busy={busy}
-        onCancel={() => setDeleting(null)}
+        onCancel={() => { if (!busy) setDeleting(null); }}
         onConfirm={() => void confirmDelete()} />
     </div>
   );

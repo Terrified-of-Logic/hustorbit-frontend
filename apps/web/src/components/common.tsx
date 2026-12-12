@@ -147,7 +147,7 @@ export function SectionCard({
   return (
     <Card className={className} style={accent ? { borderTop: `2px solid ${ACCENT_VAR[accent]}` } : undefined}>
       <CardHeader className={headerClassName}>
-        <CardTitle style={{ fontSize: 20, lineHeight: '28px', ...titleStyle }} className={cn('h3 flex items-center gap-2', titleClassName)}>
+        <CardTitle style={titleStyle} className={cn('flex items-center gap-2 text-xl leading-7', titleClassName)}>
           {accent ? <AccentGlyph accent={accent} /> : null}
           {title}
         </CardTitle>
@@ -298,8 +298,8 @@ export function ConfirmDialog({ open, title, description, confirmLabel = '删除
   onCancel: () => void;
 }) {
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel(); }}>
-      <DialogContent className="max-w-sm">
+    <Dialog open={open} onOpenChange={(next) => { if (!next && !busy) onCancel(); }}>
+      <DialogContent className="max-w-sm" showCloseButton={!busy}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

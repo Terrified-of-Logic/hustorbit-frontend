@@ -49,7 +49,7 @@ export function SearchSelect({ id, value, onChange, options, placeholder }: {
       <Input ref={input} id={id} role="combobox" autoComplete="off" required
         aria-autocomplete="list" aria-expanded={open} aria-controls={open ? `${id}-options` : undefined}
         aria-activedescendant={open && selected ? optionId(active) : undefined}
-        placeholder={placeholder} value={query ?? value} className="pr-10"
+        placeholder={placeholder} value={query ?? value} className="pr-12"
         onFocus={(event) => { setOpen(true); event.target.select(); }}
         onClick={() => setOpen(true)}
         onChange={(event) => {
@@ -77,7 +77,7 @@ export function SearchSelect({ id, value, onChange, options, placeholder }: {
           }
         }} />
       <Button type="button" variant="ghost" size="icon" tabIndex={-1} aria-label={open ? '收起选择栏' : '展开选择栏'}
-        className="absolute inset-y-px right-px h-auto w-9 min-h-0! min-w-0!"
+        className="absolute inset-y-0 right-0 h-auto w-11"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           if (open) close();

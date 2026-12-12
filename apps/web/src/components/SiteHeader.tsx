@@ -8,7 +8,7 @@ export function SiteHeader({ children }: { children: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-card">
       <div className="site-width flex h-14 items-center sm:h-16 gap-2 sm:gap-6">
-        <Link to="/" aria-label="Hustorbit 首页" className="control-focus shrink-0"><Logo className="gap-1.5 max-sm:text-[16px] max-sm:[&>img]:size-9" /></Link>
+        <Link to="/" aria-label="Hustorbit 首页" className="control-focus inline-flex min-h-11 min-w-0 items-center"><Logo className="gap-1.5 max-sm:text-[16px] max-sm:[&>img]:size-9 max-[360px]:[&>img]:size-7" /></Link>
         {children}
       </div>
     </header>

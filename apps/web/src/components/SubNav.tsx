@@ -1,5 +1,6 @@
 import { Link, matchPath, useLocation } from 'react-router';
 import { cn } from 'cn';
+import { useDestination } from '@/app/workspace-navigation';
 
 type Item = { to: string; label: string; end?: boolean };
 
@@ -19,6 +20,7 @@ const GROUPS: Record<'competitions' | 'academic', Item[]> = {
 /** 比赛 / 学业的二级菜单：同一组页面共用，当前页高亮。 */
 export function SubNav({ group }: { group: keyof typeof GROUPS }) {
   const { pathname } = useLocation();
+  const destination = useDestination();
   // 公开赛事与备战计划也属于对应的二级栏目。
   const current = pathname === '/competitions' ? '/app/competitions'
     : pathname === '/app/plan' ? '/app/competitions/joined' : pathname;
@@ -27,7 +29,7 @@ export function SubNav({ group }: { group: keyof typeof GROUPS }) {
       {GROUPS[group].map((item) => {
         const active = matchPath({ path: item.to, end: item.end ?? false }, current);
         return (
-          <Link key={item.to} to={pathname === '/competitions' && active ? pathname : item.to}
+          <Link key={item.to} to={pathname === '/competitions' && active ? pathname : destination(item.to)} state={{ restoreView: true }}
             aria-current={active ? 'page' : undefined}
             className={cn('subnav-item', active && 'subnav-item-active')}>
             {item.label}

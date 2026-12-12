@@ -29,7 +29,7 @@ function ReviewItem({ review }: { review: Review }) {
     <p className="whitespace-pre-wrap break-words text-sm">{review.content}</p>
     {count > 0 ? <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(!open)}>{open ? '收起回复' : `查看 ${count} 条回复`}</Button> : null}
     {thread.loading ? <p role="status">正在读取回复…</p> : null}
-    {thread.error ? <p role="alert">{thread.error}</p> : null}
+    {thread.error ? <p role="alert">{thread.error} <Button size="sm" onClick={thread.reload}>重试</Button></p> : null}
     {thread.data ? <Replies items={thread.data.replies ?? []} /> : null}
   </li>;
 }
@@ -65,7 +65,7 @@ function CourseMaterials({ path }: { path: string }) {
     {materials.error ? <p role="alert">{materials.error} <Button size="sm" onClick={materials.reload}>重试</Button></p> : null}
     {materials.loading && !materials.data ? <p role="status">正在读取…</p> : null}
     {materials.data ? (materials.data.items.length ? <ul className="space-y-2">{materials.data.items.map((item) => <li key={item.id}>
-      <a href={item.url} target="_blank" rel="noreferrer" className="underline">{item.title}</a>
+      <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center wrap-anywhere underline">{item.title}</a>
       {item.category ? <span className="text-muted-foreground"> · {item.category}</span> : null}
     </li>)}</ul> : <p className="text-muted-foreground">暂无匹配资料</p>) : null}
     <div className="flex gap-2">

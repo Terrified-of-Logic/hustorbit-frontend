@@ -8,7 +8,7 @@ import type { Competition, Interest } from '@hustorbit/rules';
 import { useApp, useData } from '@/app/store';
 import { describeError } from '@/app/api';
 import { useResource } from '@/app/resources';
-import { EmptyState, Reveal, StateBanner } from '@/components/common';
+import { ConfirmDialog, EmptyState, Reveal, StateBanner } from '@/components/common';
 import { SubNav } from '@/components/SubNav';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,11 +51,28 @@ interface CreateInput {
   intro: string;
 }
 
+interface Feedback {
+  target: string;
+  path: string;
+  status: 'pending' | 'error' | 'success';
+  message: string;
+}
+
+function ActionFeedback({ feedback }: { feedback?: Feedback }) {
+  if (!feedback) return null;
+  const failed = feedback.status === 'error';
+  return <p role={failed ? 'alert' : 'status'} className={cn('text-sm wrap-anywhere', failed ? 'text-destructive-ink' : 'text-muted-foreground')}>
+    {feedback.message}
+  </p>;
+}
+
 function MyTeamCard({
   team,
   competition,
   today,
   meId,
+  busy,
+  feedback,
   onToggleNode,
   onAddTask,
   onToggleTask,
@@ -67,8 +84,10 @@ function MyTeamCard({
   competition: Competition | undefined;
   today: string;
   meId: string;
+  busy: boolean;
+  feedback?: Feedback;
   onToggleNode: (nodeId: string) => void;
-  onAddTask: (title: string, assigneeId: string | null) => void;
+  onAddTask: (title: string, assigneeId: string | null) => Promise<boolean>;
   onToggleTask: (taskId: string) => void;
   onRemoveTask: (taskId: string) => void;
   onLeave: () => void;
@@ -76,7 +95,7 @@ function MyTeamCard({
 }) {
   const [taskTitle, setTaskTitle] = useState('');
   const [assignee, setAssignee] = useState('none');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
   // 卡片默认只留一行摘要：之前五段内容全展开，加三个队要滚约 2000px 才看得到「招募中」。
   const [expanded, setExpanded] = useState(false);
 
@@ -84,11 +103,16 @@ function MyTeamCard({
   const nodes = competition ? buildPrepTimeline(competition, today) : [];
   const done = nodes.filter((node) => team.checked[node.id]).length;
   const openTasks = team.tasks.filter((task) => !task.done).length;
+  const nodeAction = feedback?.path.includes('/nodes/');
+  const reviewAction = feedback?.path.includes('/applications/');
 
-  const copy = () => {
-    void navigator.clipboard?.writeText(team.id);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(team.id);
+      setCopyStatus('已复制');
+    } catch {
+      setCopyStatus('请手动复制');
+    }
   };
 
   return (
@@ -111,10 +135,11 @@ function MyTeamCard({
           {nodes.length ? <span className="tabular text-muted-foreground">节点 {done} / {nodes.length}</span> : null}
           <span className="tabular text-muted-foreground">待办任务 {openTasks}</span>
           {isOwner && team.applications?.length ? <span className="font-medium">待审申请 {team.applications.length}</span> : null}
-          <Button variant="ghost" size="sm" className="ml-auto" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <Button variant="ghost" size="sm" className="ml-auto" aria-label={`${expanded ? '收起' : '展开'} ${team.name}`} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
             {expanded ? '收起' : '展开'}
           </Button>
         </div>
+        {!expanded && <ActionFeedback feedback={feedback} />}
         {expanded ? <>
         <div className="space-y-2">
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -137,11 +162,12 @@ function MyTeamCard({
           <h3 className="text-sm font-medium">入队申请</h3>
           <ul className="divide-y">{team.applications.map((item) => <li key={item.userId} className="flex flex-wrap items-center gap-2 py-2 text-sm">
             <span className="min-w-0 flex-1 break-words">{item.nickname}</span>
-            <Button size="sm" variant="outline" onClick={() => onDecide(item.userId, false)}>拒绝</Button>
-            <Button size="sm" onClick={() => onDecide(item.userId, true)}>同意加入</Button>
+            <Button size="sm" variant="outline" disabled={busy} aria-label={`拒绝 ${item.nickname} 的申请`} onClick={() => onDecide(item.userId, false)}>拒绝</Button>
+            <Button size="sm" disabled={busy} aria-label={`同意 ${item.nickname} 加入`} onClick={() => onDecide(item.userId, true)}>同意加入</Button>
           </li>)}</ul>
         </div> : null}
 
+        {reviewAction && <ActionFeedback feedback={feedback} />}
         {nodes.length > 0 ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -150,7 +176,8 @@ function MyTeamCard({
                 {done} / {nodes.length}
               </span>
             </div>
-            <Progress value={(done / nodes.length) * 100} />
+            <Progress aria-label="共享备战进度" aria-valuetext={`已完成 ${done} / ${nodes.length} 个节点`} value={(done / nodes.length) * 100} />
+            {nodeAction && <ActionFeedback feedback={feedback} />}
             <ul className="space-y-1">
               {nodes.map((node) => {
                 const checked = team.checked[node.id] === true;
@@ -160,8 +187,9 @@ function MyTeamCard({
                       type="button"
                       role="checkbox"
                       aria-checked={checked}
+                      disabled={busy}
                       onClick={() => onToggleNode(node.id)}
-                      className="control-focus flex min-h-10 w-full cursor-pointer items-start gap-2 px-2 py-2 text-left transition-colors hover:bg-brand-soft"
+                      className="control-focus flex min-h-11 w-full cursor-pointer items-start gap-2 px-2 py-2 text-left transition-colors hover:bg-brand-soft disabled:opacity-60"
                     >
                       {checked ? (
                         <Check className="mt-0.5 size-4 shrink-0 text-success" />
@@ -185,7 +213,7 @@ function MyTeamCard({
         ) : null}
 
         <div className="space-y-2">
-          <div className="text-sm font-medium">任务</div>
+          <h3 className="text-sm font-medium">任务{team.tasks.length ? ` · 已完成 ${team.tasks.length - openTasks} / ${team.tasks.length}` : ''}</h3>
           {team.tasks.length === 0 ? (
             <p className="text-sm text-muted-foreground">还没有任务</p>
           ) : (
@@ -197,17 +225,17 @@ function MyTeamCard({
                     type="button"
                     role="checkbox"
                     aria-checked={task.done}
-                    aria-label={`完成 ${task.title}`}
+                    disabled={busy}
                     onClick={() => onToggleTask(task.id)}
-                    className="control-focus flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 text-left"
+                    className="control-focus flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 text-left disabled:opacity-60"
                   >
                     {task.done ? <Check className="size-4 shrink-0 text-success" /> : <Circle className="size-4 shrink-0 text-muted-foreground" />}
-                    <span className={cn('min-w-0 flex-1 text-sm', task.done && 'text-muted-foreground line-through')}>{task.title}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
+                    <span className={cn('min-w-0 flex-1 text-sm wrap-anywhere', task.done && 'text-muted-foreground line-through')}><span className="sr-only">完成 </span>{task.title}</span>
+                    <span className="max-w-1/3 truncate text-xs text-muted-foreground">
                       {team.members.find((member) => member.id === task.assigneeId)?.nickname ?? '未认领'}
                     </span>
                   </button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`删除任务 ${task.title}`} onClick={() => onRemoveTask(task.id)}>
+                  <Button type="button" variant="ghost" size="icon-lg" disabled={busy} aria-label={`删除任务 ${task.title}`} onClick={() => onRemoveTask(task.id)}>
                     <X />
                   </Button>
                 </li>
@@ -215,18 +243,17 @@ function MyTeamCard({
             </ul>
           )}
           <form
-            className="flex flex-wrap gap-2"
-            onSubmit={(event) => {
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,30%)_auto]"
+            onSubmit={async (event) => {
               event.preventDefault();
               const title = taskTitle.trim();
-              if (!title) return;
-              onAddTask(title, assignee === 'none' ? null : assignee);
-              setTaskTitle('');
+              if (!title || busy) return;
+              if (await onAddTask(title, assignee === 'none' ? null : assignee)) setTaskTitle('');
             }}
           >
-            <Input className="min-w-[160px] flex-1" value={taskTitle} placeholder="新任务" onChange={(event) => setTaskTitle(event.target.value)} />
-            <Select value={assignee} onValueChange={setAssignee}>
-              <SelectTrigger className="min-w-32 flex-1 sm:flex-none">
+            <Input aria-label="新任务" className="max-sm:col-span-2" maxLength={100} disabled={busy} value={taskTitle} placeholder="新任务" onChange={(event) => setTaskTitle(event.target.value)} />
+            <Select disabled={busy} value={assignee} onValueChange={setAssignee}>
+              <SelectTrigger aria-label="任务负责人" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
@@ -238,24 +265,25 @@ function MyTeamCard({
                 ))}
               </SelectContent>
             </Select>
-            <Button type="submit" variant="outline">
+            <Button type="submit" variant="outline" aria-label="添加任务" disabled={busy || !taskTitle.trim()}>
               <Plus className="size-3.5" />
               添加
             </Button>
           </form>
+          {!reviewAction && !nodeAction && <ActionFeedback feedback={feedback} />}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-sm wrap-anywhere text-muted-foreground">
             <span>
               邀请码 <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{team.id}</code>
             </span>
             <Button variant="ghost" size="sm" onClick={copy}>
               <Copy className="size-3.5" />
-              {copied ? '已复制' : '复制'}
+              <span aria-live="polite">{copyStatus || '复制'}</span>
             </Button>
           </div>
-          <Button variant="outline" size="sm" onClick={onLeave}>
+          <Button variant="outline" size="sm" disabled={busy} onClick={onLeave}>
             {isOwner ? (team.members.length > 1 ? '退出并转让' : '解散队伍') : '退出队伍'}
           </Button>
         </div>
@@ -270,11 +298,15 @@ function RecruitCard({
   competition,
   today,
   onJoin,
+  busy,
+  feedback,
 }: {
   team: Team;
   competition: Competition | undefined;
   today: string;
   onJoin: () => void;
+  busy: boolean;
+  feedback?: Feedback;
 }) {
   const memberCount = team.memberCount ?? team.members.length;
   const full = memberCount >= team.maxSize;
@@ -288,11 +320,11 @@ function RecruitCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
-        <p className="text-sm text-muted-foreground">{team.intro}</p>
+        <p className="text-sm wrap-anywhere text-muted-foreground">{team.intro}</p>
         {owner ? (
           <div className="flex items-center gap-2">
             <Avatar member={owner} />
-            <span className="text-sm">
+            <span className="min-w-0 text-sm wrap-anywhere">
               {owner.nickname} 发起 · {owner.college} · {owner.grade}
             </span>
           </div>
@@ -306,10 +338,11 @@ function RecruitCard({
         </div>
         <div className="mt-auto">
           {full ? <p className="text-sm text-muted-foreground">已满员</p> : (
-            <Button size="sm" variant="outline" className="w-full" disabled={team.applicationStatus === 'pending'} data-action="join" onClick={onJoin}>
+            <Button size="sm" variant="outline" className="w-full" disabled={busy || team.applicationStatus === 'pending'} data-action="join" onClick={onJoin}>
               {team.applicationStatus === 'pending' ? '等待队长审核' : team.applicationStatus === 'rejected' ? '重新申请' : '申请加入'}
             </Button>
           )}
+          <ActionFeedback feedback={feedback} />
         </div>
       </CardContent>
     </Card>
@@ -317,86 +350,96 @@ function RecruitCard({
 }
 
 function CreateTeamDialog({
-  open,
-  onOpenChange,
-  competitions,
-  today,
-  defaultCompetitionId,
-  onCreate,
+  onClose, competitions, today, defaultCompetitionId, onCreate,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   competitions: Competition[];
   today: string;
   defaultCompetitionId: string | null;
-  onCreate: (input: CreateInput) => void;
+  onCreate: (input: CreateInput) => Promise<void>;
 }) {
+  const options = useMemo(() => {
+    const available: Competition[] = [];
+    const closed: Competition[] = [];
+    for (const item of competitions) (competitionStatus(item, today) === 'closed' ? closed : available).push(item);
+    return available.concat(closed);
+  }, [competitions, today]);
   const [name, setName] = useState('');
   const [competitionId, setCompetitionId] = useState('');
   const [maxSize, setMaxSize] = useState('3');
   const [roles, setRoles] = useState<Interest[]>([]);
   const [intro, setIntro] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  const initialCompetition = useRef('');
 
-  const options = useMemo(() => {
-    const open = competitions.filter((item) => competitionStatus(item, today) !== 'closed');
-    const closed = competitions.filter((item) => competitionStatus(item, today) === 'closed');
-    return [...open, ...closed];
-  }, [competitions, today]);
-
+  // 只在首次拿到比赛列表时填入默认值，后台刷新不重置正在编辑的内容。
   useEffect(() => {
-    if (!open) return;
-    setName('');
-    setMaxSize('3');
-    setRoles([]);
-    setIntro('');
-    setError(null);
-    setCompetitionId(defaultCompetitionId ?? options[0]?.id ?? '');
-  }, [open, defaultCompetitionId, options]);
+    if (initialCompetition.current || !options.length) return;
+    initialCompetition.current = options.find((item) => item.id === defaultCompetitionId)?.id ?? options[0].id;
+    setCompetitionId(initialCompetition.current);
+  }, [defaultCompetitionId, options]);
 
-  const toggleRole = (role: Interest) => {
-    setRoles((current) => (current.includes(role) ? current.filter((item) => item !== role) : [...current, role]));
-  };
+  function requestClose() {
+    if (saving) return;
+    if (name || intro || roles.length || maxSize !== '3' || competitionId !== initialCompetition.current) setDiscard(true);
+    else onClose();
+  }
 
-  const submit = () => {
+  function showError(message: string) {
+    setError(message);
+    requestAnimationFrame(() => {
+      errorRef.current?.focus({ preventScroll: true });
+      errorRef.current?.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  async function submit() {
+    if (saving) return;
     const trimmed = name.trim();
     const size = Number(maxSize);
-    if (trimmed.length < 2) {
-      setError('队名至少 2 个字符');
-      return;
+    if (trimmed.length < 2) return showError('队名至少 2 个字符');
+    if (!options.some((item) => item.id === competitionId)) return showError('请选择目标比赛');
+    if (!Number.isInteger(size) || size < 2 || size > 10) return showError('人数上限需为 2 到 10 的整数');
+    if (!roles.length) return showError('请至少选择一个招募角色');
+    setError('');
+    setSaving(true);
+    try {
+      await onCreate({ name: trimmed, competitionId, maxSize: size, neededRoles: roles, intro: intro.trim() || '暂无介绍' });
+    } catch (cause) {
+      showError(describeError(cause));
+    } finally {
+      setSaving(false);
     }
-    if (!competitionId) {
-      setError('请选择目标比赛');
-      return;
-    }
-    if (!Number.isInteger(size) || size < 2 || size > 10) {
-      setError('人数上限需为 2 到 10 的整数');
-      return;
-    }
-    if (roles.length === 0) {
-      setError('请至少选择一个招募角色');
-      return;
-    }
-    onCreate({ name: trimmed, competitionId, maxSize: size, neededRoles: roles, intro: intro.trim() || '暂无介绍' });
-  };
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+    <Dialog open onOpenChange={(open) => { if (!open) requestClose(); }}>
+      <DialogContent className="mobile-editor scroll-pb-28 sm:max-w-md" showCloseButton={!saving}
+        onOpenAutoFocus={(event) => {
+          if (window.matchMedia('(pointer: coarse)').matches) {
+            event.preventDefault();
+            titleRef.current?.focus();
+          }
+        }}>
         <DialogHeader>
-          <DialogTitle>创建队伍</DialogTitle>
+          <DialogTitle ref={titleRef} tabIndex={-1}>创建队伍</DialogTitle>
           <DialogDescription>选一个目标比赛，写清楚还在找什么角色</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+        <form id="create-team-form" className="min-w-0 space-y-4" noValidate aria-busy={saving}
+          onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <div className="space-y-1.5">
             <Label htmlFor="team-name">队名</Label>
-            <Input id="team-name" value={name} onChange={(event) => setName(event.target.value)} />
+            <Input id="team-name" required maxLength={50} disabled={saving} value={name} onChange={(event) => setName(event.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label>目标比赛</Label>
-            <Select value={competitionId} onValueChange={setCompetitionId}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="选一个比赛" />
+            <Label htmlFor="team-competition">目标比赛</Label>
+            <Select disabled={saving || !options.length} value={competitionId} onValueChange={setCompetitionId}>
+              <SelectTrigger id="team-competition" className="w-full">
+                <SelectValue placeholder={options.length ? '选一个比赛' : '暂无可选比赛'} />
               </SelectTrigger>
               <SelectContent position="popper">
                 {options.map((item) => (
@@ -408,31 +451,38 @@ function CreateTeamDialog({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="team-size">人数上限</Label>
-            <Input id="team-size" type="number" min={2} max={10} value={maxSize} onChange={(event) => setMaxSize(event.target.value)} />
+            <Label htmlFor="team-size">人数上限（2–10 人）</Label>
+            <Input id="team-size" type="number" inputMode="numeric" required min={2} max={10} disabled={saving} value={maxSize} onChange={(event) => setMaxSize(event.target.value)} />
           </div>
-          <div className="space-y-1.5">
-            <Label>还在找的角色</Label>
+          <fieldset className="min-w-0 space-y-2" disabled={saving}>
+            <legend className="text-sm font-medium">还在找的角色（已选 {roles.length} / 8）</legend>
             <div className="flex flex-wrap gap-2">
-              {INTERESTS.map((role) => (
-                <Button key={role} type="button" size="sm" variant={roles.includes(role) ? 'default' : 'outline'} onClick={() => toggleRole(role)}>
-                  {role}
-                </Button>
-              ))}
+              {INTERESTS.map((role) => {
+                const selected = roles.includes(role);
+                return (
+                  <Button key={role} type="button" size="sm" variant={selected ? 'default' : 'outline'}
+                    aria-pressed={selected} disabled={!selected && roles.length >= 8}
+                    onClick={() => setRoles(selected ? roles.filter((item) => item !== role) : [...roles, role])}>
+                    {role}
+                  </Button>
+                );
+              })}
             </div>
-          </div>
+          </fieldset>
           <div className="space-y-1.5">
-            <Label htmlFor="team-intro">一句话介绍</Label>
-            <Textarea id="team-intro" rows={2} value={intro} onChange={(event) => setIntro(event.target.value)} />
+            <Label htmlFor="team-intro">一句话介绍（选填）</Label>
+            <Textarea id="team-intro" className="scroll-mb-24" rows={2} maxLength={500} disabled={saving} value={intro} onChange={(event) => setIntro(event.target.value)} />
           </div>
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            取消
+          {error ? <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm wrap-anywhere text-destructive-ink">{error}</p> : null}
+        </form>
+        <DialogFooter className="mobile-form-footer flex-row max-sm:[&>button]:flex-1">
+          <Button type="button" variant="outline" disabled={saving} onClick={requestClose}>取消</Button>
+          <Button type="submit" form="create-team-form" disabled={saving || !options.length}>
+            {saving ? '正在创建…' : '创建'}
           </Button>
-          <Button onClick={submit}>创建</Button>
         </DialogFooter>
+        <ConfirmDialog open={discard} title="放弃创建队伍？" description="已填写的队伍信息不会保存。"
+          confirmLabel="放弃创建" onCancel={() => setDiscard(false)} onConfirm={onClose} />
       </DialogContent>
     </Dialog>
   );
@@ -449,7 +499,9 @@ export function TeamsPage() {
   const [leaving, setLeaving] = useState<Team | null>(null);
   const [joinCode, setJoinCode] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
-  const [failure, setFailure] = useState('');
+  const [feedback, setFeedback] = useState<Feedback>();
+  const busy = feedback?.status === 'pending';
+  const feedbackFor = (target: string) => feedback?.target === target ? feedback : undefined;
   const lock = useRef(false);
 
   const teams = list.data?.items ?? [];
@@ -459,40 +511,47 @@ export function TeamsPage() {
   const filterCompetition = filterId ? byId.get(filterId) : undefined;
   const meID = account?.id ?? '';
 
-  async function mutate<T>(path: string, options: Parameters<typeof api>[1]): Promise<T | undefined> {
-    if (lock.current) return undefined;
+  async function mutate(target: string, path: string, options: Parameters<typeof api>[1], success = '已保存') {
+    if (lock.current) return false;
     lock.current = true;
-    setFailure('');
     setNotice(null);
+    setFeedback({ target, path, status: 'pending', message: '正在提交…' });
     try {
-      const value = await api<T>(path, options);
+      // 大部分队伍操作成功时返回 204，不能用响应内容判断是否成功。
+      await api(path, options);
       list.reload();
-      return value;
-    } catch (cause) { setFailure(describeError(cause)); throw cause; }
-    finally { lock.current = false; }
+      setFeedback({ target, path, status: 'success', message: success });
+      return true;
+    } catch (cause) {
+      setFeedback({ target, path, status: 'error', message: describeError(cause) });
+      return false;
+    } finally {
+      lock.current = false;
+    }
   }
 
-  const join = (id: string) => {
-    void mutate(`/teams/${encodeURIComponent(id.trim().toUpperCase())}/applications`, { method: 'POST' })
-      .then(() => setNotice('已提交申请，等待队长审核。'), () => undefined);
-  };
+  function join(id: string, target: string) {
+    const code = id.trim().toUpperCase();
+    return mutate(target, `/teams/${encodeURIComponent(code)}/applications`, { method: 'POST' }, '已提交申请，等待队长审核。');
+  }
 
-  const leave = (team: Team) => {
-    void mutate(`/teams/${encodeURIComponent(team.id)}/membership`, { method: 'DELETE' })
-      .then(() => { setLeaving(null); setNotice('已退出队伍'); }, () => setLeaving(null));
-  };
+  async function leave(team: Team) {
+    if (await mutate('leave', `/teams/${encodeURIComponent(team.id)}/membership`, { method: 'DELETE' })) {
+      setLeaving(null);
+      setNotice('已退出队伍');
+    }
+  }
 
-  const create = (input: CreateInput) => {
-    void mutate<{ id: string }>('/teams', { method: 'POST', body: input })
-      .then((result) => {
-        if (!result) return;
-        setCreateOpen(false);
-        setNotice(`已创建「${input.name}」，邀请码 ${result.id}`);
-      }, () => setCreateOpen(false));
-  };
+  async function create(input: CreateInput) {
+    const result = await api<{ id: string }>('/teams', { method: 'POST', body: input });
+    list.reload();
+    setFeedback(undefined);
+    setCreateOpen(false);
+    setNotice(`已创建「${input.name}」，邀请码 ${result.id}`);
+  }
 
   function changeTeam(id: string, path: string, options: Parameters<typeof api>[1]) {
-    void mutate(`/teams/${encodeURIComponent(id)}${path}`, options).catch(() => undefined);
+    return mutate(id, `/teams/${encodeURIComponent(id)}${path}`, options);
   }
 
   const leavingIsOwner = leaving?.ownerId === meID;
@@ -505,8 +564,8 @@ export function TeamsPage() {
         </h1>
         <SubNav group="competitions" />
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={list.reload}>刷新</Button>
-          <Button data-action="create-team" onClick={() => setCreateOpen(true)}>
+          <Button variant="outline" disabled={busy || list.loading} onClick={list.reload}>刷新</Button>
+          <Button data-action="create-team" disabled={busy} onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
             创建队伍
           </Button>
@@ -514,7 +573,7 @@ export function TeamsPage() {
       </header>
 
       {list.loading ? <p role="status" className="text-sm">正在读取队伍…</p> : null}
-      {failure || list.error ? <p role="alert" className="text-sm">{failure || list.error}</p> : null}
+      {list.error ? <p role="alert" className="text-sm text-destructive-ink">{list.error}</p> : null}
       {error ? <StateBanner kind="warning" title="竞赛数据加载失败" description="队伍照常显示，比赛名称和备战时间线暂缺" /> : null}
       {notice ? (
         <p className="text-sm text-muted-foreground" role="status">
@@ -535,6 +594,8 @@ export function TeamsPage() {
                   competition={byId.get(team.competitionId)}
                   today={today}
                   meId={meID}
+                  busy={busy || list.stale}
+                  feedback={feedbackFor(team.id)}
                   onToggleNode={(nodeId) => changeTeam(team.id, `/nodes/${encodeURIComponent(nodeId)}`, {
                     method: 'PUT', body: { done: !team.checked[nodeId] },
                   })}
@@ -557,20 +618,24 @@ export function TeamsPage() {
       <section className="space-y-3" data-reveal>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">招募中</h2>
-          <form
-            className="flex min-w-0 items-center gap-2"
-            onSubmit={(event) => {
+          <form className="min-w-0 space-y-2 max-sm:w-full" aria-busy={feedbackFor('invite')?.status === 'pending'}
+            onSubmit={async (event) => {
               event.preventDefault();
-              if (joinCode.trim()) join(joinCode);
-              setJoinCode('');
-            }}
-          >
-            <Label className="sr-only" htmlFor="join-code">队伍邀请码</Label>
-            <Input id="join-code" className="min-w-0 max-w-36" value={joinCode} placeholder="邀请码" onChange={(event) => setJoinCode(event.target.value)} />
-            <Button type="submit" variant="outline">
-              <UserPlus className="size-3.5" />
-              申请加入
-            </Button>
+              if (!joinCode.trim() || busy) return;
+              if (await join(joinCode, 'invite')) setJoinCode('');
+            }}>
+            <div className="flex min-w-0 items-center gap-2">
+              <Label className="sr-only" htmlFor="join-code">队伍邀请码</Label>
+              <Input id="join-code" className="min-w-0 flex-1 sm:w-36 sm:flex-none" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+                disabled={busy} value={joinCode} placeholder="邀请码" onChange={(event) => {
+                  setJoinCode(event.target.value);
+                  if (feedbackFor('invite')) setFeedback(undefined);
+                }} />
+              <Button type="submit" variant="outline" disabled={busy || !joinCode.trim()}>
+                <UserPlus className="size-3.5" />申请加入
+              </Button>
+            </div>
+            <ActionFeedback feedback={feedbackFor('invite')} />
           </form>
         </div>
         {filterId ? (
@@ -586,7 +651,7 @@ export function TeamsPage() {
             title="没有符合条件的队伍"
             description={filterId ? '这个比赛还没有队伍' : '现在没有招募中的队伍'}
             action={
-              <Button size="sm" onClick={() => setCreateOpen(true)}>
+              <Button size="sm" disabled={busy} onClick={() => setCreateOpen(true)}>
                 创建队伍
               </Button>
             }
@@ -595,26 +660,26 @@ export function TeamsPage() {
           <div className="card-grid">
             {recruiting.map((team, index) => (
               <Reveal key={team.id} delay={Math.min(index, 5) * 0.03} className="h-full">
-                <RecruitCard team={team} competition={byId.get(team.competitionId)} today={today} onJoin={() => join(team.id)} />
+                <RecruitCard team={team} competition={byId.get(team.competitionId)} today={today}
+                  busy={busy || list.stale} feedback={feedbackFor(team.id)} onJoin={() => join(team.id, team.id)} />
               </Reveal>
             ))}
           </div>
         )}
       </section>
 
-      <CreateTeamDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
+      {createOpen ? <CreateTeamDialog
+        onClose={() => setCreateOpen(false)}
         competitions={competitions}
         today={today}
         defaultCompetitionId={filterId}
         onCreate={create}
-      />
+      /> : null}
 
       <Dialog
         open={leaving !== null}
         onOpenChange={(open) => {
-          if (!open) setLeaving(null);
+          if (!open && !busy) { setLeaving(null); setFeedback(undefined); }
         }}
       >
         <DialogContent>
@@ -628,14 +693,16 @@ export function TeamsPage() {
                   : '退出后你不再能看到这支队伍的共享时间线和任务。'}
             </DialogDescription>
           </DialogHeader>
+          <ActionFeedback feedback={feedbackFor('leave')} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setLeaving(null)}>
+            <Button variant="outline" disabled={busy} onClick={() => { setLeaving(null); setFeedback(undefined); }}>
               取消
             </Button>
             <Button
               variant="destructive"
+              disabled={busy}
               onClick={() => {
-                if (leaving) leave(leaving);
+                if (leaving) void leave(leaving);
               }}
             >
               {leavingSole ? '解散队伍' : leavingIsOwner ? '退出并转让' : '退出队伍'}

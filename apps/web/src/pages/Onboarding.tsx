@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { describeError } from '@/app/api';
 import { useApp, useProfile } from '@/app/store';
+import { useReturnPath } from '@/app/return-path';
 import { BrandPanel } from '@/components/BrandPanel';
 import { Logo } from '@/components/Logo';
 import { SiteCanvas } from '@/components/SiteCanvas';
@@ -12,6 +13,7 @@ export function OnboardingPage() {
   const { record, busy, saveProfile } = useProfile();
   const { logout } = useApp();
   const navigate = useNavigate();
+  const returnTo = useReturnPath();
   const [draft, setDraft] = useState(() => profileDraft(record));
   const [error, setError] = useState<string | null>(null);
 
@@ -41,17 +43,18 @@ export function OnboardingPage() {
             setError(null);
             try {
               await saveProfile(toProfile(draft));
-              navigate('/app', { replace: true });
+              navigate(returnTo, { replace: true });
             } catch (cause) {
               setError(describeError(cause));
             }
           }}>
-            <ProfileFields value={draft} onChange={setDraft} />
+            <ProfileFields essentialsOnly value={draft} onChange={setDraft} />
+            <p className="mt-4 text-sm text-ink-2">兴趣和备赛偏好可稍后在个人设置中补充。</p>
             {error ? <p role="alert" className="mt-4 text-sm text-destructive-ink">{error}</p> : null}
             <Button type="submit" disabled={busy || !profileDraftComplete(draft)} className="mt-5 h-10 w-full">
-              {busy ? '保存中…' : '进入工作区'}
+              {busy ? '保存中…' : returnTo.startsWith('/app/competitions?') ? '保存并返回赛事' : '进入工作区'}
             </Button>
-            <Button type="button" variant="ghost" className="mt-2 w-full" onClick={() => { logout(); navigate('/auth', { replace: true }); }}>
+            <Button type="button" variant="ghost" className="mt-2 w-full" onClick={async () => { await logout(); navigate('/auth', { replace: true, state: { returnTo } }); }}>
               换个账号
             </Button>
           </form>

@@ -1,5 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { useEffect, type ReactNode } from 'react';
 import { AcademicCatalogProvider } from '@/app/academic-data';
 import { AppProvider, DataProvider, useApp } from '@/app/store';
 import { AppShell } from '@/components/AppShell';
@@ -22,6 +22,7 @@ import { ChatPage } from '@/pages/ChatPage';
 import { OnboardingPage } from '@/pages/Onboarding';
 
 function RequireAuth({ children }: { children: ReactNode }) {
+  const { pathname, search } = useLocation();
   const { account, sessionStatus, sessionError, restoreSession, logout } = useApp();
   // 之前是一行左上角文字，弱网下像坏页；现在居中并给骨架。
   if (sessionStatus === 'loading') {
@@ -43,13 +44,14 @@ function RequireAuth({ children }: { children: ReactNode }) {
       </main>
     );
   }
-  return account ? children : <Navigate to="/auth" replace />;
+  return account ? children : <Navigate to="/auth" state={{ returnTo: pathname + search }} replace />;
 }
 
 /** 没填画像就不算注册完成：先进 /onboarding，点「进入工作区」后才放行。 */
 function RequireProfile({ children }: { children: ReactNode }) {
   const { profileRecord } = useApp();
-  return profileRecord ? children : <Navigate to="/onboarding" replace />;
+  const { pathname, search } = useLocation();
+  return profileRecord ? children : <Navigate to="/onboarding" state={{ returnTo: pathname + search }} replace />;
 }
 
 function PublicLayout({ children }: { children: ReactNode }) {
@@ -62,6 +64,31 @@ function PublicLayout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    const resize = () => {
+      const keyboard = viewport.scale === 1 && window.innerHeight - viewport.height > 100;
+      root.classList.toggle('mobile-keyboard', keyboard);
+      if (keyboard) {
+        root.style.setProperty('--visible-height', `${viewport.height}px`);
+        root.style.setProperty('--visible-top', `${viewport.offsetTop}px`);
+        root.style.setProperty('--keyboard-inset', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+      } else {
+        root.style.removeProperty('--visible-height');
+        root.style.removeProperty('--visible-top');
+        root.style.removeProperty('--keyboard-inset');
+      }
+    };
+    resize();
+    viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', resize);
+    return () => {
+      viewport.removeEventListener('resize', resize);
+      viewport.removeEventListener('scroll', resize);
+    };
+  }, []);
   return (
     <AppProvider>
       <AcademicCatalogProvider>

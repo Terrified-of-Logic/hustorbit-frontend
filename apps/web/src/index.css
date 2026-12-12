@@ -401,17 +401,54 @@ input[type='checkbox']:focus-visible {
   outline-offset: 2px;
 }
 
-@media (pointer: coarse), (max-width: 640px) {
-  :is(.control-button, [data-slot='input'], [data-slot='select-trigger'], [data-slot='tabs-trigger'], .control-option) {
+@media (pointer: coarse), (width < 64rem) {
+  :root { --control-row: 44px; }
+  :is(.control-button, [data-slot='input'], [data-slot='select-trigger'], [data-slot='tabs-trigger'], .control-option, label:has(input[type=checkbox])) {
     min-height: var(--control-row);
   }
   .control-button[data-size^='icon'] {
     min-width: var(--control-row);
   }
-  [data-slot='slider-thumb'] {
-    width: 20px;
-    height: 20px;
+  [data-slot='slider-thumb'] { width: 20px; height: 20px; }
+  [data-slot='slider'] { min-height: 44px; touch-action: pan-y; }
+  .control-button:not([data-size^='icon']) {
+    height: auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-block: 6px;
   }
+  .control-button[data-size='lg'], .mobile-form-footer button[type='submit'] { min-height: 48px; }
+  .dashboard-panel-header a { min-height: 44px; }
+  [data-slot='switch']::after { inset: 50% auto auto 50%; width: 44px; height: 44px; translate: -50% -50%; }
+  .flex:has(> [data-slot='switch']) { min-height: 44px; }
+  [data-slot='sheet-content'] > [data-slot='sheet-close'] { z-index: 20; }
+  .mobile-keyboard #simulation .sticky { position: static; }
+  [data-slot='select-trigger'] { min-width: 0; max-width: 100%; }
+  [data-slot='select-value'] { overflow-wrap: anywhere; white-space: normal; }
+}
+
+.score-control { container-type: inline-size; }
+.score-control-fields { display: grid; gap: 4px; align-items: center; }
+.score-control input[type=number] { appearance: textfield; }
+.score-control input::-webkit-inner-spin-button { appearance: none; }
+.score-range {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  background: linear-gradient(to right, var(--ink) var(--score-pct), var(--line) var(--score-pct)) center / 100% 4px no-repeat;
+}
+.score-range::-webkit-slider-thumb {
+  appearance: none; width: 20px; height: 20px; border: 2px solid var(--ink); background: var(--card);
+}
+.score-range::-moz-range-thumb {
+  width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 0; background: var(--card);
+}
+@container (min-width: 298px) {
+  .score-control-fields { grid-template-columns: 1fr auto; gap: 16px; }
 }
 
 .h2 {
@@ -424,8 +461,8 @@ input[type='checkbox']:focus-visible {
 
 @media (max-width: 640px) {
   .h2 {
-    font-size: 30px;
-    line-height: 36px;
+    font-size: 1.625rem;
+    line-height: 1.3;
   }
 }
 
@@ -493,6 +530,62 @@ input[type='checkbox']:focus-visible {
   input:not([type='checkbox'], [type='radio']), textarea, select { font-size: 16px; }
   .workspace-main { padding-bottom: calc(80px + var(--mobile-nav-inset)); }
   .site-mobile-nav .site-nav-link[aria-current='page'] { box-shadow: inset 0 2px var(--nav-accent); }
+  .site-mobile-nav .site-nav-link { min-height: 56px; }
+  .site-main, [data-slot='card-content'], [data-slot='card-title'] { overflow-wrap: anywhere; }
+  .site-main .meta-zh { font-size: .8125rem; line-height: 1.5; }
+  .site-main :is(input, textarea, select) { scroll-margin-block: 12px; }
+  .mobile-keyboard .site-mobile-nav { display: none; }
+  [data-slot='sheet-content']:is([data-side='right'], [data-side='left']) {
+    top: var(--visible-top, 0px);
+    bottom: auto;
+    height: var(--visible-height, 100dvh);
+    max-height: none;
+    padding-bottom: var(--mobile-nav-inset);
+  }
+  [data-slot='sheet-content'][data-side='bottom'] {
+    bottom: var(--keyboard-inset, 0px);
+    max-height: calc(var(--visible-height, 100dvh) - 12px);
+    padding-bottom: max(12px, var(--mobile-nav-inset));
+  }
+  [data-slot='dialog-content'] {
+    top: calc(var(--visible-top, 0px) + var(--visible-height, 100dvh) / 2);
+    max-height: calc(var(--visible-height, 100dvh) - 24px);
+  }
+  [data-slot='sheet-content'] .overflow-y-auto, .mobile-editor {
+    overscroll-behavior: contain;
+    scroll-padding-block: 12px calc(84px + var(--mobile-nav-inset));
+  }
+  .mobile-form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding-block: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (width < 40rem) {
+  .mobile-editor[data-slot='dialog-content'] {
+    top: var(--visible-top, 0px);
+    height: var(--visible-height, 100dvh);
+    max-height: none;
+    inset-inline: 0;
+    translate: none;
+    max-width: none;
+    align-content: start;
+    border: 0;
+    padding-bottom: max(16px, var(--mobile-nav-inset));
+  }
+  .site-main [data-slot='card'] { --card-spacing: 16px; }
+  .site-main .dashboard-panel-header { padding-block: 6px; }
+  .site-main .dashboard-panel-header h2 { line-height: 1.4; }
+  .site-main [data-slot='card-title'] { font-size: 1.0625rem; line-height: 1.4; }
+  .site-main .subnav { max-width: 100%; overflow-x: auto; white-space: nowrap; }
+  .site-main .subnav-item { margin-bottom: 0; }
+  .site-main .competition-grid, .site-main .card-grid { row-gap: 16px; }
+  .site-main .dashboard-row { min-height: 52px; }
 }
 
 .site-canvas {
@@ -968,6 +1061,12 @@ html.landing-scroll::-webkit-scrollbar {
   gap: 8px;
 }
 
+/* 隐藏的评分环仍会命中 CardHeader 的 :has(card-action)，不能给它留第二列。 */
+@media (width < 48rem) {
+  .competition-grid [data-slot='card-header'] { display: flex; flex-direction: column; align-items: stretch; }
+  .competition-grid [data-slot='card-description'] { min-width: 0; }
+}
+
 /* ---- 顶带问候与上下文 ---- */
 .dashboard-hero h1 {
   font-size: clamp(30px, 3.8vw, 56px);
@@ -1344,9 +1443,9 @@ html.chat-locked body {
   .chat-locked .site-canvas {
     display: flex;
     flex-direction: column;
-    height: var(--chat-visible-height, 100dvh);
+    height: var(--visible-height, 100dvh);
     min-height: 0;
-    top: var(--chat-visible-top, 0);
+    top: var(--visible-top, 0);
   }
 
   .chat-locked .site-mobile-nav { position: static; flex: none; }
@@ -1369,16 +1468,15 @@ html.chat-locked body {
 
 /* 软键盘打开时给记录和发送栏让出空间。 */
 @media (width < 64rem) {
-  .chat-keyboard .site-mobile-nav,
-  .chat-keyboard .site-canvas > header { display: none; }
-  .chat-keyboard .chat-panel-page { container-type: size; }
+  .mobile-keyboard.chat-locked .site-canvas > header { display: none; }
+  .mobile-keyboard .chat-panel-page { container-type: size; }
   @container (height < 220px) {
     .chat-panel-page .dashboard-panel-header, .chat-disclaimer { display: none; }
     .chat-panel-page .chat-panel-content { overflow-y: auto; }
   }
-  .chat-keyboard .chat-composer-page textarea {
+  .mobile-keyboard .chat-composer-page textarea {
     min-height: 36px;
-    max-height: min(144px, calc(var(--chat-visible-height) * 0.22));
+    max-height: min(144px, calc(var(--visible-height) * 0.22));
   }
 }
 
@@ -1512,6 +1610,14 @@ html.chat-locked body {
   .dashboard-hero-context { margin-top: 16px; gap: 4px 12px; }
   .dashboard-hero-context > span { white-space: normal; overflow-wrap: anywhere; }
   .dashboard-top, .dashboard-columns { gap: 16px; }
+}
+
+@media (width < 860px) {
+  .dashboard-hero { min-height: 88px; gap: 6px; padding: 14px 16px; }
+  .dashboard-hero h1 { font-size: 1.375rem; line-height: 1.3; }
+  .dashboard-hero-context, .dashboard-top, .dashboard-columns .dashboard-column:first-child { display: none; }
+  .dashboard-hero-art { opacity: .45; }
+  .dashboard-column { gap: 16px; }
 }
 
 .dashboard-row { overflow-wrap: anywhere; }

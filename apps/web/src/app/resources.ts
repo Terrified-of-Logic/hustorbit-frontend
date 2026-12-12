@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeError, type ApiRequest } from './api';
 
 type State<T> = { key: string; data?: T; error?: string };
@@ -17,7 +17,7 @@ const CACHE_TTL = 60_000;
 const EVICT_COUNT = 20;
 
 function cacheKey(path: string, scope: string | null) {
-  return JSON.stringify([path.split('?')[0], scope]);
+  return JSON.stringify([path, scope]);
 }
 
 function readCache<T>(path: string, scope: string | null): { data: T; fresh: boolean } | undefined {
@@ -65,6 +65,14 @@ export function useResource<T>(fetch: ApiRequest, path: string | null, scope: st
   const reload = useCallback(() => setRevision((current) => current + 1), []);
   // 手动 reload() 过的组件不再走 TTL 跳过：换 path 时照旧重新请求，和没有 TTL 之前一致。
   const refresh = revision > 0;
+  const pending = useRef<AbortController | null>(null);
+  // A successful write returns the authoritative record. Don't let an older GET overwrite it.
+  const update = useCallback((data: T) => {
+    if (!path) return;
+    pending.current?.abort();
+    writeCache(path, scope, data);
+    setState({ key, data });
+  }, [key, path, scope]);
 
   useEffect(() => {
     if (path === null) return;
@@ -75,13 +83,16 @@ export function useResource<T>(fetch: ApiRequest, path: string | null, scope: st
       return;
     }
     const controller = new AbortController();
+    pending.current = controller;
     void fetch<T>(path, { signal: controller.signal }).then(
       (data) => {
         if (controller.signal.aborted) return;
         setState({ key, data });
         writeCache(path, scope, data);
       },
-      (error: unknown) => { if (!controller.signal.aborted) setState({ key, error: describeError(error) }); },
+      (error: unknown) => {
+        if (!controller.signal.aborted) setState({ key, error: describeError(error), data: cached?.data });
+      },
     );
     return () => controller.abort();
   }, [fetch, path, scope, key, refresh]);
@@ -90,5 +101,5 @@ export function useResource<T>(fetch: ApiRequest, path: string | null, scope: st
   // 之前 path 一变 data 就变 undefined，列表连同分页条一起消失，鼠标下的「下一页」凭空不见；
   // 现在换页期间保留旧数据，只用 stale 标记。
   const stale = !current && state?.key !== undefined && state.data !== undefined && sameResource(state.key, key) ? state.data : undefined;
-  return { data: current?.data ?? stale, stale: stale !== undefined, error: current?.error, loading: path !== null && !current, reload };
+  return { data: current?.data ?? stale, stale: stale !== undefined, error: current?.error, loading: path !== null && !current, reload, update };
 }

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
+import { ScoreControl } from '@/components/ScoreControl';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PersonalData } from './PersonalData';
 
@@ -159,10 +159,7 @@ export function AccountPage() {
           </SectionCard></div>
           <SectionCard className="lg:col-start-1 lg:row-start-2" title="目标加权">
             <div className="space-y-3">
-              <div className="flex items-center gap-4">
-                <Slider aria-label="目标加权" className="flex-1" min={60} max={100} step={0.5} value={[targetDraft ?? target]} onValueChange={([value]) => setTargetDraft(value)} />
-                <span className="w-14 text-right text-[16px] leading-[24px] font-semibold tabular">{(targetDraft ?? target).toFixed(1)}</span>
-              </div>
+              <ScoreControl label="目标加权" min={60} max={100} step={0.5} value={targetDraft ?? target} onChange={setTargetDraft} />
               {targetDraft !== null ? <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => { setTargetDraft(null); setTargetError(null); }}>取消</Button>
                 <Button size="sm" disabled={busy} onClick={async () => {
