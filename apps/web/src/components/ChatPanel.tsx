@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from 'cn';
 import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
@@ -20,7 +20,7 @@ function isWebLink(value: string) {
   try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }
 
-export function ChatPanel({ modal = false, onExpand, page = false, className }: { modal?: boolean; onExpand?: (trigger: HTMLButtonElement) => void; page?: boolean; className?: string }) {
+export function ChatPanel({ modal = false, onExpand, page = false, pageActions, className }: { modal?: boolean; onExpand?: (trigger: HTMLButtonElement) => void; page?: boolean; pageActions?: ReactNode; className?: string }) {
   const { items } = useCandidates();
   const { consent, personalization, profileRecord } = useApp();
   const incompleteProfile = !profileRecord || !profileRecord.interests.length || profileRecord.weeklyHours == null
@@ -61,12 +61,13 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
 
   return (
     <section aria-labelledby={headingID} data-accent="star" className={cn('dashboard-panel chat-panel', modal && 'chat-panel-full', className)}>
-      <header className={cn('dashboard-panel-header', page && 'hidden')}>
+      <header className="dashboard-panel-header">
         <h2 id={headingID} className="flex min-w-0 items-center gap-2 text-base font-semibold">
           <Sparkles aria-hidden className="size-4 shrink-0" style={{ color: 'var(--warning-ink)' }} />星伴
         </h2>
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          {messages.length ? <Button variant="ghost" size="icon-sm" aria-label="清除对话" title="清除对话"
+          {pageActions}
+          {!page && messages.length ? <Button variant="ghost" size="icon-sm" aria-label="清除对话" title="清除对话"
             disabled={!canSend} onClick={() => void clear()}><Trash2 /></Button> : null}
           {modal ? <DialogClose asChild>
             <Button type="button" variant="ghost" size="sm" className="text-sm">关闭 <X aria-hidden /></Button>

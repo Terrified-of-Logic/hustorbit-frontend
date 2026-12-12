@@ -171,14 +171,14 @@ export function CompetitionsPage() {
       </header>
       <div className="space-y-3 border border-line bg-card p-3 sm:p-4">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-start">
-          <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2 xl:flex">
-            <div className="relative min-w-0 sm:col-span-2 xl:min-w-40 xl:flex-1">
+          <div className="grid min-w-0 flex-1 gap-2 min-[360px]:grid-cols-2 xl:flex">
+            <div className="relative min-w-0 min-[360px]:col-span-2 xl:min-w-40 xl:flex-1">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-2" />
               <Input aria-label="搜索比赛" placeholder="搜索比赛、主办方或方向" className="competition-search" value={query} onChange={(event) => setQuery(event.target.value)} />
             </div>
             {account ? <FieldSelect className="xl:w-auto xl:min-w-36" label="赛事范围" value={view} onChange={setView}
               options={[{ value: 'recognized', label: '本专业加分相关' }, { value: 'all', label: '全部比赛' }]} /> : null}
-            <FieldSelect className="xl:w-auto xl:min-w-36" label="按学年筛选" value={selectedYear} onChange={setYear}
+            <FieldSelect className={account ? 'xl:w-auto xl:min-w-36' : 'min-[360px]:col-span-2 xl:w-auto xl:min-w-36'} label="按学年筛选" value={selectedYear} onChange={setYear}
               options={yearOptions} />
             <FieldSelect className="xl:w-auto xl:min-w-28" label="按组队方式筛选" value={team} onChange={setTeam}
               options={[{ value: '', label: '全部组队' }, { value: 'solo', label: '个人' }, { value: 'team', label: '组队' }]} />

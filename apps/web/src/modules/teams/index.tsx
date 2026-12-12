@@ -229,7 +229,7 @@ function MyTeamCard({
               <SelectTrigger className="min-w-32 flex-1 sm:flex-none">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper">
                 <SelectItem value="none">未认领</SelectItem>
                 {team.members.map((member) => (
                   <SelectItem key={member.id} value={member.id}>
@@ -398,7 +398,7 @@ function CreateTeamDialog({
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="选一个比赛" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper">
                 {options.map((item) => (
                   <SelectItem key={item.id} value={item.id}>
                     {item.name}（{STATUS_LABEL[competitionStatus(item, today)]}）

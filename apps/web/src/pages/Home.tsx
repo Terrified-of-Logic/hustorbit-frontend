@@ -117,7 +117,7 @@ export function HomePage() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5 sm:space-y-10">
       <DashboardHero
         eyebrow={<>
           <span>{workday.format(new Date())}</span>

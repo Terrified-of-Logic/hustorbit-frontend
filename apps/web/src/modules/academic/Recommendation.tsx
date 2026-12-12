@@ -67,8 +67,8 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
       onChange={(event) => setQuery(event.target.value)} /> : null}
     {rules.length ? <>
       {visible.length ? <ul aria-label="奖励加分条目" className="max-h-[min(62dvh,44rem)] divide-y overflow-y-auto pr-2">
-        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-5 py-5">
-          <span className="text-[24px] leading-8 font-medium tabular text-ink">{rule.code}</span>
+        {visible.map((rule) => <li key={rule.code} className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-2 py-3 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-x-5 sm:py-5">
+          <span className="wrap-anywhere text-base leading-6 font-medium tabular text-ink sm:text-[24px] sm:leading-8">{rule.code}</span>
           <div><h3 className="text-base font-medium">{rule.name}</h3><RuleSummary text={rule.summary} /></div>
         </li>)}
       </ul> : <p role="status">未找到符合条件的加分项目。</p>}
@@ -79,7 +79,7 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
 export function RecommendationPage() {
   const { api, account } = useApp();
   const { record } = useProfile();
-  const [year, setYear] = useState('');
+  const [year, setYear] = useState<string>();
   const [selected, setSelected] = useState('');
   const cohort = record ? selected || String(record.targetCohort) : '';
   const scope = JSON.stringify([account?.id, record?.college, record?.major, cohort]);
@@ -96,9 +96,9 @@ export function RecommendationPage() {
       <SubNav group="academic" />
     </header>
     <section className="border border-line bg-card px-4 py-4">
-      <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); setSelected(year || cohort); }}>
-        <Label className="flex flex-col items-start gap-1.5">查询届别
-          <Input className="w-36" type="number" min={1900} max={9999} required value={year || cohort}
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); setSelected(year ?? cohort); }}>
+        <Label className="flex min-w-0 flex-col items-start gap-1.5 max-sm:flex-1">查询届别
+          <Input className="sm:w-36" type="number" inputMode="numeric" min={1900} max={9999} required value={year ?? cohort}
             onChange={(event) => setYear(event.target.value)} />
         </Label>
         <Button>查询规则</Button>

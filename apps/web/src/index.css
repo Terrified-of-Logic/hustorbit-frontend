@@ -272,7 +272,7 @@
     column-gap: 28px;
   }
 
-  .workspace-split { align-items: start; }
+  .workspace-split { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
   .competition-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
   .competition-grid > :only-child { max-width: 42rem; }
@@ -482,7 +482,9 @@ input[type='checkbox']:focus-visible {
 }
 
 @media (width < 64rem) {
+  html:has(.workspace-main) { scroll-padding-block: 76px calc(68px + var(--mobile-nav-inset)); }
   .site-mobile-nav { padding-bottom: var(--mobile-nav-inset); }
+  input:not([type='checkbox'], [type='radio']), textarea, select { font-size: 16px; }
   .workspace-main { padding-bottom: calc(80px + var(--mobile-nav-inset)); }
   .site-mobile-nav .site-nav-link[aria-current='page'] { box-shadow: inset 0 2px var(--nav-accent); }
 }
@@ -1098,6 +1100,7 @@ html.chat-locked body {
 
 .chat-sidebar-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin-top: 22px;
 }
@@ -1151,6 +1154,7 @@ html.chat-locked body {
 }
 
 .chat-sidebar-footer {
+  flex: none;
   min-width: 0;
   overflow: hidden;
 }
@@ -1309,24 +1313,60 @@ html.chat-locked body {
 }
 
 
-@media (max-width: 760px) {
-  .chat-bleed {
-    height: calc(100dvh - 64px - var(--mobile-nav-inset));
-    max-height: calc(100dvh - 64px - var(--mobile-nav-inset));
-    padding-inline: 12px;
-  }
+/* 侧栏与底栏在同一断点切换，聊天区只占据两栏之间的空间。 */
+.chat-sidebar.chat-history-list {
+  display: flex;
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  padding-bottom: max(12px, var(--mobile-nav-inset));
+}
 
-  .chat-main {
-    padding-left: 0;
-    padding-top: 12px;
-  }
+.chat-history-list .chat-sidebar-more {
+  opacity: 1;
+  width: 40px;
+  height: 40px;
+}
 
-  .chat-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .chat-panel-page {
+@media (width < 64rem) {
+  .chat-locked .site-canvas {
+    display: flex;
+    flex-direction: column;
+    height: var(--chat-visible-height, 100dvh);
     min-height: 0;
+    top: var(--chat-visible-top, 0);
+  }
+
+  .chat-locked .site-mobile-nav { position: static; flex: none; }
+  .chat-bleed { flex: 1; min-height: 0; height: auto; max-height: none; padding: 8px; }
+  .chat-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .chat-panel-page .dashboard-panel-header { padding: 6px 12px; }
+  .chat-panel-page .chat-panel-content { padding: 8px 12px; gap: 4px; }
+  .chat-transcript { scrollbar-gutter: auto; }
+  .chat-composer-page, .chat-composer-page.is-editing { padding: 8px; gap: 4px; }
+  .chat-composer-actions, .chat-composer-actions > div { gap: 4px; }
+  .chat-composer-actions > div:first-child .chat-round { padding-inline: 6px; }
+  .chat-composer-actions > div:last-child { flex: none; }
+}
+
+@media (width < 64rem) and (height < 500px) {
+  .chat-locked .site-canvas > header .site-width { height: 44px; }
+  .chat-panel-page .dashboard-panel-header { padding-block: 2px; }
+  .chat-composer-page textarea { min-height: 36px; max-height: 64px; }
+}
+
+/* 软键盘打开时给记录和发送栏让出空间。 */
+@media (width < 64rem) {
+  .chat-keyboard .site-mobile-nav,
+  .chat-keyboard .site-canvas > header { display: none; }
+  .chat-keyboard .chat-panel-page { container-type: size; }
+  @container (height < 220px) {
+    .chat-panel-page .dashboard-panel-header, .chat-disclaimer { display: none; }
+    .chat-panel-page .chat-panel-content { overflow-y: auto; }
+  }
+  .chat-keyboard .chat-composer-page textarea {
+    min-height: 36px;
+    max-height: min(144px, calc(var(--chat-visible-height) * 0.22));
   }
 }
 
@@ -1376,6 +1416,7 @@ html.chat-locked body {
 
 /* ---- 工作台右侧：三个正方形指标（横向排列） ---- */
 .dashboard-squares {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
@@ -1400,7 +1441,7 @@ html.chat-locked body {
 
 .dashboard-columns > .dashboard-column:first-child {
   position: sticky;
-  top: 16px;
+  top: 81px;
   align-self: start;
 }
 
@@ -1417,6 +1458,74 @@ html.chat-locked body {
 .titled-subnav-header .subnav, .academic-header .subnav {
   border-bottom: 0;
   margin-bottom: -16px;
+}
+
+@media (width < 40rem) {
+  :root { --site-gutter: 16px; }
+  .dashboard-squares { gap: 8px; }
+  .dashboard-panel-header, .dashboard-panel-body { padding: 12px; }
+  .dashboard-columns .chat-panel { min-height: 0; height: clamp(340px, 48dvh, 420px); }
+}
+
+@media (width < 48rem) {
+  .titled-subnav-header, .academic-header { gap: 8px; padding-bottom: 0; }
+  .titled-subnav-header .subnav, .academic-header .subnav {
+    order: 1;
+    width: 100%;
+    margin-bottom: 0;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .subnav-item { flex: 1 0 auto; justify-content: center; padding: 0 4px; font-size: 14px; }
+}
+
+@media (width < 64rem) {
+  .dashboard-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+  }
+  .dashboard-hero-art { right: min(0px, calc(30% - 170px)); transform: translateY(-50%); opacity: 0.65; }
+  .dashboard-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #131417ed, #1314179c 60%, transparent);
+  }
+  /* 保持 flow 排布，但留在渐变遮罩之上，否则日期行会被压暗到看不见 */
+  .dashboard-hero-eyebrow { position: relative; top: auto; left: auto; flex-wrap: wrap; gap: 4px 12px; }
+  .dashboard-hero-copy { transform: none; max-width: 100%; }
+  .dashboard-hero-context { margin-top: 16px; gap: 4px 12px; }
+  .dashboard-hero-context > span { white-space: normal; overflow-wrap: anywhere; }
+  .dashboard-top, .dashboard-columns { gap: 16px; }
+}
+
+.dashboard-row { overflow-wrap: anywhere; }
+@container (width >= 420px) and (width < 820px) {
+  .dashboard-metric-square {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 112px;
+    gap: 16px;
+  }
+  .dashboard-metric-square > div:last-child { transform: none; }
+}
+@container (width < 420px) {
+  .dashboard-metric-square {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 4px;
+    text-align: center;
+    gap: 8px;
+  }
+  .dashboard-metric-square .dashboard-metric-label { justify-content: center; font-size: 14px; gap: 4px; }
+  .dashboard-metric-square .dashboard-metric-label svg { display: none; }
+  .dashboard-metric-square > div:last-child {
+    font-size: clamp(20px, 7cqi, 30px);
+    transform: none;
+  }
 }
 
 .academic-footer-notes {
