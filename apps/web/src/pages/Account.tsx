@@ -85,7 +85,7 @@ export function AccountPage() {
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList className="w-full sm:w-fit">
-          <TabsTrigger value="profile">画像</TabsTrigger>
+          <TabsTrigger value="profile">资料</TabsTrigger>
           <TabsTrigger value="connect">连接</TabsTrigger>
           <TabsTrigger value="courses">课程</TabsTrigger>
           <TabsTrigger value="ai">AI</TabsTrigger>
@@ -116,7 +116,7 @@ export function AccountPage() {
 
             <ProfileAISummary />
           </div>
-          <div id="edit-profile" className="min-w-0 scroll-mt-20 lg:col-start-2 lg:row-span-2 lg:row-start-1"><SectionCard title="画像">
+          <div id="edit-profile" className="min-w-0 scroll-mt-20 lg:col-start-2 lg:row-span-2 lg:row-start-1"><SectionCard title="个人资料">
             {status === 'connected' ? <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
               <Button size="sm" variant="outline" onClick={() => setShowBingyanProfile(true)}>读取冰岩专业</Button>
               {suggestion.loading ? <span role="status">正在读取冰岩资料…</span> : null}
@@ -142,7 +142,7 @@ export function AccountPage() {
               <ProfileFields value={draft ?? profileDraft(record)} onChange={editProfile} />
               {/* 保存/取消贴着字段末尾，错误也在同一处；之前在卡片头，失败信息落在屏幕外。 */}
               <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                <Button type="submit" disabled={busy || !draft || !profileDraftComplete(draft)}>{busy ? '保存中…' : '保存画像'}</Button>
+                <Button type="submit" disabled={busy || !draft || !profileDraftComplete(draft)}>{busy ? '保存中…' : '保存资料'}</Button>
                 {draft ? <Button type="button" variant="outline" disabled={busy} onClick={() => { closeDraft(); setProfileError(null); }}>取消</Button> : null}
                 {profileError ? <p role="alert" className="text-sm text-destructive">{profileError}</p>
                   : saved ? <p role="status" className="text-sm text-muted-foreground">已保存</p>
@@ -164,7 +164,7 @@ export function AccountPage() {
               </div>
             </details> : null}
           </SectionCard></div>
-          <SectionCard className="lg:col-start-1 lg:row-start-2" title="目标加权" description="保研线暂无公开数据，目标由你自己设定">
+          <SectionCard className="lg:col-start-1 lg:row-start-2" title="目标加权">
             <div className="space-y-3">
               <div className="flex items-center gap-4">
                 <Slider aria-label="目标加权" className="flex-1" min={60} max={100} step={0.5} value={[targetDraft ?? target]} onValueChange={([value]) => setTargetDraft(value)} />

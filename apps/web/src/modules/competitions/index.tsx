@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from 'cn';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { addDays, presentCompetition } from '@hustorbit/rules';
@@ -50,8 +50,24 @@ export function CompetitionsPage() {
   const [level, setLevel] = useState('');
   const [sort, setSort] = useState<'default' | 'time'>('default');
   const currentYear = academicYear(catalog.today);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [year, setYear] = useState(currentYear);
   const selectedYear = year || currentYear;
+  const activeFilters = [
+    view === 'recognized' && '专业加分',
+    selectedYear !== currentYear && selectedYear,
+    team && (team === 'solo' ? '个人' : '组队'),
+    level,
+    sort === 'time' && '按截止时间',
+  ].filter(Boolean);
+  function showAll() {
+    setLevel('');
+    setTeam('');
+    setYear(currentYear);
+    setSort('default');
+    setParams(account ? { view: 'all' } : {}, { replace: true });
+  }
   const yearOptions = (() => {
     const start = Number(currentYear.split('-')[0]);
     if (!Number.isFinite(start)) return [] as { value: string; label: string }[];
@@ -115,7 +131,7 @@ export function CompetitionsPage() {
     const keywordOk = account || !keyword || [competition.name, competition.organizer, competition.category, ...competition.tags]
       .some((value) => value.toLowerCase().includes(keyword));
     const yearOf = academicYear(competition.registrationEnd || competition.registrationStart);
-    const yearOk = yearOf ? yearOf === selectedYear : year === currentYear;
+    const yearOk = yearOf ? yearOf === selectedYear : selectedYear === currentYear;
     return levelOk && teamOk && keywordOk && yearOk;
   });
   const ordered = sort === 'time'
@@ -161,37 +177,51 @@ export function CompetitionsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <header className="titled-subnav-header">
+    <div className="space-y-4 sm:space-y-6">
+      <header className={account ? "titled-subnav-header" : "pb-1"}>
         <h1 className="h2 flex items-center gap-3">
           <span aria-hidden className="w-1.5 self-stretch min-h-10" style={{ backgroundColor: 'var(--competition)' }} />比赛
         </h1>
-        <SubNav group="competitions" />
-        {!account ? <Button asChild variant="outline" className="ml-auto"><Link to="/auth">登录保存计划</Link></Button> : null}
+        {account ? <SubNav group="competitions" /> : null}
       </header>
       <div className="space-y-3 border border-line bg-card p-3 sm:p-4">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-start">
-          <div className="grid min-w-0 flex-1 gap-2 min-[360px]:grid-cols-2 xl:flex">
-            <div className="relative min-w-0 min-[360px]:col-span-2 xl:min-w-40 xl:flex-1">
-              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-2" />
-              <Input aria-label="搜索比赛" placeholder="搜索比赛、主办方或方向" className="competition-search" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
+          <div className="flex min-w-0 items-center gap-2 xl:flex-1">
+            <div className="relative min-w-0 flex-1">
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink-2" />
+              <Input ref={searchRef} aria-label="搜索比赛" placeholder="搜索比赛" enterKeyHint="search"
+                className="competition-search pr-10" value={query} onChange={(event) => setQuery(event.target.value)} />
+              {query ? <Button variant="ghost" size="icon" aria-label="清空搜索" className="absolute top-1/2 right-0 -translate-y-1/2"
+                onClick={() => { setQuery(''); searchRef.current?.focus(); }}><X /></Button> : null}
             </div>
-            {account ? <FieldSelect className="xl:w-auto xl:min-w-36" label="赛事范围" value={view} onChange={setView}
-              options={[{ value: 'recognized', label: '本专业加分相关' }, { value: 'all', label: '全部比赛' }]} /> : null}
-            <FieldSelect className={account ? 'xl:w-auto xl:min-w-36' : 'min-[360px]:col-span-2 xl:w-auto xl:min-w-36'} label="按学年筛选" value={selectedYear} onChange={setYear}
-              options={yearOptions} />
-            <FieldSelect className="xl:w-auto xl:min-w-28" label="按组队方式筛选" value={team} onChange={setTeam}
-              options={[{ value: '', label: '全部组队' }, { value: 'solo', label: '个人' }, { value: 'team', label: '组队' }]} />
-            <FieldSelect className="xl:w-auto xl:min-w-28" label="按级别筛选" value={level} onChange={setLevel}
-              options={[{ value: '', label: '全部级别' }, { value: '国际级', label: '国际级' }, { value: '国家级', label: '国家级' },
-                { value: '省级', label: '省级' }, { value: '校级', label: '校级' }, { value: '未识别', label: '未识别' }]} />
+            <Button variant="outline" className="gap-1 px-2 md:hidden" aria-expanded={filtersOpen} aria-controls="competition-filters"
+              onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal />{filtersOpen ? '收起' : '筛选'}</Button>
           </div>
-          <div role="group" aria-label="排序方式" className="flex shrink-0 items-center gap-1">
-            <Button variant="choice" aria-pressed={sort === 'default'} onClick={() => setSort('default')}>默认排序</Button>
-            <Button variant="choice" aria-pressed={sort === 'time'} onClick={() => setSort('time')}>时间排序</Button>
+          <div id="competition-filters" className={cn('flex-col gap-2 md:flex xl:flex-row xl:items-center', filtersOpen ? 'flex' : 'hidden')}>
+            <div className="grid min-w-0 gap-2 min-[380px]:grid-cols-2 md:flex">
+              {account ? <FieldSelect className="xl:w-auto xl:min-w-36" label="赛事范围" value={view} onChange={setView}
+                options={[{ value: 'recognized', label: '本专业加分相关' }, { value: 'all', label: '全部比赛' }]} /> : null}
+              <FieldSelect className={account ? 'xl:w-auto xl:min-w-36' : 'min-[380px]:col-span-2 xl:w-auto xl:min-w-36'} label="按学年筛选" value={selectedYear} onChange={setYear}
+                options={yearOptions} />
+              <FieldSelect className="xl:w-auto xl:min-w-28" label="按组队方式筛选" value={team} onChange={setTeam}
+                options={[{ value: '', label: '全部组队' }, { value: 'solo', label: '个人' }, { value: 'team', label: '组队' }]} />
+              <FieldSelect className="xl:w-auto xl:min-w-28" label="按级别筛选" value={level} onChange={setLevel}
+                options={[{ value: '', label: '全部级别' }, { value: '国际级', label: '国际级' }, { value: '国家级', label: '国家级' },
+                  { value: '省级', label: '省级' }, { value: '校级', label: '校级' }, { value: '未识别', label: '未识别' }]} />
+            </div>
+            <div role="group" aria-label="排序方式" className="grid shrink-0 grid-cols-2 gap-1 md:flex">
+              <Button variant="choice" aria-pressed={sort === 'default'} onClick={() => setSort('default')}>默认排序</Button>
+              <Button variant="choice" aria-pressed={sort === 'time'} onClick={() => setSort('time')}>按截止时间</Button>
+            </div>
           </div>
         </div>
-        {loading || error || !crawledAt ? null : <DataFreshness crawledAt={crawledAt} total={ranked.length} />}
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          {!loading && !error && crawledAt ? <DataFreshness crawledAt={crawledAt} total={visible.length} /> : null}
+          {activeFilters.length > 0 || query ? <div className="flex flex-wrap items-center gap-x-2">
+            {!filtersOpen ? <span className="meta-zh md:hidden">{activeFilters.join(' · ')}</span> : null}
+            <Button size="sm" variant="link" onClick={showAll}>重置</Button>
+          </div> : null}
+        </div>
       </div>
 
       {loading ? <ListSkeleton /> : null}
@@ -215,11 +245,10 @@ export function CompetitionsPage() {
         <EmptyState
           title={view === 'recognized' ? '暂无符合条件的加分赛事' : '没有符合条件的比赛'}
           description={view === 'recognized' ? (record
-            ? '按培养归属和推免届别匹配已公开的加分细则。'
+            ? '按专业和推免届别匹配。'
             : '请先在设置中填写学院、专业和推免届别。') : undefined}
           action={
-            <Button size="sm" variant="outline" onClick={() => { setLevel(''); setTeam(''); setYear(currentYear); setSort('default');
-              setParams(account ? { view: 'all' } : {}, { replace: true }); }}>
+            <Button size="sm" variant="outline" onClick={showAll}>
               显示全部
             </Button>
           }
@@ -240,24 +269,20 @@ export function CompetitionsPage() {
           {groups.upcoming.length > 0 ? <section id="upcoming" className="scroll-mt-20"><Reveal className="space-y-3" delay={0.05}>
             <GroupTitle title="即将报名" count={groups.upcoming.length} />
             <div className="competition-grid">{groups.upcoming.map(card)}</div>
-          </Reveal></section> : <section id="upcoming" className="scroll-mt-20"><GroupTitle title="即将报名" count={0} /></section>}
+          </Reveal></section> : null}
 
           {groups.unannounced.length > 0 ? <section id="unannounced" className="scroll-mt-20"><Reveal className="space-y-3">
             <GroupTitle title="报名时间待公布" count={groups.unannounced.length} />
             <div className="competition-grid">{groups.unannounced.map(card)}</div>
           </Reveal></section> : null}
-          <Reveal className="space-y-3" delay={0.1}>
+          {groups.closed.length > 0 ? <Reveal className="space-y-3" delay={0.1}>
             <details>
               <DisclosureSummary className="disclosure-surface border border-line px-3">
                 <span className="inline-flex items-center gap-2">已截止 <Badge variant="secondary">{groups.closed.length} 场</Badge></span>
               </DisclosureSummary>
-              {groups.closed.length > 0 ? (
-                <div className="mt-3 competition-grid">{groups.closed.map(card)}</div>
-              ) : (
-                <p className="mt-3 text-sm text-muted-foreground">该级别下暂无已截止的比赛</p>
-              )}
+              <div className="mt-3 competition-grid">{groups.closed.map(card)}</div>
             </details>
-          </Reveal>
+          </Reveal> : null}
         </>
       ) : null}
 

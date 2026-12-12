@@ -164,18 +164,20 @@ export function Metric({
   value,
   hint,
   tone = 'default',
+  className,
 }: {
+  className?: string;
   label: string;
   value: ReactNode;
   hint?: string;
   tone?: 'default' | 'positive' | 'negative';
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className={cn('min-w-0 space-y-1.5', className)}>
       <div className="meta-zh">{label}</div>
       <div
         className={cn(
-          'text-[40px] leading-[44px] font-normal tabular',
+          'text-[30px] leading-9 font-normal tabular sm:text-[40px] sm:leading-[44px]',
           tone === 'positive' && 'text-success-ink',
           tone === 'negative' && 'text-destructive-ink',
         )}
@@ -280,7 +282,7 @@ export function DataFreshness({ crawledAt, total }: { crawledAt: string; total: 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="meta-zh tabular">数据截至 {shortDate(crawledAt)}</span>
-      <span className="meta-zh tabular">已收录 {total} 场</span>
+      <span className="meta-zh tabular">共 {total} 场</span>
     </div>
   );
 }

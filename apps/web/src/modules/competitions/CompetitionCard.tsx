@@ -45,7 +45,7 @@ export function CompetitionCard({ item, inPlan, muted = false, personalized, can
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className={cn('font-medium', countdownClass(status))}>{countdown(item)}</span>
-            {eligible === false ? <Badge variant="outline">你不能报</Badge> : null}
+            {eligible === false ? <Badge variant="outline">不符合报名条件</Badge> : null}
           </div>
           {personalized && reason ? <p className="text-sm text-ink-2">{reason}</p> : null}
 

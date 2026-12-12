@@ -169,7 +169,7 @@ export function CoursesPage() {
             {!selected && !choices.loading ? <Link to="/app/academic" className="shrink-0 font-medium underline underline-offset-4">查看培养方案</Link> : null}
           </div> : null}
           {inProgress.some((course) => !course.credits && course.creditCandidate !== undefined) ? (
-            <p className="mb-2 text-sm text-muted-foreground">有课程可核对冰岩参考学分，展开课程后确认。</p>
+            <p className="mb-2 text-sm text-muted-foreground">展开课程，核对参考学分。</p>
           ) : null}
           {inProgress.length ? <ul className="space-y-3">{inProgress.map((course) => {
             const { syncedId } = course;
@@ -282,7 +282,7 @@ export function CoursesPage() {
                 </div>
               </li>
             ))}
-          </ul> : <EmptyState title="还没有已修课程" description="把之前学过的课程和成绩记下来，加权分析和推免认定会用上" />}
+          </ul> : <EmptyState title="还没有已修课程" description="录入成绩后可查看加权和推免认定" />}
         </SectionCard>
       </div>
       <div className="min-w-0 space-y-4">
@@ -310,7 +310,7 @@ export function CoursesPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-baseline gap-3">
                     <span className="meta-zh tabular text-ink-2">{String(index + 1).padStart(2, '0')}</span>
-                    <span className={`min-w-0 font-medium ${longName ? 'text-base leading-6' : 'text-[18px] leading-[26px]'}`}>{item.course.name}</span>
+                    <span className={`min-w-0 font-medium ${longName ? 'text-base leading-6' : 'text-[20px] leading-7'}`}>{item.course.name}</span>
                   </div>
                   <span className="flex shrink-0 items-baseline gap-1 whitespace-nowrap">
                     <span className="meta-zh">建议投入</span>

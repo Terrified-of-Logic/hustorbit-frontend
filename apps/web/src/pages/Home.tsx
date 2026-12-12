@@ -146,13 +146,13 @@ export function HomePage() {
             <span style={{ color: 'var(--competition)' }}>{composite.bonus}</span>
             <span className="text-ink-2">=</span>
             <span className="text-[clamp(30px,3vw,44px)] font-semibold">{composite.total.toFixed(2)}</span>
-          </p> : <p className="text-sm text-ink-2">有了已出分课程后计算</p>}
+          </p> : <p className="text-sm text-ink-2">录入成绩后可查看</p>}
         </DashboardPanel>
 
         <div className="dashboard-squares" aria-label="工作台概览" role="group">
             <DashboardMetric square label="在修课程" value={courseLoading || courseError ? '—' : current.length} to="/app/courses" accent="course" />
             <DashboardMetric square label="已修学分" value={home.data?.progress ? credit.format(home.data.progress.earned) : '—'} to="/app/academic" accent="academic" />
-            <DashboardMetric square label="可报名" value={catalog.loading || catalog.error ? '—' : open} to="/app/competitions#open" accent="competition" />
+            <DashboardMetric square label="可报名" value={catalog.loading || catalog.error ? '—' : open} to="/app/competitions?view=all#open" accent="competition" />
         </div>
       </div>
 

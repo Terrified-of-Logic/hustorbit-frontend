@@ -101,14 +101,15 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
   return (
     <Card>
       <CardContent>
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-4">
         <Metric
-          label="已录入成绩加权"
-          value={<span className="text-[48px] leading-none tabular-nums">{score(weighted.weighted, model.precision)}</span>}
+          label="当前加权"
+          value={score(weighted.weighted, model.precision)}
           hint={weighted.weighted === null ? '暂无可计入的成绩'
             : `计入 ${weighted.countedCourses} 门 · ${weighted.countedCredits} 学分`}
         />
         <Metric
+          className="max-sm:col-span-2 max-sm:order-first"
           label="目标加权（未换算）"
           value={
             <div className="flex items-center gap-3">
@@ -124,15 +125,15 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
               />
             </div>
           }
-          hint="滑块用于本次推演，正式目标在账号页保存"
+          hint="仅用于本次推演，长期目标可在个人设置中修改"
         />
         <Metric
-          label="已录入成绩与目标的差距"
+          label="与目标的差距"
           value={gap === null ? '—' : signed(gap)}
           tone={gap === null ? 'default' : gap >= 0 ? 'positive' : 'negative'}
-          hint={gap === null ? '录入成绩后计算' : undefined}
         />
         <Metric
+          className="max-sm:col-span-2 max-sm:border-t max-sm:border-line max-sm:pt-3"
           label="目标推免综合"
           value={composite === null ? '—' : composite.total.toFixed(2)}
           hint={composite === null ? '设定目标加权后计算'
@@ -575,7 +576,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
         />
       ) : null}
 
-      {catalog.policies.data && !published ? <StateBanner kind="warning" title="学院口径待核实" description="当前按通用百分制口径估算。可在「推免认定」中核对届别和来源。" /> : null}
+      {catalog.policies.data && !published ? <StateBanner kind="warning" title="学院口径待核实" description="暂按百分制估算，详见「推免认定」。" /> : null}
 
       {published && !published.includedCategories.length ? <p className="meta-zh">站内按已有课程成绩估算学业加权，正式成绩以学院核定为准。</p> : null}
       {view === 'analysis' ? <SummaryMetrics model={model} target={target} bonus={bonusTotal(bonusItems)} onTarget={setTargetDraft} /> : null}

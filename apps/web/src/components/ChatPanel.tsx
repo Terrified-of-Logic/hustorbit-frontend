@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from 'cn';
-import { Copy, FileUp, Image as ImageIcon, Maximize2, Paperclip, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
+import { Copy, Maximize2, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { PRESET_QUESTIONS } from '@hustorbit/rules';
 import { useAgentChat } from '@/app/agent-chat';
@@ -10,7 +10,6 @@ import { useApp } from '@/app/store';
 import { PlanDraftCard, ScenarioDraftCard } from './AgentDrafts';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Textarea } from '@/components/ui/textarea';
 
 const ChatMarkdown = lazy(() => import('./ChatMarkdown'));
@@ -35,25 +34,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
   const [editing, setEditing] = useState<string | null>(null);
   const headingID = useId();
   const starterPrompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
-  const prompts = guideProfile ? [{ question: '帮我补全画像', id: undefined }, ...starterPrompts] : starterPrompts;
-  const attachMenu = <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button type="button" variant="ghost" size="icon-sm" aria-label="添加附件">
-        <Paperclip aria-hidden className="size-4" />
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" side="top" className="w-48">
-      <DropdownMenuItem disabled className="gap-2">
-        <FileUp aria-hidden className="size-4" />上传文件
-        <span className="ml-auto text-xs text-ink-2">暂未开放</span>
-      </DropdownMenuItem>
-      <DropdownMenuItem disabled className="gap-2">
-        <ImageIcon aria-hidden className="size-4" />上传图片
-        <span className="ml-auto text-xs text-ink-2">暂未开放</span>
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>;
-
+  const prompts = guideProfile ? [{ question: '帮我完善个人资料', id: undefined }, ...starterPrompts] : starterPrompts;
   const scrollToLatest = useCallback(() => {
     if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
   }, []);
@@ -84,7 +65,6 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
           </p> : null}
           {!messages.length && !restored.loading && !restored.error ? (
             <div className="space-y-3 py-1">
-              <p className="text-base font-medium">今天想聊什么？</p>
               <div className="flex flex-wrap gap-2">
                 {prompts.map(({ question }) => (
                   <Button key={question} variant="outline" size="sm" className="h-auto justify-start px-2 py-1.5 text-left text-sm whitespace-normal"
@@ -95,7 +75,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
               </div>
             </div>
           ) : null}
-          {messages.map(({ id, role, content, sources, scenarioDraft, planDraft }) => (
+          {messages.map(({ id, role, question, content, sources, scenarioDraft, planDraft }) => (
             <div key={id} className={cn('chat-message-in flex flex-col gap-1.5', role === 'user' ? 'items-end' : 'items-start')}>
               <div className={cn('min-w-0 max-w-[94%] text-sm',
                 page ? (role === 'user' ? 'chat-user-bubble text-base' : 'py-1 text-base')
@@ -109,8 +89,11 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
               {page && role === 'assistant' ? <div className="flex items-center gap-1 pt-1">
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="复制回答"
                   onClick={() => void navigator.clipboard?.writeText(String(content))}><Copy aria-hidden className="size-4" /></Button>
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="重新生成" disabled={!canSend}
-                  onClick={() => submit(academic)}><Sparkles aria-hidden className="size-4" /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="重新生成" title="重新生成"
+                  disabled={!canSend || !question}
+                  onClick={() => submit(academic, question)}>
+                  <Sparkles aria-hidden className="size-4" />
+                </Button>
               </div> : null}
               {page && role === 'user' ? <div className="flex items-center gap-1 pt-1">
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="复制提问"
@@ -136,11 +119,10 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
 
         <form className={cn(page ? 'chat-composer-page' : 'flex items-end gap-2', page && editing && 'is-editing')}
           onSubmit={(event) => { event.preventDefault(); submit(academic); setEditing(null); }}>
-          {page ? null : attachMenu}
           <Textarea ref={composer} aria-label="对话消息" value={input} rows={1} maxLength={2000}
             className={cn('max-h-36 resize-none', page ? 'min-h-12 border-0 bg-transparent px-1 text-base shadow-none outline-none focus:outline-none focus-visible:ring-0' : 'min-h-11 bg-card')}
             placeholder={page ? '给星伴发送消息' : '输入你的问题'} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
                 event.preventDefault();
                 submit(academic);
                 setEditing(null);
@@ -151,14 +133,13 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
               <div className="flex flex-wrap items-center gap-2">
                 {editing ? <span className="meta-zh">编辑后发送为新消息</span> : <>
                   <Button asChild variant="outline" size="sm" className="chat-round">
-                    <Link to="/app/account#ai-profile">{items?.length ? `${items.length} 项画像建议` : 'AI 权限'}</Link>
+                    <Link to="/app/account#ai-profile">{items?.length ? `${items.length} 项偏好建议` : 'AI 权限'}</Link>
                   </Button>
                   {messages.length ? <Button type="button" variant="outline" size="sm" className="chat-round"
                     disabled={!canSend} onClick={() => void clear()}>清除对话</Button> : null}
                 </>}
               </div>
               <div className="flex items-center gap-2">
-                {attachMenu}
                 {editing ? <>
                   <Button type="button" variant="outline" className="chat-round" onClick={() => { setEditing(null); setInput(''); }}>取消</Button>
                   <Button type="submit" className="chat-round" disabled={!canSend || !input.trim()}>发送</Button>
@@ -171,7 +152,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
         </form>
         {page ? <p className="chat-disclaimer">内容由 AI 生成，请仔细甄别</p>
           : <Link to="/app/account#ai-profile" className="w-fit text-sm text-brand-deep underline-offset-4 hover:underline">
-            {items?.length ? `${items.length} 项画像建议` : 'AI 权限'}
+            {items?.length ? `${items.length} 项偏好建议` : 'AI 权限'}
           </Link>}
       </div>
     </section>

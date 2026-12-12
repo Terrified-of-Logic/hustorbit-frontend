@@ -30,11 +30,10 @@ export function BrandPanel({ logoTo, magnetic = false }: { logoTo?: string; magn
         transition={{ duration: 0.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 max-w-md space-y-4"
       >
-        <div className="kicker text-brand-deep">HUSTORBIT / YOUR ORBIT</div>
         <h2 className="h2">
-          比赛、课程和学业
+          华中科技大学
           <br />
-          放在一起看
+          学业与竞赛
         </h2>
       </motion.div>
       {/* 占位：原来这里有一行脚注，删字后保留高度，避免整块内容被 justify-between 推到底部 */}

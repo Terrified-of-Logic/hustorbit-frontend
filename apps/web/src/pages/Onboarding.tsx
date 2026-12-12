@@ -24,7 +24,7 @@ export function OnboardingPage() {
             <Logo />
           </div>
           <div className="border-t border-line-strong pt-5">
-            <h1 className="h2">填写画像</h1>
+            <h1 className="h2">完善个人资料</h1>
           </div>
           <form className="mt-5" onSubmit={async (event) => {
             event.preventDefault();

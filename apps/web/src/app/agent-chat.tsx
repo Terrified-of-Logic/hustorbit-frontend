@@ -11,6 +11,7 @@ interface Message extends Pick<ChatAnswer, 'scenarioDraft' | 'planDraft'> {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  question?: string;
   sources?: ChatSource[];
 }
 
@@ -164,7 +165,7 @@ function useConversation() {
         const reply = Array.from(result.answer).slice(0, 1000).join('');
         setHistory((current) => [...current.slice(-1), { message: turn.message, reply, proof }]);
       }
-      setMessages((current) => [...current, { id: `${turn.messageId}-assistant`, role: 'assistant', content: result.answer, sources: result.sources,
+      setMessages((current) => [...current, { id: `${turn.messageId}-assistant`, role: 'assistant', question: turn.message, content: result.answer, sources: result.sources,
         scenarioDraft: result.scenarioDraft, planDraft: result.planDraft }]);
       if (recentKey) writeJson(recentKey, turn.sessionId);
       updateAddress(turn.sessionId);
@@ -185,12 +186,12 @@ function useConversation() {
     }
   }
 
-  function submit(academic?: AgentAcademicContext) {
-    const message = input.trim();
+  function submit(academic?: AgentAcademicContext, originalQuestion?: string) {
+    const message = (originalQuestion ?? input).trim();
     if (!message || active.current || !canSend) return;
     const messageId = uid();
     setMessages((current) => [...current, { id: `${messageId}-user`, role: 'user', content: message }]);
-    setInput('');
+    if (originalQuestion === undefined) setInput('');
     void send({ message, messageId, sessionId }, academic);
   }
 
@@ -217,7 +218,7 @@ function useConversation() {
 
   const savedMessages = restoredTurns.flatMap<Message>((turn) => [
     { id: `${turn.messageId}-user`, role: 'user', content: turn.message },
-    { id: `${turn.messageId}-assistant`, role: 'assistant', content: turn.reply, sources: turn.sources },
+    { id: `${turn.messageId}-assistant`, role: 'assistant', question: turn.message, content: turn.reply, sources: turn.sources },
   ]);
   const local = new Map(messages.map((message) => [message.id, message]));
   const combined = savedMessages.map((message) => {

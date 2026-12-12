@@ -76,7 +76,7 @@ function TopNav({ openChat }: WorkspaceOutlet) {
           </Link>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1 sm:gap-2">
         <Button type="button" variant="ghost" size="icon" aria-label="打开星伴"
           onClick={() => openChat()}><MessageSquare /></Button>
         <Button asChild variant="ghost" size="icon" aria-label="通知">
@@ -123,7 +123,7 @@ function MobileNav() {
         return <Link key={item.to} to={item.to} aria-current={navActive(pathname, item) ? 'page' : undefined}
           style={{ '--nav-accent': item.color } as CSSProperties}
           className="site-nav-link min-h-14 flex-col gap-0.5 px-0.5 text-xs">
-          <Icon aria-hidden="true" className="size-4" />
+          <Icon aria-hidden="true" className="size-5" />
           <span>{item.label}</span>
         </Link>;
       })}

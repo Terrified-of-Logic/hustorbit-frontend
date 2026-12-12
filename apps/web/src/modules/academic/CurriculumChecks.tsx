@@ -23,7 +23,7 @@ export function CurriculumMemberships() {
       <Button asChild size="sm" variant="outline"><Link to="/app/academic">查看培养方案</Link></Button>
     </div>}
   </SectionCard>;
-  return <SectionCard title="课程归属" description="核对待归属课程，也可更改已匹配的模块">
+  return <SectionCard title="课程归属">
     {memberships.error || error ? <p role="alert">{error || memberships.error} <Button size="sm" onClick={memberships.reload}>重试</Button></p> : null}
     {courses.length > 0 ? <details className="space-y-2" open={pending.length > 0 || undefined}>
       <DisclosureSummary>{pending.length} 门待核对 · 展开课程</DisclosureSummary>
@@ -75,7 +75,7 @@ export function ExtracurricularCredits() {
     } catch (cause) { setError(describeError(cause)); }
     finally { setBusy(false); }
   }
-  return <SectionCard title="课外学分" description="按已认定的活动或实践记录填写，单独核对课外门槛">
+  return <SectionCard title="课外学分" description="仅填写已认定的活动或实践学分">
     <p className="text-sm">必修 {total('required')}/{required.requiredCredits} 学分 · 选修 {total('elective')}/{required.electiveMinCredits} 学分</p>
     <form className="mt-3 space-y-2" onSubmit={(event) => { event.preventDefault(); void save(); }}>
       <fieldset className="grid gap-2 sm:grid-cols-3" disabled={busy}>
