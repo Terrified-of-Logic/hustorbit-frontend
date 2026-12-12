@@ -43,13 +43,15 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
   const svgRef = useRef<SVGSVGElement>(null);
   const dotRefs = useRef<Array<SVGGElement | null>>([]);
 
-  // 磁吸：光标进入 2.5R 的实心圆球会朝光标方向偏，越近偏得越多，最多 0.25R。
+  // 磁吸：所有实心圆球共用同一个触发半径（最大实心圆的 4R），越近偏得越多，最多偏移 0.5R。
   useEffect(() => {
     if (!magnetic) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const svg = svgRef.current;
     if (!svg) return;
 
+    // 触发半径固定为「最大实心圆的 4R」，所有圆球一致，不再各自按 2.5R 算
+    const reach = Math.max(...DOTS.map((dot) => dot.r)) * 4;
     const offsets = DOTS.map(() => ({ x: 0, y: 0 }));
     const targets = DOTS.map(() => ({ x: 0, y: 0 }));
     let pointer: { x: number; y: number } | null = null;
@@ -98,10 +100,9 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
         const dx = pointer.x - dot.x;
         const dy = pointer.y - dot.y;
         const distance = Math.hypot(dx, dy);
-        const reach = dot.r * 2.5;
         if (distance >= reach || distance === 0) continue;
         const strength = 1 - distance / reach;
-        const maxOffset = dot.r * 0.25;
+        const maxOffset = dot.r * 0.5;
         target.x = (dx / distance) * maxOffset * strength;
         target.y = (dy / distance) * maxOffset * strength;
       }
