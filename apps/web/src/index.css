@@ -1575,17 +1575,32 @@ html.chat-locked body {
   transition: width 500ms var(--ease-out);
 }
 
-/* ---------- 统一页面淡入 ---------- */
-@keyframes hus-page-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* ---------- 卡片浮现：页面内容不整页淡入，只有卡片自己冒出来 ---------- */
+@keyframes hus-card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
-.page-enter {
-  animation: hus-page-fade 150ms ease-out both;
+/* backwards：动画结束后不保留 transform，避免压掉卡片的 hover 抬升 */
+[data-slot='card'],
+.dashboard-panel {
+  animation: hus-card-reveal 240ms var(--ease-out) backwards;
 }
 
-/* 区块级淡入：列表、图表、空态在页面内出现时复用同一条规则 */
-.fade-enter {
-  animation: hus-page-fade 150ms ease-out both;
-}
+/* 同一屏内的卡片依次浮现，最多错开 5 张 */
+[data-slot='card']:nth-child(2),
+.dashboard-panel:nth-child(2) { animation-delay: 40ms; }
+
+[data-slot='card']:nth-child(3),
+.dashboard-panel:nth-child(3) { animation-delay: 80ms; }
+
+[data-slot='card']:nth-child(4),
+.dashboard-panel:nth-child(4) { animation-delay: 120ms; }
+
+[data-slot='card']:nth-child(5),
+.dashboard-panel:nth-child(5) { animation-delay: 160ms; }
+
+[data-slot='card']:nth-child(n + 6),
+.dashboard-panel:nth-child(n + 6) { animation-delay: 200ms; }
