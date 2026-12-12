@@ -102,11 +102,6 @@
  */
 :root {
   --radius: 0px;
-  /* 语义圆角：只有对话/输入这类人际交互面允许圆角，结构面保持 0。
-     inline = 行内小块；surface = 大面（卡片/气泡/输入卡）；pill = 胶囊。 */
-  --radius-inline: 8px;
-  --radius-surface: 18px;
-  --radius-pill: 999px;
   --site-max-width: 1440px;
   --site-gutter: clamp(24px, 3vw, 48px);
   --control-row: 40px;
@@ -1038,9 +1033,8 @@ html.chat-locked body {
   overflow-x: hidden;
   overflow-y: auto;
   padding: 14px 12px;
-  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--paper));
-  /* 侧栏贴着窗口左缘：只圆右侧两角 */
-  border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, var(--line) 70%, var(--paper));
   background: #fffcf5;
 }
 
@@ -1076,7 +1070,6 @@ html.chat-locked body {
   height: 44px;
   justify-content: center;
   gap: 8px;
-  border-radius: var(--radius-pill);
   background: var(--card);
 }
 
@@ -1096,7 +1089,6 @@ html.chat-locked body {
 .chat-sidebar-item {
   overflow: hidden;
   padding: 8px 10px;
-  border-radius: var(--radius-inline);
   color: var(--ink-2);
   font-size: 14px;
   line-height: 22px;
@@ -1126,7 +1118,6 @@ html.chat-locked body {
   min-width: 0;
   overflow: hidden;
   padding: 6px 8px;
-  border-radius: var(--radius-inline);
   color: var(--ink);
   text-decoration: none;
   transition:
@@ -1171,7 +1162,6 @@ html.chat-locked body {
   gap: 8px;
   padding: 10px 12px 8px;
   border: 1px solid color-mix(in srgb, var(--line) 70%, var(--ink));
-  border-radius: var(--radius-surface);
   background: #fffefb;
 }
 
@@ -1196,7 +1186,7 @@ html.chat-locked body {
 }
 
 .chat-round {
-  border-radius: var(--radius-pill);
+  border-radius: 0;
 }
 
 .chat-disclaimer {
@@ -1221,7 +1211,6 @@ html.chat-locked body {
   min-height: 0;
   /* 独立页整体是一张圆角矩形卡片 */
   border: 1px solid color-mix(in srgb, var(--line) 70%, var(--paper));
-  border-radius: var(--radius-surface);
   background: #fffcf5;
   overflow: hidden;
 }
@@ -1248,7 +1237,6 @@ html.chat-locked body {
 .chat-user-bubble {
   max-width: min(680px, 92%);
   padding: 10px 14px;
-  border-radius: var(--radius-surface);
   background: color-mix(in srgb, var(--competition) 9%, #fffcf5);
   color: var(--ink);
   line-height: 1.7;
@@ -1488,7 +1476,6 @@ html.chat-locked body {
 .chat-sidebar::-webkit-scrollbar-thumb,
 .chat-transcript::-webkit-scrollbar-thumb {
   border: 0;
-  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
