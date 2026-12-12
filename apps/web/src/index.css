@@ -102,7 +102,7 @@
  */
 :root {
   --radius: 0px;
-  --site-max-width: 1280px;
+  --site-max-width: 1320px;
   --site-gutter: clamp(24px, 3vw, 40px);
   --control-row: 40px;
   --mobile-nav-inset: env(safe-area-inset-bottom, 0px);
@@ -127,11 +127,6 @@
   --line: #a3937a;
   --line-strong: #857660;
   --card-border: #8f8068;
-  /* 卡片容器改用阴影分层：去掉 1px 边框后靠两层柔和阴影托住卡片底 */
-  --shadow-card: 0 1px 3px color-mix(in srgb, var(--ink) 9%, transparent),
-    0 12px 28px -12px color-mix(in srgb, var(--ink) 30%, transparent);
-  --shadow-card-hover: 0 3px 6px color-mix(in srgb, var(--ink) 11%, transparent),
-    0 18px 38px -12px color-mix(in srgb, var(--ink) 34%, transparent);
 
   /* 环境底：取自《Several Circles》画布背景的奶油，比原冷白暖、比纯土黄收敛 */
   --canvas-top: #faf3e9;
@@ -258,9 +253,9 @@
 
 [data-slot='card'] {
   --tw-ring-shadow: 0 0 #0000;
-  /* 卡片底和纸面只差 1.11:1；不用描边，改用柔和投影把卡片托起来。 */
+  /* 不做投影也不加描边：卡片靠 --card 底色和纸面分层。 */
   border: 0;
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 @layer components {
@@ -818,7 +813,7 @@ input[type='checkbox']:focus-visible {
   min-width: 0;
   border: 0;
   background: var(--card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 [data-accent='competition'] { --panel-accent: var(--competition); }
@@ -1348,10 +1343,10 @@ html.chat-locked body {
   flex: 1;
   height: auto;
   min-height: 0;
-  /* 独立页整体是一张卡片：靠阴影和纸面分层 */
+  /* 独立页整体是一张卡片：靠底色和纸面分层 */
   border: 0;
   background: var(--card);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -1662,7 +1657,6 @@ html.chat-locked body {
   font-size: 16px;
   background: var(--card);
   border-color: color-mix(in srgb, var(--competition) 38%, var(--line));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--competition) 8%, transparent);
 }
 
 .competition-search::placeholder {
