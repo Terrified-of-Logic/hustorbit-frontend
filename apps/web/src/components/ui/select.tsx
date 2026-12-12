@@ -41,14 +41,14 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "control-field control-focus flex w-fit min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 px-3 text-sm text-foreground select-none data-placeholder:text-muted-foreground data-[size=default]:h-10 data-[size=sm]:h-8 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group control-field control-focus flex w-fit min-w-0 max-w-full cursor-pointer items-center justify-between gap-2 px-3 text-sm text-foreground select-none data-placeholder:text-muted-foreground data-[size=default]:h-10 data-[size=sm]:h-8 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -69,7 +69,9 @@ function SelectContent({
         data-slot="select-content"
         data-align-trigger={position === "item-aligned"}
         className={cn(
-          "control-menu relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) min-w-36 overflow-hidden text-popover-foreground data-[align-trigger=false]:min-w-[min(var(--radix-select-trigger-width),var(--radix-select-content-available-width))]",
+          "control-menu relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) min-w-36 origin-[var(--radix-select-content-transform-origin,center)] overflow-hidden text-popover-foreground duration-[var(--motion-interact)] data-[align-trigger=false]:min-w-[min(var(--radix-select-trigger-width),var(--radix-select-content-available-width))]",
+          "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1",
           className
         )}
         position={position}

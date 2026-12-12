@@ -101,13 +101,16 @@ export function requiredAverage(courses: CourseRecord[], target: number, policy:
   };
 }
 
-/** 培养方案完成进度。已出分且不低于 60 分才计获得学分。 */
+/** 培养方案完成进度。已出分且不低于 60 分才计获得学分；按学期推断的已修只计学分。 */
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
 export function curriculumProgress(curriculum: Curriculum, courses: CourseRecord[]): CurriculumProgress {
   const byCategory = new Map<CourseCategory, { earned: number; inProgress: number }>();
   const failed: CourseRecord[] = [];
   for (const course of courses) {
     const entry = byCategory.get(course.category) ?? { earned: 0, inProgress: 0 };
     if (course.status === 'in_progress') entry.inProgress += course.credits;
+    else if (course.assumed) entry.earned += course.credits;
     else if (course.score !== null && course.score >= 60) entry.earned += course.credits;
     else failed.push(course);
     byCategory.set(course.category, entry);
@@ -115,20 +118,22 @@ export function curriculumProgress(curriculum: Curriculum, courses: CourseRecord
 
   const categories = curriculum.categories.map((category): CategoryProgress => {
     const entry = byCategory.get(category.name) ?? { earned: 0, inProgress: 0 };
+    // 多修的学分不计入进度上限，否则会出现「已修超过应修」。
+    const earned = category.requiredCredits > 0 ? round2(Math.min(entry.earned, category.requiredCredits)) : 0;
     return {
       category: category.name,
-      required: category.requiredCredits,
-      earned: entry.earned,
-      inProgress: entry.inProgress,
-      remaining: Math.max(0, category.requiredCredits - entry.earned),
+      required: round2(category.requiredCredits),
+      earned,
+      inProgress: round2(entry.inProgress),
+      remaining: round2(Math.max(0, category.requiredCredits - earned)),
       percent:
-        category.requiredCredits > 0 ? Math.min(100, Math.round((100 * entry.earned) / category.requiredCredits)) : 0,
+        category.requiredCredits > 0 ? Math.min(100, Math.round((100 * earned) / category.requiredCredits)) : 0,
     };
   });
 
-  const required = categories.reduce((sum, item) => sum + item.required, 0);
-  const earned = categories.reduce((sum, item) => sum + item.earned, 0);
-  const inProgress = categories.reduce((sum, item) => sum + item.inProgress, 0);
+  const required = round2(categories.reduce((sum, item) => sum + item.required, 0));
+  const earned = round2(categories.reduce((sum, item) => sum + item.earned, 0));
+  const inProgress = round2(categories.reduce((sum, item) => sum + item.inProgress, 0));
   return {
     categories,
     required,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from './ui/button';
@@ -16,6 +17,7 @@ export function SearchSelect({ id, value, onChange, options, placeholder }: {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(-1);
+  const reduce = useReducedMotion();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const typed = query?.trim() ?? '';
@@ -86,17 +88,23 @@ export function SearchSelect({ id, value, onChange, options, placeholder }: {
         }}>
         <ChevronDown aria-hidden className={cn('size-4', open && 'rotate-180')} />
       </Button>
-      {open ? <ul ref={list} id={`${id}-options`} role="listbox" aria-label={placeholder}
-        className="control-menu search-select-menu absolute z-20 mt-1 max-h-56 w-full overflow-y-auto overscroll-contain text-sm">
-        {matches.map((option, index) => <li key={option.value} id={optionId(index)} role="option" aria-selected={option.value === value}
-          data-active={index === active}
-          className="control-option flex cursor-pointer items-center justify-between gap-2 px-2"
-          onMouseDown={(event) => event.preventDefault()} onClick={() => choose(option.value)}>
-          <span className="min-w-0 wrap-break-word">{option.label}</span>
-          {option.value === value ? <Check aria-hidden className="size-4 shrink-0 text-brand" /> : null}
-        </li>)}
-        {!matches.length ? <li role="presentation" className="px-2 py-2 text-ink-2">输入名称以添加</li> : null}
-      </ul> : null}
+      <AnimatePresence>
+        {open ? <motion.ul ref={list} id={`${id}-options`} role="listbox" aria-label={placeholder}
+          initial={reduce ? false : { opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? undefined : { opacity: 0, y: -4 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="control-menu search-select-menu absolute z-20 mt-1 max-h-56 w-full overflow-y-auto overscroll-contain text-sm">
+          {matches.map((option, index) => <li key={option.value} id={optionId(index)} role="option" aria-selected={option.value === value}
+            data-active={index === active}
+            className="control-option flex cursor-pointer items-center justify-between gap-2 px-2"
+            onMouseDown={(event) => event.preventDefault()} onClick={() => choose(option.value)}>
+            <span className="min-w-0 wrap-break-word">{option.label}</span>
+            {option.value === value ? <Check aria-hidden className="size-4 shrink-0 text-brand" /> : null}
+          </li>)}
+          {!matches.length ? <li role="presentation" className="px-2 py-2 text-ink-2">输入名称以添加</li> : null}
+        </motion.ul> : null}
+      </AnimatePresence>
     </div>
   );
 }

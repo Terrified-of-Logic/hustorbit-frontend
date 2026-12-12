@@ -455,6 +455,12 @@ input[type='checkbox']:focus-visible {
   text-transform: uppercase;
 }
 
+/* 登录 / onboarding 品牌面板的 kicker：比通用 kicker 大一号 */
+.brand-kicker {
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .meta-zh {
   /* type-exempt: typography.md 的 small 角色就是 12/18 */
   font-family: var(--font-sans);
@@ -1754,14 +1760,4 @@ details[open]::details-content {
   content-visibility: visible;
 }
 
-/* 搜索型下拉（SearchSelect）的菜单入场 */
-@keyframes hus-menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-.search-select-menu {
-  animation: hus-menu-in 160ms var(--ease-out) both;
-}
+/* 搜索型下拉（SearchSelect）的菜单入场由 framer-motion 控制 */

@@ -169,7 +169,7 @@ export function Metric({
   className?: string;
   label: string;
   value: ReactNode;
-  hint?: string;
+  hint?: ReactNode;
   tone?: 'default' | 'positive' | 'negative';
 }) {
   return (

@@ -56,6 +56,8 @@ interface CourseState {
 
 function courseState(record: CourseRecord | undefined): CourseState {
   if (!record) return { label: '未修', tone: 'todo' };
+  // 没有课表/成绩时按培养方案学期推断为已修，没有分数可核对。
+  if (record.assumed) return { label: '已修', tone: 'done' };
   if (record.status === 'completed' && record.score === null) return { label: '成绩待核对', tone: 'todo' };
   if (record.status === 'in_progress') return { label: '在修', tone: 'active' };
   if (record.score !== null && record.score >= 60) return { label: `已修 ${score(record.score, 0)} 分`, tone: 'done' };
@@ -125,7 +127,11 @@ function SummaryMetrics({ model, target, bonus, onTarget }: {
               />
             </div>
           }
-          hint="仅用于本次推演，长期目标可在个人设置中修改"
+          hint={
+            <>
+              仅用于本次推演，长期目标可在<Link to="/app/account" className="underline underline-offset-4 hover:text-ink">个人设置</Link>中修改
+            </>
+          }
         />
         <Metric
           label="与目标的差距"
@@ -410,15 +416,15 @@ function WeightedAnalysisCard({ model, clauses }: { model: AcademicModel; clause
     >
       <div>
         {clauses.length ? <div>
-          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{clauses.map((clause, index) => <li key={index} className="border-t border-line/60 pt-2">
-            <h4 className="text-sm font-medium">
+          <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{clauses.map((clause, index) => <li key={index} className="border-t border-line/60 pt-2">
+            <h4 className="text-base font-medium">
               {clause.sourceUrl
                 ? <a className="underline underline-offset-4" href={clause.sourceUrl} target="_blank" rel="noreferrer">{clauseTitle(clause.section ?? '细则原文')}</a>
                 : clauseTitle(clause.section ?? '')}
             </h4>
-            {clause.summary ? <p className="mt-1 text-xs leading-5 text-ink-2">{clause.summary}</p> : null}
+            {clause.summary ? <p className="mt-1 text-sm leading-6 text-ink-2">{clause.summary}</p> : null}
           </li>)}</ul>
-        </div> : <p className="text-sm text-ink-2">暂无适用条款</p>}
+        </div> : <p className="text-base text-ink-2">暂无适用条款</p>}
       </div>
     </SectionCard>
   );
@@ -466,7 +472,12 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
   const bonusItems = useMemo(() => readParticipated(account?.id).map((item) => ({ name: item.name, bonus: item.bonus })),
     [account?.id]);
   const hasElectiveRules = Boolean(details.data && ((details.data.electiveGroups?.length ?? 0) > 0 || (details.data.substitutions?.length ?? 0) > 0));
-  const matched = useMemo(() => matchCurriculum(courses, curriculum, assigned, modules), [courses, curriculum, assigned, modules]);
+  const term = currentTerm();
+  const semester = record ? Math.max(1, 2 * (Number(term.slice(0, 4)) - record.enrollmentYear) + Number(term[4])) : currentSemester(profile.grade);
+  const matched = useMemo(
+    () => matchCurriculum(courses, curriculum, assigned, modules, semester),
+    [courses, curriculum, assigned, modules, semester],
+  );
   const model = useMemo<AcademicModel>(() => {
     const matchedForProgress = curriculumRecords(matched, curriculum);
     const counted = policyRecords(matched, published, record?.enrollmentYear);
@@ -475,8 +486,6 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
     const values = Object.fromEntries(
       adjustable.map((course) => [course.id, expected[scenarioCourseID(course)] ?? estimateScore(course)] as const),
     );
-    const term = currentTerm();
-    const semester = record ? Math.max(1, 2 * (Number(term.slice(0, 4)) - record.enrollmentYear) + Number(term[4])) : currentSemester(profile.grade);
     const byCode = new Map(matchedForProgress.map((course) => [course.code, course]));
     return {
       policy, precision, curriculum, counted, semester, byCode,
@@ -491,7 +500,7 @@ function AcademicContent({ profile, view = 'analysis' }: { profile: Profile; vie
       required: requiredAverage(counted, target, policy),
       expected: values,
     };
-  }, [profile, record, matched, target, expected, curriculum, policy, published, precision]);
+  }, [profile, record, matched, target, expected, curriculum, policy, published, precision, semester]);
 
   async function saveScenario(targetId?: string) {
     setSaving(true);

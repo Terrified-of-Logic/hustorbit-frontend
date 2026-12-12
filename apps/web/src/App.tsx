@@ -66,7 +66,7 @@ export default function App() {
     <AppProvider>
       <AcademicCatalogProvider>
         <DataProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.VITE_ROUTER_BASE || undefined}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/competitions" element={<PublicLayout><CompetitionsPage /></PublicLayout>} />

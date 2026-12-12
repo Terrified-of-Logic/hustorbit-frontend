@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ApiError, describeError } from '@/app/api';
 import { useApp } from '@/app/store';
@@ -38,6 +38,7 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (account) return <Navigate to="/app" replace />;
@@ -54,7 +55,9 @@ export function AuthPage() {
     };
 
     setError(null);
-    const errors = mode === 'register' ? registrationErrors(trimmedNickname, password) : {};
+    const errors: FieldErrors = mode === 'register' ? registrationErrors(trimmedNickname, password) : {};
+    if (!trimmedNickname) errors.nickname = '请输入昵称';
+    if (!password) errors.password = '请输入密码';
     if (errors.nickname || errors.password) {
       showFieldErrors(errors);
       return;
@@ -100,7 +103,17 @@ export function AuthPage() {
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className="canvas-grain grid min-h-screen bg-paper lg:grid-cols-[1fr_1.1fr]"
     >
-      <BrandPanel logoTo="/" magnetic />
+      <BrandPanel
+        logoTo="/"
+        magnetic
+        heading={(
+          <>
+            华中科技大学
+            <br />
+            学业规划平台
+          </>
+        )}
+      />
       <div className="site-canvas flex flex-col justify-center overflow-hidden px-6 py-10 sm:px-12 lg:px-20">
         <div aria-hidden="true" className="auth-art" />
         <div className="relative z-10 mx-auto w-full max-w-sm">
@@ -133,6 +146,7 @@ export function AuthPage() {
               value={mode}
               onValueChange={(value) => {
                 setMode(value as Mode);
+                setShowPassword(false);
                 setFieldErrors({});
                 setError(null);
               }}
@@ -166,17 +180,23 @@ export function AuthPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">密码</Label>
-              <Input
-                id="password"
-                name="password"
-                className="h-11"
-                type="password"
-                value={password}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={fieldErrors.password ? 'password-error' : mode === 'register' ? 'password-hint' : undefined}
-                onChange={(event) => editField('password', event.target.value)}
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  name="password"
+                  className="h-11 pr-12"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'password-error' : mode === 'register' ? 'password-hint' : undefined}
+                  onChange={(event) => editField('password', event.target.value)}
+                />
+                <Button type="button" size="icon-lg" variant="ghost" className="absolute top-0 right-0"
+                  aria-label={showPassword ? '隐藏密码' : '显示密码'} onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </Button>
+              </div>
               {fieldErrors.password ? <p id="password-error" role="alert" className="text-sm text-destructive">{fieldErrors.password}</p>
                 : mode === 'register' ? <p id="password-hint" className="text-xs text-muted-foreground">至少 6 个字符，最多 72 字节</p> : null}
             </div>

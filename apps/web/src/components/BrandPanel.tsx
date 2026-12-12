@@ -1,10 +1,21 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { KandinskyArt } from '@/components/KandinskyArt';
 import { Logo } from '@/components/Logo';
 
 /** 登录左侧的品牌面板：亮纸 + 康定斯基构成，小屏隐藏。logoTo 给了就让 Logo 可以点回首页。 */
-export function BrandPanel({ logoTo, magnetic = false }: { logoTo?: string; magnetic?: boolean }) {
+export function BrandPanel({
+  logoTo,
+  magnetic = false,
+  kicker = 'HUSTORBIT / YOUR ORBIT',
+  heading,
+}: {
+  logoTo?: string;
+  magnetic?: boolean;
+  kicker?: string;
+  heading?: ReactNode;
+}) {
   const reduce = useReducedMotion();
 
   return (
@@ -30,11 +41,15 @@ export function BrandPanel({ logoTo, magnetic = false }: { logoTo?: string; magn
         transition={{ duration: 0.2, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 max-w-md space-y-4"
       >
-        <div className="kicker text-brand-deep">HUSTORBIT / YOUR ORBIT</div>
+        <div className="brand-kicker kicker text-brand-deep">{kicker}</div>
         <h2 className="h2">
-          比赛、课程和学业
-          <br />
-          放在一起看
+          {heading ?? (
+            <>
+              比赛、课程和学业
+              <br />
+              放在一起看
+            </>
+          )}
         </h2>
       </motion.div>
       {/* 占位：原来这里有一行脚注，删字后保留高度，避免整块内容被 justify-between 推到底部 */}

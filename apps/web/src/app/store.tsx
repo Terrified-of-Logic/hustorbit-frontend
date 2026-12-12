@@ -376,7 +376,7 @@ export function useBingyan() {
       return examAt ? { ...course, examAt } : course;
     });
     const trainingCourse: CourseRecord[] = training.length ? [{
-      id: `by-training:${data.term?.id ?? ''}:in_progress`, name: '工训', code: '',
+      id: `by-training:${data.term?.id ?? ''}:in_progress`, name: '工程实践训练', code: '',
       credits: 0, creditStatus: 'missing', category: '实践', categoryKnown: true, categorySource: 'bingyan',
       term: training[0].term || data.term?.id, semester: termSemester(training[0].term || data.term?.id, profileRecord?.enrollmentYear),
       status: 'in_progress', score: null, source: 'bingyan',
@@ -395,6 +395,8 @@ export function useBingyan() {
       grade.syncedId === course.syncedId && grade.term === course.term));
     const drafts = (draftCourses.data?.items ?? []).map((course): CourseRecord => ({
       ...course, code: course.courseCode, categorySource: 'user', source: 'manual', score: null, status: 'in_progress',
+      // 手动录入时用户自己选了类别，类别是确定的，别让未匹配培养方案的课被当成「类别未知」排除。
+      categoryKnown: Boolean(course.category),
       semester: termSemester(course.term, profileRecord?.enrollmentYear),
     }));
     const old = localData.manualCourses.filter((course) => !drafts.some(({ id }) => id === course.id));
@@ -432,6 +434,13 @@ function shanghaiDate() {
 export function currentTerm() {
   const [year, month] = shanghaiDate().split('-').map(Number);
   return month >= 9 ? `${year}1` : month <= 1 ? `${year - 1}1` : `${year - 1}2`;
+}
+
+/** 当前学期序号（1..maxSemester）：按入学年份和当前学期推算，用于按培养方案推断已修课程。 */
+export function semesterOfEnrollment(enrollmentYear?: number) {
+  if (!enrollmentYear) return 1;
+  const term = currentTerm();
+  return Math.max(1, 2 * (Number(term.slice(0, 4)) - enrollmentYear) + Number(term[4]));
 }
 
 const DataContext = createContext<{

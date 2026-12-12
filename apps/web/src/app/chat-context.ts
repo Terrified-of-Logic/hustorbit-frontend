@@ -7,7 +7,7 @@ import { curriculumRecords, matchCurriculum, policyRecords, scenarioCourseID, us
 import type { AgentAcademicContext } from './api';
 import { competitionFromAPI, rankingFromAPI, type CompetitionList } from './competition-data';
 import { useResource } from './resources';
-import { useApp, useBingyan } from './store';
+import { semesterOfEnrollment, useApp, useBingyan } from './store';
 
 export function useAgentContext() {
   const { api, account, profile, target, profileRecord, consent, personalization, recommendationScope } = useApp();
@@ -16,7 +16,7 @@ export function useAgentContext() {
   const list = useResource<CompetitionList>(api, account ? '/competitions' : null, recommendationScope);
 
   return useMemo(() => {
-    const matched = matchCurriculum(courses, curriculum, assigned, modules);
+    const matched = matchCurriculum(courses, curriculum, assigned, modules, semesterOfEnrollment(profileRecord?.enrollmentYear));
     const counted = policyRecords(matched, published, profileRecord?.enrollmentYear);
     const weighted = weightedScore(counted, policy);
     const ranked = list.data?.groups.flatMap(({ items }) =>

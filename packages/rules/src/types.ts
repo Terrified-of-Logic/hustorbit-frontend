@@ -116,6 +116,8 @@ export interface CourseRecord {
   /** 本人预估分（在修课程没出成绩时用于复习规划），0..100 */
   expectedScore?: number;
   difficulty?: Difficulty;
+  /** 没有课表/成绩时按培养方案学期推断出来的「已修」，只算学分进度，不进加权 */
+  assumed?: boolean;
   source: 'bingyan' | 'manual';
 }
 

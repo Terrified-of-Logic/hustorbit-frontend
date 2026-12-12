@@ -68,11 +68,11 @@ function MiniGauge({ color }: { color: string }) {
 const BLOCKS = [
   {
     title: '课程',
-    question: '每门课对总加权拉动多少？',
+    question: '每门课的价值是多少？',
     color: 'var(--course)',
     ink: 'var(--course-ink)',
     art: MiniBars,
-    points: ['连接冰岩后列出全部课程', '每门课直达 1037wiki 对应页面', '按学分和提分空间安排复习'],
+    points: ['连接冰岩后列出全部课程', '每门课直达 1037wiki 对应页面', '综合各项因素排出复习优先级'],
   },
   {
     title: '学业',
@@ -88,8 +88,14 @@ const BLOCKS = [
     color: 'var(--competition)',
     ink: 'var(--competition-ink)',
     art: MiniTimeline,
-    points: ['报名起止、要求、级别', '按时间查看备赛任务'],
+    points: ['报名起止、要求、级别', '生成备战时间线，一步步勾选进度'],
   },
+];
+
+const STEPS = [
+  { title: '注册', description: '昵称加密码、无需学号信息', color: 'var(--competition)' },
+  { title: '填写画像', description: '学院、年级、兴趣', color: 'var(--course)' },
+  { title: '看到结论', description: '综合分析现状，规划你的下一步', color: 'var(--academic)' },
 ];
 
 /**
@@ -156,23 +162,20 @@ export function LandingPage() {
       <LandingHero />
 
       <main>
-        <section id="blocks" className="mx-auto w-full max-w-[1200px] px-6 py-10 sm:py-20 lg:px-10 lg:py-28">
+        <section id="blocks" className="mx-auto w-full max-w-[1200px] px-6 py-20 lg:px-10 lg:py-28">
           <div className="border-b border-line pb-6">
-            <h2 className="h2">学业与竞赛</h2>
+            <h2 className="h2">回答三个具体问题</h2>
           </div>
 
-          <div className="mt-6 grid gap-x-8 gap-y-8 md:grid-cols-3">
+          <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-3">
             {BLOCKS.map((block, index) => {
               const Art = block.art;
               return (
                 <Reveal key={block.title} delay={index * 0.08}>
                   <article className="flex h-full flex-col border-t-2 pt-5" style={{ borderColor: block.color }}>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="kicker" style={{ color: block.ink }}>
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="meta-zh">{block.title}</span>
-                    </div>
+                    <span className="kicker" style={{ color: block.ink }}>
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
                     <h3 className="mt-3 text-[20px] leading-[28px] font-normal">{block.question}</h3>
                     <div className="mt-5 bg-card px-4 py-2">
                       <Art color={block.color} />
@@ -192,26 +195,72 @@ export function LandingPage() {
           </div>
         </section>
 
+        <section id="flow" className="canvas-grain border-y border-line bg-card">
+          <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
+            <div>
+              <h2 className="h2">三步启动</h2>
+            </div>
+            <div>
+              <div className="grid gap-0 border-t border-line md:grid-cols-3">
+                {STEPS.map((step, index) => (
+                  <Reveal key={step.title} delay={index * 0.08} className="h-full">
+                    <div className="flex h-full flex-col gap-3 border-b border-line py-6 md:border-r md:px-6 md:last:border-r-0">
+                      <span aria-hidden className="text-[56px] leading-[1] font-light tabular" style={{ color: step.color, opacity: 0.35 }}>
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="text-[20px] leading-[28px]">{step.title}</h3>
+                      <p className="body-text text-ink-2">{step.description}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="trust" className="mx-auto grid w-full max-w-[1200px] gap-10 px-6 py-20 lg:grid-cols-[220px_1fr] lg:px-10 lg:py-24">
           <div>
-            <h2 className="h2">数据来源</h2>
+            <h2 className="h2">数据信息</h2>
           </div>
-          <ul className="divide-y divide-line border-y border-line text-sm leading-6">
-            <li className="py-3">竞赛信息来自各学院通知。</li>
-            <li className="py-3">课表来自冰岩开放平台，成绩由本人录入。</li>
-            <li className="py-3">培养方案和推免细则按学院整理，以学院最新公告为准。</li>
-          </ul>
+          <div className="grid gap-10 md:grid-cols-2">
+            <div>
+              <h3 className="text-[16px] leading-[24px] font-medium">给谁用</h3>
+              <p className="body-text mt-2 text-ink-2">想把竞赛和学业路径想清楚的本科生</p>
+              <ul className="mt-4 border-t border-line">
+                {['大一：不知道有哪些比赛，也不知道从哪查。', '大二：多个比赛同时出现，在课业与比赛中反复纠结权衡。', '大三：剩下的学分怎么修，想先看清再定。'].map((line) => (
+                  <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-[16px] leading-[24px] font-medium">数据从哪来</h3>
+              <p className="body-text mt-2 text-ink-2">数据会在页面上标注</p>
+              <ul className="mt-4 border-t border-line">
+                {[
+                  '竞赛：来自各学院通知，页面标注数据截至日期。',
+                  '课程与课表来自冰岩开放平台，成绩需要用户本人录入。',
+                  '培养方案和推免细则：按学院整理，公式以学院最新细则为准。',
+                ].map((line) => (
+                  <li key={line} className="border-b border-line py-3 text-[14px] leading-[24px]">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
 
         <section className="canvas-grain relative overflow-hidden border-t border-line bg-paper-2">
           <KandinskyArt className="pointer-events-none absolute -right-52 -bottom-60 hidden w-[560px] opacity-55 lg:block" magnetic />
-          <div className="relative mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-8 lg:px-10 lg:py-16">
+          <div className="relative mx-auto flex w-full max-w-[1200px] items-center justify-between gap-8 px-6 py-14 lg:px-10 lg:py-16">
             <div>
-              <h2 className="h2">快速开始</h2>
+              <h2 className="text-[40px] leading-[1.15] font-normal">快速开始</h2>
             </div>
             <Button asChild size="lg" className="h-12 px-6">
               <Link to="/auth">
-                登录 / 注册
+                进入登录页面
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
@@ -224,6 +273,7 @@ export function LandingPage() {
           <p className="meta-zh">
             Hustorbit · <Link to="/competitions" className="underline underline-offset-4">公开竞赛</Link>
           </p>
+          <p className="kicker text-ink-3">HUSTORBIT / 2026</p>
         </div>
       </footer>
     </div>

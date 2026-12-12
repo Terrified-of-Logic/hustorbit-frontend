@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { courseLeverage, reviewPriority } from '@hustorbit/rules';
 import type { CourseCategory, CourseRecord } from '@hustorbit/rules';
 import { describeError } from '@/app/api';
-import { currentTerm, useBingyan, useData, useProfile, useSettings } from '@/app/store';
+import { currentTerm, semesterOfEnrollment, useBingyan, useData, useProfile, useSettings } from '@/app/store';
 import { findCurriculumCourse, matchCurriculum, policyRecords, useAcademicCatalog } from '@/app/academic-data';
 import { DisclosureSummary, EmptyState, PageHeader, SectionCard, StateBanner } from '@/components/common';
 import { FieldSelect } from '@/components/FieldSelect';
@@ -94,7 +94,7 @@ type Editor = CourseRecord | 'new' | 'past';
 export function CoursesPage() {
   const { target } = useSettings();
   const { today } = useData();
-  const { status, keyMasked, updatedAt, courses, connect, disconnect, bindingPending, removeManualCourse, setExpectedScore, grades, draftCourses, confirmCatalogCredits } = useBingyan();
+  const { status, keyMasked, updatedAt, courses, feed, connect, disconnect, bindingPending, removeManualCourse, setExpectedScore, grades, draftCourses, confirmCatalogCredits } = useBingyan();
   const { record } = useProfile();
   const { choices, details, items, selected, policy, curriculum, published, assigned, modules } = useAcademicCatalog();
   const [key, setKey] = useState('');
@@ -104,7 +104,7 @@ export function CoursesPage() {
   const [editor, setEditor] = useState<Editor>();
   const [resource, setResource] = useState<{ id: string; name: string; mode: 'evaluation' | 'materials' }>();
   const displayCourses = useMemo(
-    () => matchCurriculum(courses, curriculum, assigned, modules).sort((a, b) => (b.credits || 0) - (a.credits || 0)),
+    () => matchCurriculum(courses, curriculum, assigned, modules, semesterOfEnrollment(record?.enrollmentYear)).sort((a, b) => (b.credits || 0) - (a.credits || 0)),
     [courses, curriculum, assigned, modules],
   );
   const eligibleCourses = policyRecords(displayCourses, published, record?.enrollmentYear);
@@ -162,6 +162,11 @@ export function CoursesPage() {
             setEditor('new');
           }}>添加课程</Button>}>
           {gradeError ? <p role="alert" className="text-sm text-destructive">{gradeError}</p> : null}
+          {status === 'connected' && feed.data && !feed.data.term && !feed.data.schedule.length ? (
+            <div className="mb-3 bg-course-soft px-3 py-2 text-sm">
+              冰岩还没有你的课表。在 Houstoday App 的「设置 → 课表云同步」上传本学期课表后，这里会显示在修课程。
+            </div>
+          ) : null}
           {unresolved > 0 ? <div className="mb-3 flex flex-wrap items-center justify-between gap-2 bg-course-soft px-3 py-2 text-sm">
             <span>{unresolved} 门暂未匹配学分{choices.loading || details.loading ? ' · 正在读取培养方案'
               : choices.error || details.error ? ' · 培养方案读取失败'

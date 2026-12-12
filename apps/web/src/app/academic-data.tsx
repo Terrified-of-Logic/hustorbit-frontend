@@ -204,13 +204,34 @@ function withoutBrackets(value: string) {
   return value.replace(/[（(][^）)]*[）)]/g, '');
 }
 
-const SPORTS_OPTION = /^(?:网球|篮球|足球|排球|乒乓球|羽毛球|游泳|武术|健美操|定向|体育舞蹈)(?:[<(])?[一二三四](?:[>)])?(?:\(a类\))?$/;
+/** 华科公共体育选项课的项目名（选项课 A/B 类 + 保健课），用于把各种体育项目归到「大学体育」。 */
+const PE_PROJECTS = [
+  '足球', '篮球', '排球', '气排球', '网球', '羽毛球', '乒乓球',
+  '户外运动', '健美', '体育舞蹈', '瑜伽', '大众健美操', '健美操', '形体',
+  '大众艺术体操', '艺术体操', '体操', '啦啦操', '武术', '太极柔力球', '太极拳',
+  '跆拳道', '散打', '合球', '毽球', '手球', '女子防身术', '龙舟运动', '龙舟', '舞龙', '双健',
+  '田径', '游泳', '定向越野', '橄榄球', '射箭', '皮划艇', '匹克球', '攀岩', '轮滑',
+  '跳绳', '健身气功', '街舞', '飞盘', '体育保健', '体质健康促进',
+];
+
+/** 去掉班型、水平和分类后缀：网球（一）/ 网球<二> / 网球一 / 足球 A类 → 项目名。 */
+const PE_SUFFIX = /(?:[（(<][^）)>]*[）)>]|[一二三四]|水平[一二三四]|A类|B类|\d+)+$/i;
+
+function isSportsCourse(name: string) {
+  const normalized = normalizedName(name);
+  if (/^大学体育/.test(normalized)) return true;
+  const core = normalized.replace(PE_SUFFIX, '');
+  return PE_PROJECTS.some((project) => core === project || core.startsWith(project));
+}
 
 function matchTimetableCourse(record: CourseRecord, curriculum: Curriculum) {
-  if (record.source !== 'bingyan' || record.semester < 1) return;
+  if (record.semester < 1) return;
   const name = normalizedName(record.name);
-  const title = name === '工训' ? /^工程训练\(/ : SPORTS_OPTION.test(name) ? /^大学体育\(/ : undefined;
-  if (!title) return;
+  // 冰岩课表的 [工训] 并成一条，按培养方案里的「工程训练（七）」算；各种体育项目都归「大学体育」。
+  const training = name === '工训' || name === '工程实践训练' || name === '工程训练';
+  const sports = isSportsCourse(record.name);
+  if (!training && !sports) return;
+  const title = training ? /^工程训练\(/ : /^大学体育\(/;
   const matching = curriculum.courses.filter((course) =>
     title.test(normalizedName(course.name)) &&
     (course.semesterList?.length ? course.semesterList.includes(record.semester)
@@ -218,10 +239,43 @@ function matchTimetableCourse(record: CourseRecord, curriculum: Curriculum) {
   return matching.length === 1 ? matching[0] : undefined;
 }
 
+/**
+ * 没有课表/成绩数据时的推断：培养方案里建议修读学期早于当前学期的课程，视为已经修过。
+ * 只用于学分进度，不参与加权（没有分数）。
+ */
+export function assumedCompletedCourses(curriculum: Curriculum, semester: number): CourseRecord[] {
+  const current = Math.max(1, Math.trunc(semester));
+  const assumed: CourseRecord[] = [];
+  for (const course of curriculum.courses) {
+    const first = course.semesterList?.length ? Math.min(...course.semesterList) : course.semester;
+    if (first < 1 || first >= current) continue;
+    const assumedCourse: CourseRecord = {
+      id: `cur-assumed:${course.code || course.name}`,
+      code: course.code,
+      name: course.name,
+      credits: course.credits,
+      category: course.category,
+      categoryKnown: true,
+      categorySource: 'curriculum',
+      moduleId: course.moduleId,
+      semester: first,
+      status: 'completed',
+      score: null,
+      assumed: true,
+      creditStatus: 'confirmed',
+      creditSource: 'curriculum',
+      source: 'manual',
+    };
+    assumed.push(assumedCourse);
+  }
+  return assumed;
+}
+
 export function matchCurriculum(
   courses: CourseRecord[], curriculum: Curriculum, assigned?: Map<string, string>, modules?: Map<string, CourseCategory>,
+  semester?: number,
 ): CourseRecord[] {
-  return courses.map((record) => {
+  const records: CourseRecord[] = courses.map((record): CourseRecord => {
     const matched = findCurriculumCourse(curriculum, record.name, record.code) ?? matchTimetableCourse(record, curriculum);
     const extracurricular = matched ? undefined : curriculum.extracurricularCourses?.find((course) =>
       course.credits > 0 && normalizedName(course.name) === normalizedName(record.name));
@@ -245,6 +299,15 @@ export function matchCurriculum(
       creditStatus: useCredits ? 'confirmed' : record.creditStatus,
     };
   });
+  if (!semester) return records;
+  // 培养方案里的早学期课程按已修补上，已有同名/同代码记录的不重复加。
+  const knownCodes = new Set(records.map((course) => course.code).filter(Boolean));
+  const knownNames = new Set(records.map((course) => normalizedName(course.name)));
+  for (const course of assumedCompletedCourses(curriculum, semester)) {
+    if ((course.code && knownCodes.has(course.code)) || knownNames.has(normalizedName(course.name))) continue;
+    records.push(course);
+  }
+  return records;
 }
 
 function normalizedName(value: string) {
@@ -257,7 +320,7 @@ export function curriculumRecords(courses: CourseRecord[], curriculum: Curriculu
   const rank = (course: CourseRecord) => course.score !== null && course.score >= 60 ? 3 : course.status === 'in_progress' ? 2 : 1;
   for (const record of courses) {
     const required = known.get(record.code);
-    if ((!required && !record.moduleId) || (record.status === 'completed' && record.score === null)) continue;
+    if ((!required && !record.moduleId) || (record.status === 'completed' && record.score === null && !record.assumed)) continue;
     const identity = record.code || record.syncedId || record.id;
     const previous = picked.get(identity);
     if (!previous || rank(record) > rank(previous)) {
@@ -271,8 +334,17 @@ export function curriculumRecords(courses: CourseRecord[], curriculum: Curriculu
 export function policyRecords(courses: CourseRecord[], policy: PolicyRecord | undefined, enrollmentYear: number | undefined) {
   if (!policy) return courses;
   const moduleIds = new Set(policy.includedModuleIds);
+  // 素质教育基础必修（思政、英语、语文、体育）按统一口径计入加权，不受细则模块范围影响。
+  const GENERAL_REQUIRED = 'general-required';
   const eligible = courses.filter((course) => {
-    if (moduleIds.size && (!course.moduleId || !moduleIds.has(course.moduleId))) return false;
+    if (moduleIds.size) {
+      if (course.moduleId) {
+        if (!moduleIds.has(course.moduleId) && course.moduleId !== GENERAL_REQUIRED) return false;
+      } else if (course.category !== '必修') {
+        // 培养方案没收录的课没有模块可查：公共必修（如军事理论）按必修计入，选修和未知类别不计。
+        return false;
+      }
+    }
     const validTerm = course.term && /^\d{4}[12]$/.test(course.term);
     const year = validTerm ? Number(course.term?.slice(0, 4)) : 0;
     if (policy.firstAcademicYears && enrollmentYear && (year < enrollmentYear || year >= enrollmentYear + policy.firstAcademicYears)) return false;
