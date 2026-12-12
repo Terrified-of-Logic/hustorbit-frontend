@@ -44,7 +44,6 @@ export function OnboardingPage() {
             <Button type="submit" disabled={busy || !profileDraftComplete(draft)} className="mt-5 h-10 w-full">
               {busy ? '保存中…' : '进入工作区'}
             </Button>
-            {!profileDraftComplete(draft) && !busy ? <p className="mt-3 text-sm text-ink-2">填完学院、专业、入学年份和年级就能进入工作区</p> : null}
             <Button type="button" variant="ghost" className="mt-2 w-full" onClick={() => { logout(); navigate('/auth', { replace: true }); }}>
               换个账号
             </Button>
