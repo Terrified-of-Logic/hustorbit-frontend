@@ -73,10 +73,21 @@ export function LandingHero() {
               <h1>Hustorbit</h1>
 
               <div className="lede-body">
-                <Link className="cta" to="/auth" onClick={start}>
-                  <span>开始</span>
-                  <span className="arrow" />
-                </Link>
+                <div className="lede-actions">
+                  <Link className="cta" to="/auth" onClick={start}>
+                    <span>开始</span>
+                    <span className="arrow" />
+                  </Link>
+                  <a className="cta cta-secondary" href="#blocks" onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById('blocks')?.scrollIntoView({
+                      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                      block: 'start',
+                    });
+                  }}>
+                    <span>查看介绍</span>
+                  </a>
+                </div>
               </div>
 
               <div className="bottom">

@@ -158,6 +158,18 @@
   width: 100%;
 }
 
+.trail-hero .lede-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.trail-hero .lede-actions .cta {
+  margin-top: 0;
+}
+
 .trail-hero .lede .cta {
   /* type-exempt: 概念稿按钮 16/20 */
   display: flex;
@@ -447,5 +459,30 @@
   .trail-hero .lede .cta::after {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* 首屏次按钮：查看介绍。描边 + 透明底，和「开始」形成主次。 */
+.trail-hero .lede .cta-secondary {
+  background: transparent;
+  color: rgba(232, 226, 214, 0.92);
+  border: 1px solid rgba(232, 226, 214, 0.32);
+}
+
+.trail-hero .lede .cta-secondary:hover {
+  background: transparent;
+  border-color: rgba(232, 226, 214, 0.72);
+  color: #f4ecd8;
+}
+
+@media (min-width: 1100px) {
+  .trail-hero .lede-actions {
+    margin-top: 56px;
+  }
+
+  .trail-hero .lede .cta-secondary {
+    padding: 20px 28px;
+    font-size: 20px;
+    margin-top: 56px;
   }
 }
