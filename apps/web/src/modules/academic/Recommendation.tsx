@@ -43,7 +43,7 @@ function RuleSummary({ text }: { text: string }) {
   </p>;
 }
 
-function PolicyRewards({ policy }: { policy: PolicyRecord }) {
+function PolicyRewards({ policy, showSource = true }: { policy: PolicyRecord; showSource?: boolean }) {
   const [query, setQuery] = useState('');
   const cspClause = policy.clauses?.find((clause) => /CSP/i.test(clause.section ?? ''));
   // CSP 也是普通加分条目，排在 A 类前面
@@ -56,12 +56,9 @@ function PolicyRewards({ policy }: { policy: PolicyRecord }) {
   const key = query.normalize('NFKC').trim().toLowerCase();
   const visible = rules.filter(({ name, code }) => `${code} ${name}`.normalize('NFKC').toLowerCase().includes(key));
   return <div className="space-y-6 text-base">
-    {policy.rewardSource?.sourceUrl ? <a className="text-base font-medium underline underline-offset-4" href={policy.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
+    {showSource && policy.rewardSource?.sourceUrl ? <a className="text-base font-medium underline underline-offset-4" href={policy.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
       {policy.rewardSource.section ?? '奖励加分细则'}
     </a> : null}
-    {policy.rewardNotes?.length ? <ul className="space-y-3 text-base leading-7 text-ink-2">
-      {policy.rewardNotes.map((note) => <li key={note}>{note}</li>)}
-    </ul> : null}
     {rules.length > 8 ? <Input type="search" aria-label="搜索加分项目" placeholder="输入赛事名称或项目编号"
       className="h-12 border-line-strong bg-paper px-3 text-base" value={query}
       onChange={(event) => setQuery(event.target.value)} /> : null}
@@ -87,7 +84,7 @@ export function RecommendationPage() {
   const rec = useResource<RecommendationData>(api, cohort ? `/recommendation?${new URLSearchParams({ cohort })}` : null, scope);
   const published = rec.data?.policies.find((policy) => policy.status === 'published');
   const reference = published?.cohort && published.cohort < Number(cohort);
-  const hasRewards = Boolean(published && (published.rewardSource || published.rewardNotes?.length || published.rewardRules?.length
+  const hasRewards = Boolean(published && (published.rewardSource || published.rewardRules?.length
     || published.clauses?.some((clause) => /CSP/i.test(clause.section ?? ''))));
   return <div className="space-y-6">
     <header className="titled-subnav-header">
@@ -109,8 +106,13 @@ export function RecommendationPage() {
     {rec.error ? <p role="alert">{rec.error} <Button size="sm" onClick={rec.reload}>重试</Button></p> : null}
     {rec.data ? <>
       {reference ? <p className="meta-zh">{rec.data.cohort} 届暂参照 {published?.cohort} 届细则，以本届正式公告为准。</p> : null}
-      <SectionCard title="竞赛与奖励加分" accent="academic" headerClassName="mb-2">
-        {hasRewards && published ? <PolicyRewards key={published.id} policy={published} /> : null}
+      <SectionCard title="竞赛与奖励加分" accent="academic" headerClassName="mb-2"
+        actions={published?.rewardSource?.sourceUrl ? <a
+          className="max-w-[20rem] text-right text-sm font-medium leading-5 text-ink-2 underline-offset-4 hover:underline"
+          href={published.rewardSource.sourceUrl} target="_blank" rel="noreferrer">
+          {published.rewardSource.section ?? '奖励加分细则'}
+        </a> : undefined}>
+        {hasRewards && published ? <PolicyRewards key={published.id} policy={published} showSource={false} /> : null}
         {rec.data.items.length ? <RecognitionRules names items={rec.data.items} /> : null}
         {!hasRewards && !rec.data.items.length ? <p className="text-sm">暂无适用的认定条款，具体加分请以学院公告为准。</p> : null}
       </SectionCard>
