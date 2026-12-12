@@ -1,16 +1,14 @@
 import { lazy, Suspense, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { cn } from 'cn';
-import { Copy, Maximize2, MoreHorizontal, Pencil, Send, Settings2, Sparkles, Square, Trash2, X } from 'lucide-react';
-import { Link } from 'react-router';
+import { Copy, Maximize2, MoreHorizontal, Pencil, Send, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { PRESET_QUESTIONS } from '@hustorbit/rules';
 import { useAgentChat } from '@/app/agent-chat';
-import { useCandidates } from '@/app/ai-candidates';
 import { useAgentContext } from '@/app/chat-context';
 import { useApp } from '@/app/store';
 import { PlanDraftCard, ScenarioDraftCard } from './AgentDrafts';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ConfirmDialog } from '@/components/common';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -21,8 +19,7 @@ function isWebLink(value: string) {
   try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }
 
-export function ChatPanel({ modal = false, onExpand, page = false, pageActions, className }: { modal?: boolean; onExpand?: (trigger: HTMLButtonElement) => void; page?: boolean; pageActions?: ReactNode; className?: string }) {
-  const { items } = useCandidates();
+export function ChatPanel({ modal = false, onExpand, page = false, pageActions, className }: { modal?: boolean; onExpand?: (trigger?: HTMLButtonElement) => void; page?: boolean; pageActions?: ReactNode; className?: string }) {
   const { consent, personalization, profileRecord } = useApp();
   const incompleteProfile = !profileRecord || !profileRecord.interests.length || profileRecord.weeklyHours == null
     || !profileRecord.teamPreference || profileRecord.recommendationIntent == null || profileRecord.target == null
@@ -37,7 +34,6 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
   const editing = draftBeforeEdit !== null;
   const [clearTarget, setClearTarget] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
-  const permissions = items?.length ? `${items.length} 项偏好建议` : 'AI 权限';
   const headingID = useId();
   const starterPrompts = preset ? PRESET_QUESTIONS : QUICK_PROMPTS.map((question) => ({ question, id: undefined }));
   const prompts = guideProfile ? [{ question: '帮我完善个人资料', id: undefined }, ...starterPrompts] : starterPrompts;
@@ -47,12 +43,18 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
   useEffect(() => { scrollToLatest(); }, [messages.length, pending, error, scrollToLatest]);
 
   function submitInput() {
-    if (!canSend || !input.trim()) return;
+    // 首页预览态：发送后直接进对话页（同一个会话，消息和回答都在那边继续）
+    const enterChat = !page && !modal ? onExpand : undefined;
+    if (!canSend || !input.trim()) {
+      enterChat?.();
+      return;
+    }
     submit(academic);
     if (editing) {
       setInput(draftBeforeEdit);
       setDraftBeforeEdit(null);
     }
+    enterChat?.();
   }
 
   async function confirmClear() {
@@ -66,34 +68,36 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
     }
   }
 
+  const openChat = !page && !modal && onExpand
+    ? (event: React.MouseEvent<HTMLElement>) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('form') || target.closest('a')) return;
+      onExpand();
+    }
+    : undefined;
+
   return (
-    <section aria-labelledby={headingID} data-accent="star" className={cn('dashboard-panel chat-panel', modal && 'chat-panel-full', className)}>
+    <section aria-labelledby={headingID} data-accent="star" onClick={openChat}
+      className={cn('dashboard-panel chat-panel', modal && 'chat-panel-full', className, !page && !modal && 'cursor-pointer')}>
       <header className="dashboard-panel-header">
         <h2 id={headingID} className="flex min-w-0 items-center gap-2 text-base font-semibold">
           <Sparkles aria-hidden className="size-4 shrink-0" style={{ color: 'var(--warning-ink)' }} />星伴
         </h2>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {pageActions}
-          <DropdownMenu>
+          {messages.length ? <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon-sm" className="relative max-lg:size-11"
-                aria-label={`会话选项，AI 权限${items?.length ? `，${permissions}` : ''}`} title="会话选项">
+                aria-label="会话选项" title="会话选项">
                 <MoreHorizontal aria-hidden />
-                {items?.length ? <span aria-hidden className="absolute top-1 right-1 size-1.5 bg-brand" /> : null}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuItem asChild>
-                <Link to="/app/account#ai-profile"><Settings2 aria-hidden />AI 权限{items?.length ? ` · ${permissions}` : null}</Link>
+              <DropdownMenuItem variant="destructive" disabled={!canSend} onSelect={() => setClearTarget(sessionId)}>
+                <Trash2 aria-hidden />清除对话
               </DropdownMenuItem>
-              {messages.length ? <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" disabled={!canSend} onSelect={() => setClearTarget(sessionId)}>
-                  <Trash2 aria-hidden />清除对话
-                </DropdownMenuItem>
-              </> : null}
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu> : null}
           {modal ? <DialogClose asChild>
             <Button type="button" variant="ghost" size="sm" className="text-sm">关闭 <X aria-hidden /></Button>
           </DialogClose> : onExpand ? <Button type="button" variant="ghost" size="sm" className="text-sm text-brand-deep"
@@ -176,11 +180,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
             }} />
           {page ? (
             <div className="chat-composer-actions">
-              {editing ? <span className="meta-zh">编辑后发送为新消息</span> : (
-                <Button asChild variant="outline" size="sm" className="chat-round max-lg:hidden">
-                  <Link to="/app/account#ai-profile">{permissions}</Link>
-                </Button>
-              )}
+              {editing ? <span className="meta-zh">编辑后发送为新消息</span> : null}
               <div className="flex items-center gap-2">
                 {pending ? <Button type="button" size="icon-lg" className="chat-round" aria-label="停止" onClick={stop}><Square /></Button>
                   : editing ? <>
@@ -192,10 +192,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, pageActions, 
           ) : pending ? <Button type="button" variant="outline" size="icon-lg" aria-label="停止" onClick={stop}><Square /></Button>
             : <Button type="submit" size="icon-lg" aria-label="发送" disabled={!canSend || !input.trim()}><Send /></Button>}
         </form>
-        {page ? <p className="chat-disclaimer">内容由 AI 生成，请仔细甄别</p>
-          : <Link to="/app/account#ai-profile" className="hidden w-fit text-sm text-brand-deep underline-offset-4 hover:underline lg:block">
-            {permissions}
-          </Link>}
+        {page ? <p className="chat-disclaimer">内容由 AI 生成，请仔细甄别</p> : null}
       </div>
     </section>
   );
