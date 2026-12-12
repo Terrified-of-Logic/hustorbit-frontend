@@ -124,11 +124,10 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
       pointer = toSvg(event);
-      const box = svg.getBoundingClientRect();
-      if (box.width) {
-        const ratio = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
-        angleTarget = Math.max(-1, Math.min(1, ratio)) * MAX_ANGLE;
-      }
+      // 以窗口中线为分界：光标在左半屏逆时针、右半屏顺时针，两边角度范围完全一致（五五开）
+      const half = window.innerWidth / 2;
+      const ratio = half > 0 ? (event.clientX - half) / half : 0;
+      angleTarget = Math.max(-1, Math.min(1, ratio)) * MAX_ANGLE;
       recomputeDots();
       start();
     };
