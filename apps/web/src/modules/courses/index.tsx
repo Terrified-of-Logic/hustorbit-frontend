@@ -155,9 +155,9 @@ export function CoursesPage({ view = 'current' }: { view?: 'current' | 'complete
         notice.current?.scrollIntoView({ block: 'start' });
       } else if (focused) {
         const row = document.getElementById(`course-${focused.id}`);
-        const details = row?.querySelector('details');
-        if (details) details.open = true;
-        (details?.querySelector('summary') ?? row)?.focus({ preventScroll: true });
+        const summary = row?.querySelector<HTMLButtonElement>('button[aria-expanded]');
+        if (summary?.getAttribute('aria-expanded') === 'false') summary.click();
+        (summary ?? row)?.focus({ preventScroll: true });
         row?.scrollIntoView({ block: 'start' });
       } else if (requested) {
         const section = requested === 'sync' ? document.getElementById('courses-sync')

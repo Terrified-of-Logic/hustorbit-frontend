@@ -1881,9 +1881,18 @@ details[open]::details-content {
   content-visibility: visible;
 }
 
-/* 课程行展开内容：details-content 过渡之外再补一个入场位移，老浏览器也能看到动画 */
-.course-detail-in {
-  animation: hus-card-reveal 200ms var(--ease-out) both;
+/* 课程行折叠：grid 0fr -> 1fr，开和合都有高度过渡（不依赖 details-content 支持） */
+.course-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-out);
+}
+
+.course-collapse-open { grid-template-rows: 1fr; }
+
+.course-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* 搜索型下拉（SearchSelect）的菜单入场由 framer-motion 控制 */

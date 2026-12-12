@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Ellipsis, Trash2 } from 'lucide-react';
+import { ChevronDown, Ellipsis, Trash2 } from 'lucide-react';
 import { DEFAULT_EXPECTED, type CourseRecord, type ReviewItem } from '@hustorbit/rules';
 import { describeError, type Binding } from '@/app/api';
 import { useApp } from '@/app/store';
-import { ConfirmDialog, DisclosureSummary } from '@/components/common';
+import { cn } from 'cn';
+import { ConfirmDialog } from '@/components/common';
 import { ScoreControl } from '@/components/ScoreControl';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -56,12 +57,15 @@ function CourseActions({ course, actions }: { course: CourseRecord; actions: Act
   function resource(mode: Resource['mode']) {
     if (syncedId && menu.current) actions.showResource({ id: syncedId, name, mode }, menu.current);
   }
+  // 没有冰岩课程编号（手动添加）时，1037wiki 用课程名直接搜。
+  const wikiSearch = `https://1037.wiki/search?q=${encodeURIComponent(name)}`;
 
   return <div className="flex flex-wrap items-center gap-1">
     <Button size="sm" variant={course.score == null ? 'default' : 'outline'} onClick={(event) => actions.edit(course, event.currentTarget)}>
       {course.score == null ? '录入成绩' : '编辑成绩'}
     </Button>
-    {resources ? <Button size="sm" variant="outline" onClick={() => resource('materials')}>1037wiki</Button> : null}
+    {resources ? <Button size="sm" variant="outline" onClick={() => resource('materials')}>1037wiki</Button>
+      : <Button size="sm" variant="outline" asChild><a href={wikiSearch} target="_blank" rel="noreferrer">1037wiki</a></Button>}
     {current ? <Button size="sm" variant="ghost" asChild><Link to="/app/chat" state={{ prompt }}>问星伴</Link></Button> : null}
     {resources || removable || !current ? <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -135,15 +139,21 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
   const soon = days !== undefined && days >= 0 && days <= 7;
   const urgent = review && (review.risk === '高' || (review.room > 0 && (review.priority >= 30 || (soon && review.suggestedDays >= days))));
   return <li id={id}>
-    <details onToggle={(event) => setExpanded(event.currentTarget.open)} className="border border-line bg-paper open:border-course/50 [--disclosure-active:var(--course-soft)]">
-      <DisclosureSummary className="min-h-14 px-3 py-3 text-base sm:px-4">
-        <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">{title}{credits}</span>
-        {soon || urgent ? <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-          {soon ? <span className="text-destructive-ink">{days === 0 ? '今天考试' : `${days} 天后考试`} · {course.examAt?.slice(5)}</span> : null}
-          {urgent && review ? <span className="text-warning-ink">优先复习 · 建议 {review.suggestedDays} 天</span> : null}
-        </span> : null}
-      </DisclosureSummary>
-      {expanded ? <div className="course-detail-in space-y-3 border-t border-line p-3 sm:p-4">
+    <div className={cn('border bg-paper', expanded ? 'border-course/50' : 'border-line')}>
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}
+        className="disclosure-summary min-h-14 w-full border-0 bg-transparent px-3 py-3 text-base sm:px-4">
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">{title}{credits}</span>
+          {soon || urgent ? <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+            {soon ? <span className="text-destructive-ink">{days === 0 ? '今天考试' : `${days} 天后考试`} · {course.examAt?.slice(5)}</span> : null}
+            {urgent && review ? <span className="text-warning-ink">优先复习 · 建议 {review.suggestedDays} 天</span> : null}
+          </span> : null}
+        </span>
+        <ChevronDown aria-hidden className={cn('disclosure-chevron size-4 shrink-0 text-ink-2', expanded && 'rotate-180')} />
+      </button>
+      <div className={cn('course-collapse', expanded && 'course-collapse-open')}>
+        <div className="course-collapse-inner">
+          <div className="space-y-3 border-t border-line p-3 sm:p-4">
         <p className="wrap-anywhere text-sm text-ink-2">{[category, metadata].filter(Boolean).join(' · ')}</p>
         {course.examAt ? <p className={soon ? 'text-destructive' : 'text-ink-2'}>考试时间：{course.examAt}{days !== undefined && days < 0 ? '（已结束）' : ''}</p> : null}
         {course.credits ? <>
@@ -157,8 +167,10 @@ export function CourseRow({ course, actions, today, review, leverage = 0 }: {
           {course.creditSource && CREDIT_SOURCES[course.creditSource] ? <p className="meta-zh">学分来源：{CREDIT_SOURCES[course.creditSource]}</p> : null}
         </> : course.creditCandidate !== undefined ? <ConfirmCredits course={course} actions={actions} />
           : <p className="text-sm text-ink-2">暂无匹配学分，录入成绩时可填写。</p>}
-        <CourseActions course={course} actions={actions} />
-      </div> : null}
-    </details>
+            <CourseActions course={course} actions={actions} />
+          </div>
+        </div>
+      </div>
+    </div>
   </li>;
 }
