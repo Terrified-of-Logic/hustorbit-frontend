@@ -95,7 +95,7 @@ export function ChatPanel({ modal = false, onExpand, page = false, className }: 
             </div>
           ) : null}
           {messages.map(({ id, role, content, sources, scenarioDraft, planDraft }) => (
-            <div key={id} className={cn('flex flex-col gap-1.5', role === 'user' ? 'items-end' : 'items-start')}>
+            <div key={id} className={cn('chat-message-in flex flex-col gap-1.5', role === 'user' ? 'items-end' : 'items-start')}>
               <div className={cn('min-w-0 max-w-[94%] text-sm',
                 page ? (role === 'user' ? 'chat-user-bubble text-base' : 'py-1 text-base')
                   : ['px-3 py-2', role === 'user' ? 'bg-brand-deep text-white' : 'bg-paper text-ink'])}>

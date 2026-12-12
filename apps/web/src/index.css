@@ -1539,3 +1539,26 @@ html.chat-locked body {
     transform: none;
   }
 }
+
+/* ---------- 补充动效：标签页、消息、进度条 ---------- */
+/* 弹层/抽屉/菜单本来就由 tw-animate-css 的 data-open 动画驱动，这里不重复定义，避免两套 animation 打架。 */
+@keyframes hus-tab-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes hus-message-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+[data-slot='tabs-content'][data-state='active'] {
+  animation: hus-tab-in 180ms var(--ease-out) both;
+}
+
+.chat-message-in {
+  animation: hus-message-in 200ms var(--ease-out) both;
+}
+
+/* 进度条宽度变化跟随过渡 */
+[role='progressbar'] > div {
+  transition: width 500ms var(--ease-out);
+}

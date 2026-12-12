@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { cn } from 'cn';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, BookOpen, GraduationCap, House, LogOut, MessageSquare, Trophy, User } from 'lucide-react';
@@ -29,6 +29,21 @@ const NAV = [
 function navActive(pathname: string, item: (typeof NAV)[number]) {
   const prefixes = item.match ?? [item.to];
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+// 顶栏与子页的先后顺序，用来判断页面切换是「前进」还是「后退」。
+const ROUTE_ORDER = [
+  '/app/home', '/app/courses', '/app/academic', '/app/recommendation',
+  '/app/competitions', '/app/teams', '/app/plan', '/app/chat',
+  '/app/notifications', '/app/account', '/app/admin',
+];
+
+function routePosition(pathname: string) {
+  const top = ROUTE_ORDER.find((route) => pathname === route || pathname.startsWith(`${route}/`)) ?? '';
+  return {
+    index: ROUTE_ORDER.indexOf(top),
+    depth: pathname.split('/').filter(Boolean).length,
+  };
 }
 
 export interface WorkspaceOutlet {
@@ -111,6 +126,15 @@ export function AppShell() {
   const navigate = useNavigate();
   const chatFullWidth = location.pathname.startsWith('/app/chat');
   const reduce = useReducedMotion();
+  // 左右平移的方向：先进/更深 = 从右进，后退/更浅 = 从左进。
+  const lastRoute = useRef({ pathname: location.pathname, ...routePosition(location.pathname), direction: 1 });
+  let direction = lastRoute.current.direction;
+  if (lastRoute.current.pathname !== location.pathname) {
+    const position = routePosition(location.pathname);
+    direction = position.index > lastRoute.current.index ||
+      (position.index === lastRoute.current.index && position.depth > lastRoute.current.depth) ? 1 : -1;
+    lastRoute.current = { pathname: location.pathname, ...position, direction };
+  }
   function openChat() {
     navigate('/app/chat');
   }
@@ -140,9 +164,10 @@ export function AppShell() {
                 reduce 下从终态开始，不播动画。 */}
             <motion.div
               key={location.pathname}
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              initial={reduce ? false : { opacity: 0, x: direction * 32 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               <Outlet context={{ openChat } satisfies WorkspaceOutlet} />
             </motion.div>
