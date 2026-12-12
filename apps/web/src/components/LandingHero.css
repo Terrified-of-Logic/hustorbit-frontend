@@ -147,13 +147,13 @@
   /* 仪表字标：等宽 + 全大写 + 大字号距，像仪器铭牌而不是被放大的界面标题 */
   margin: 0;
   font-family: var(--font-mono);
-  font-size: clamp(34px, 7.2vw, 98px);
+  font-size: clamp(36px, 8vw, 106px);
   font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: 0.12em;
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   /* letter-spacing 会在末字后留一份空隙，视觉上补回来 */
-  margin-right: -0.12em;
+  margin-right: -0.08em;
 }
 
 .trail-hero .lede-body {
