@@ -16,10 +16,10 @@ export function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <SiteCanvas className="grid lg:grid-cols-[1fr_1.1fr]">
+    <SiteCanvas className="grid lg:h-dvh lg:grid-cols-[1fr_1.1fr] lg:overflow-hidden">
       <BrandPanel />
-      <div className="flex flex-col justify-center overflow-y-auto px-6 py-6 sm:px-10 lg:overflow-visible lg:px-16 lg:py-8">
-        <div className="mx-auto w-full max-w-2xl">
+      <div className="flex flex-col overflow-y-auto px-6 py-6 sm:px-10 lg:h-dvh lg:px-16 lg:py-8">
+        <div className="mx-auto my-auto w-full max-w-2xl">
           <div className="mb-6 lg:hidden">
             <Logo />
           </div>
