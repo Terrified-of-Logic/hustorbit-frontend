@@ -161,7 +161,8 @@ export function AppShell() {
         <SiteCanvas>
           <TopNav openChat={openChat} />
           <main className={cn('site-main workspace-main', chatFullWidth ? 'chat-bleed' : 'site-width')}>
-            <div key={location.pathname}>
+            {/* 统一页面入场：只淡入，不做位移；reduced motion 由全局规则压成瞬时 */}
+            <div key={location.pathname} className="page-enter">
               <Outlet context={{ openChat } satisfies WorkspaceOutlet} />
             </div>
           </main>

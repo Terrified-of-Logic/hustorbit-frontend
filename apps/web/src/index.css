@@ -1574,3 +1574,18 @@ html.chat-locked body {
 [role='progressbar'] > div {
   transition: width 500ms var(--ease-out);
 }
+
+/* ---------- 统一页面淡入 ---------- */
+@keyframes hus-page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-enter {
+  animation: hus-page-fade 180ms ease-out both;
+}
+
+/* 区块级淡入：列表、图表、空态在页面内出现时复用同一条规则 */
+.fade-enter {
+  animation: hus-page-fade 180ms ease-out both;
+}
