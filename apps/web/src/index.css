@@ -127,6 +127,11 @@
   --line: #a3937a;
   --line-strong: #857660;
   --card-border: #8f8068;
+  /* 卡片容器改用阴影分层：去掉 1px 边框后靠两层柔和阴影托住卡片底 */
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 10px 24px -14px color-mix(in srgb, var(--ink) 22%, transparent);
+  --shadow-card-hover: 0 2px 4px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 14px 30px -14px color-mix(in srgb, var(--ink) 26%, transparent);
 
   /* 环境底：取自《Several Circles》画布背景的奶油，比原冷白暖、比纯土黄收敛 */
   --canvas-top: #faf3e9;
@@ -253,8 +258,9 @@
 
 [data-slot='card'] {
   --tw-ring-shadow: 0 0 #0000;
-  /* 卡片底和纸面只差 1.11:1，去掉 ring 后必须自己描边，否则无 accent 的卡片没有容器。 */
-  border: 1px solid var(--card-border);
+  /* 卡片底和纸面只差 1.11:1；不用描边，改用柔和投影把卡片托起来。 */
+  border: 0;
+  box-shadow: var(--shadow-card);
 }
 
 @layer components {
@@ -692,8 +698,9 @@ input[type='checkbox']:focus-visible {
 .dashboard-panel {
   --panel-accent: var(--brand);
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--line) 64%, var(--paper));
+  border: 0;
   background: #fffcf5;
+  box-shadow: var(--shadow-card);
 }
 
 [data-accent='competition'] { --panel-accent: var(--competition); }
@@ -1209,9 +1216,10 @@ html.chat-locked body {
   flex: 1;
   height: auto;
   min-height: 0;
-  /* 独立页整体是一张圆角矩形卡片 */
-  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--paper));
+  /* 独立页整体是一张卡片：靠阴影和纸面分层 */
+  border: 0;
   background: #fffcf5;
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
