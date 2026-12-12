@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -13,18 +13,22 @@ interface ScoreControlProps {
   integer?: boolean;
 }
 
-/** The range is for exploration. Keep decimal estimates intact when typing or stepping. */
+/**
+ * 分数控件：滑块是自己画的（不是原生 range），
+ * Chrome / Firefox / Safari 的点击和拖动行为一致。
+ */
 export function ScoreControl({ label, value, onChange, min = 0, max = 100, step = 1, integer = false }: ScoreControlProps) {
   const [draft, setDraft] = useState<string>();
   const [invalid, setInvalid] = useState(false);
-  const track = useRef<HTMLSpanElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const cleanup = useRef<(() => void) | null>(null);
+
   function adjust(delta: number) {
     setDraft(undefined);
     setInvalid(false);
     onChange(Math.min(max, Math.max(min, value + delta)));
   }
 
-  // 自己算拖动位置：不依赖原生 range 的拖拽实现，鼠标、触屏、手写笔都能调。
   function valueAt(clientX: number) {
     const rect = track.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return value;
@@ -33,29 +37,53 @@ export function ScoreControl({ label, value, onChange, min = 0, max = 100, step 
     return Math.min(max, Math.max(min, Number(snapped.toFixed(4))));
   }
 
-  function startDrag(event: PointerEvent<HTMLSpanElement>) {
+  function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    event.preventDefault();
     setDraft(undefined);
     setInvalid(false);
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const next = valueAt(event.clientX);
-    if (next !== value) onChange(next);
+    // 用 document 上的监听，不依赖 setPointerCapture / 原生 range，
+    // Firefox 和 Safari 上也能持续拖动。
+    const move = (next: PointerEvent) => {
+      onChange(valueAt(next.clientX));
+    };
+    const end = () => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      cleanup.current = null;
+    };
+    cleanup.current?.();
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    cleanup.current = end;
+    onChange(valueAt(event.clientX));
   }
 
-  function drag(event: PointerEvent<HTMLSpanElement>) {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    const next = valueAt(event.clientX);
-    if (next !== value) onChange(next);
+  function keyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const delta = event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -step
+      : event.key === 'ArrowRight' || event.key === 'ArrowUp' ? step : 0;
+    if (delta) {
+      event.preventDefault();
+      setInvalid(false);
+      onChange(Math.min(max, Math.max(min, value + delta)));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      onChange(min);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      onChange(max);
+    }
   }
+
+  const percent = ((Math.min(max, Math.max(min, value)) - min) / (max - min)) * 100;
 
   return <div className="score-control w-full min-w-0">
     <div className="score-control-fields">
-      <span ref={track} className="score-track" onPointerDown={startDrag} onPointerMove={drag}
-        onPointerUp={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
-        onPointerCancel={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}>
-        <input className="score-range" aria-label={label} type="range" min={min} max={max} step={step}
-          value={value} style={{ '--score-pct': `${(value - min) / (max - min) * 100}%` } as CSSProperties}
-          onChange={(event) => { setInvalid(false); onChange(event.currentTarget.valueAsNumber); }} />
-      </span>
+      <div ref={track} className="score-slider" role="slider" tabIndex={0} aria-label={label}
+        aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value} 分`}
+        style={{ '--score-pct': `${percent}%` } as CSSProperties}
+        onPointerDown={startDrag} onKeyDown={keyDown} />
       <div className="flex items-center justify-center gap-2">
         <Button type="button" size="icon" variant="outline" aria-label={`${label}减${step}`} disabled={value <= min}
           onClick={() => adjust(-step)}><Minus /></Button>

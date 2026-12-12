@@ -443,28 +443,41 @@ input[type='checkbox']:focus-visible {
 .score-control-fields { display: grid; gap: 4px; align-items: center; }
 .score-control input[type=number] { appearance: textfield; }
 .score-control input::-webkit-inner-spin-button { appearance: none; }
-.score-track {
-  display: block;
+/* 自绘滑块：不依赖原生 range，Chrome / Firefox / Safari 行为一致 */
+.score-slider {
+  position: relative;
   min-width: 0;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
   touch-action: none;
   user-select: none;
 }
 
-.score-range {
-  min-width: 0;
-  width: 100%;
-  height: 44px;
-  appearance: none;
-  cursor: pointer;
-  /* 触屏/手写笔也能横向拖分，不会被纵向滚动手势抢走 */
-  touch-action: none;
-  background: linear-gradient(to right, var(--ink) var(--score-pct), var(--line) var(--score-pct)) center / 100% 4px no-repeat;
+.score-slider::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 4px;
+  transform: translateY(-50%);
+  background: linear-gradient(to right, var(--ink) var(--score-pct), var(--line) var(--score-pct));
 }
-.score-range::-webkit-slider-thumb {
-  appearance: none; width: 20px; height: 20px; border: 2px solid var(--ink); background: var(--card);
+
+.score-slider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--score-pct);
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--ink);
+  background: var(--card);
 }
-.score-range::-moz-range-thumb {
-  width: 16px; height: 16px; border: 2px solid var(--ink); border-radius: 0; background: var(--card);
+
+.score-slider:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 @container (min-width: 298px) {
   .score-control-fields { grid-template-columns: 1fr auto; gap: 16px; }
