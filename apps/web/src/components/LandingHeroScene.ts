@@ -158,13 +158,13 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
  * 原作的颜色饱和而且沉：源色从画上实测，这里只做一点点收敛。
  * Three.js 在 linear 空间里调 HSL 再转回 sRGB，这里复刻同一套换算。
  */
-function mutedColor(hex: number) {
+function mutedRgb(hex: number) {
   const r = srgbToLinear(((hex >> 16) & 255) / 255);
   const g = srgbToLinear(((hex >> 8) & 255) / 255);
   const b = srgbToLinear((hex & 255) / 255);
   const [h, s, l] = rgbToHsl(r, g, b);
   const [rr, gg, bb] = hslToRgb(h, s * 0.92, l * 0.96);
-  return `rgb(${Math.round(linearToSrgb(rr) * 255)},${Math.round(linearToSrgb(gg) * 255)},${Math.round(linearToSrgb(bb) * 255)})`;
+  return `${Math.round(linearToSrgb(rr) * 255)},${Math.round(linearToSrgb(gg) * 255)},${Math.round(linearToSrgb(bb) * 255)}`;
 }
 
 function rotate(point: Vec2, angle: number): Vec2 {
@@ -230,7 +230,8 @@ interface Orbiter {
   phase: number;
   breathRate: number;
   omega: number;
-  color: string;
+  colorFill: string;
+  colorClear: string;
   dim: number;
   rimInner: number;
   hole: number;
@@ -351,6 +352,7 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
     const dir = index % 2 ? 1 : -1;
     const omega = sampleOmega(meanOmega(radius, R_MIN, R_MAX)) * dir;
     const localR = gr * S;
+    const rgb = mutedRgb(color);
     orbiters.push({
       radius,
       angle: phase0,
@@ -359,7 +361,8 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
       phase: rand() * TAU,
       breathRate: OMEGA_SWAY_RATE * (0.62 + rand() * 0.86),
       omega,
-      color: mutedColor(color),
+      colorFill: `rgba(${rgb},${DISC_ALPHA})`,
+      colorClear: `rgba(${rgb},0)`,
       dim: localR,
       rimInner: gr <= 14 || color === 0x5c78b0 || color === 0x6f8fc0 ? Math.max(localR - 0.012, localR * 0.82) : -1,
       hole: holeR ? holeR * S : 0,
@@ -370,6 +373,9 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
 
   // 月牙的旋转是绕几何原点转的，所以描边和暗盘的位置都跟它一起算在本地坐标里。
   const rimSelf = { x: rimPosition.x, y: rimPosition.y };
+
+  // 每个圆盘这一帧的屏幕位置，画三趟时复用。
+  const spots = orbiters.map(() => ({ x: 0, y: 0, scale: 1, cx: 0, cy: 0 }));
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -565,32 +571,51 @@ export function mountTrailScene(host: HTMLDivElement): () => void {
     project(MOON.x, MOON.y, 0, projected);
     strokeCircle(projected.x, projected.y, (CRESCENT.R * S + 0.02) * projected.scale, RIM_FAINT_COLOR, 0.04 * projected.scale);
 
-    // 5. 公转的圆盘
-    for (const orbiter of orbiters) {
+    // 5. 圆盘相关的三趟，顺序照原场景的 renderOrder 来：
+    //    细边（renderOrder 0，先画、被圆盘压住）→ 圆盘（2）→ 内孔（0，但写入深度，压在圆盘上）。
+    for (let i = 0; i < orbiters.length; i++) {
+      const orbiter = orbiters[i];
       const cx = MOON.x + Math.cos(orbiter.angle) * orbiter.radius;
       const cy = MOON.y + Math.sin(orbiter.angle) * orbiter.radius;
       project(cx, cy, 0.03, projected);
-      const radius = orbiter.dim * projected.scale;
+      spots[i].x = projected.x;
+      spots[i].y = projected.y;
+      spots[i].scale = projected.scale;
+      spots[i].cx = cx;
+      spots[i].cy = cy;
+    }
+
+    for (let i = 0; i < orbiters.length; i++) {
+      const orbiter = orbiters[i];
+      if (orbiter.rimInner < 0) continue;
+      const spot = spots[i];
+      const outer = orbiter.dim * spot.scale;
+      const inner = orbiter.rimInner * spot.scale;
+      if (outer - inner < 0.05) continue;
+      strokeCircle(spot.x, spot.y, (inner + outer) / 2, 'rgba(232, 226, 214, 0.42)', outer - inner);
+    }
+
+    for (let i = 0; i < orbiters.length; i++) {
+      const orbiter = orbiters[i];
+      const spot = spots[i];
+      const radius = orbiter.dim * spot.scale;
       if (radius < 0.2) continue;
       // 圆盘带一点点软边：原作用是 alphaMap，边缘 4% 渐隐。
-      const gradient = ctx.createRadialGradient(
-        projected.x, projected.y, radius * DISC_SOFT,
-        projected.x, projected.y, radius,
-      );
-      gradient.addColorStop(0, orbiter.color.replace('rgb(', 'rgba(').replace(')', `,${DISC_ALPHA})`));
-      gradient.addColorStop(1, orbiter.color.replace('rgb(', 'rgba(').replace(')', ',0)'));
+      const gradient = ctx.createRadialGradient(spot.x, spot.y, radius * DISC_SOFT, spot.x, spot.y, radius);
+      gradient.addColorStop(0, orbiter.colorFill);
+      gradient.addColorStop(1, orbiter.colorClear);
       ctx.beginPath();
-      ctx.arc(projected.x, projected.y, radius, 0, TAU);
+      ctx.arc(spot.x, spot.y, radius, 0, TAU);
       ctx.fillStyle = gradient;
       ctx.fill();
-      if (orbiter.rimInner >= 0) {
-        const inner = orbiter.rimInner * projected.scale;
-        strokeCircle(projected.x, projected.y, (inner + radius) / 2, 'rgba(232, 226, 214, 0.42)', radius - inner);
-      }
-      if (orbiter.hole > 0) {
-        project(cx + orbiter.holeX, cy + orbiter.holeY, 0.032, projected);
-        fillCircle(projected.x, projected.y, orbiter.hole * projected.scale, HOLE_FILL);
-      }
+    }
+
+    for (let i = 0; i < orbiters.length; i++) {
+      const orbiter = orbiters[i];
+      if (orbiter.hole <= 0) continue;
+      const spot = spots[i];
+      project(spot.cx + orbiter.holeX, spot.cy + orbiter.holeY, 0.032, projected);
+      fillCircle(projected.x, projected.y, orbiter.hole * projected.scale, HOLE_FILL);
     }
 
     // 6. 月牙的亮边：先一层淡晕，再一圈实心月牙环
