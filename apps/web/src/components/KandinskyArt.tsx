@@ -52,7 +52,7 @@ export function KandinskyArt({ className, magnetic = false }: { className?: stri
     if (!svg) return;
 
     const MAX_ANGLE = 5;
-    const reach = Math.max(...DOTS.map((dot) => dot.r)) * 4;
+    const reach = Math.max(...DOTS.map((dot) => dot.r)) * 10;
     const offsets = DOTS.map(() => ({ x: 0, y: 0 }));
     const dotTargets = DOTS.map(() => ({ x: 0, y: 0 }));
     let angleTarget = 0;
